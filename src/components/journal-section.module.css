@@ -1,0 +1,117 @@
+.section {
+  display: grid;
+  gap: 30px;
+  padding: 76px max(4%, calc((100% - 1240px) / 2));
+  background: #f5eee5;
+  color: var(--wine);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.heading h2 {
+  margin: 0;
+  color: #2e0e17;
+  font: 400 clamp(32px, 3.2vw, 42px)/1.12 var(--serif);
+}
+
+.heading > a,
+.readLink {
+  color: #4a352e;
+  font: 12px/1.4 var(--sans);
+  letter-spacing: 0.035em;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: #b89462;
+}
+
+.feature {
+  min-height: 420px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.92fr);
+  background: #fcfaf5;
+}
+
+.image {
+  min-height: 420px;
+  position: relative;
+  overflow: hidden;
+  background: #efe3d2;
+}
+
+.image img {
+  object-fit: cover;
+  object-position: center 55%;
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.image:hover img { transform: scale(1.025); }
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(30px, 5vw, 68px);
+}
+
+.copy h3 {
+  max-width: 420px;
+  margin: 0 0 16px;
+  color: #2e0e17;
+  font: 400 clamp(30px, 3.2vw, 42px)/1.08 var(--serif);
+}
+
+.copy > p {
+  max-width: 430px;
+  margin: 0 0 24px;
+  color: #534944;
+  font: 15px/1.65 var(--sans);
+}
+
+.readLink { margin-bottom: 34px; }
+
+.more {
+  width: 100%;
+  border-top: 1px solid #e4d9ca;
+}
+
+.more a {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #e4d9ca;
+  color: #4a3e3d;
+  font: 15px/1.35 var(--serif);
+  transition: color 180ms ease;
+}
+
+.more a:hover { color: var(--gold); }
+
+@media (max-width: 900px) {
+  .section { gap: 24px; padding-top: 56px; padding-bottom: 56px; }
+  .feature { grid-template-columns: minmax(0, 1fr) minmax(300px, 0.95fr); }
+  .image { min-height: 390px; }
+  .copy { padding: 34px; }
+}
+
+@media (max-width: 700px) {
+  .section { gap: 20px; padding: 48px 20px; }
+  .heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .heading h2 { font-size: 32px; }
+  .feature { grid-template-columns: 1fr; }
+  .image { min-height: 0; aspect-ratio: 1.12; }
+  .copy { padding: 28px 24px; }
+  .copy h3 { font-size: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image img,
+  .more a { transition: none; }
+}

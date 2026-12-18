@@ -1,0 +1,127 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { useCart } from "@/components/cart-context";
+import { formatUsd } from "@/lib/currency";
+import styles from "./checkout-page.module.css";
+
+const paymentOptions = [
+  { id: "card", title: "Credit or debit card", detail: "Visa, Mastercard, American Express" },
+  { id: "paypal", title: "PayPal", detail: "Pay with your PayPal account" },
+  { id: "delivery", title: "Pay on delivery", detail: "Available in selected locations" },
+];
+
+export default function CheckoutPage() {
+  const { items, totalCount } = useCart();
+  const [payment, setPayment] = useState("card");
+  const [reviewReady, setReviewReady] = useState(false);
+  const [notice, setNotice] = useState("");
+  const subtotal = useMemo(() => items.reduce((sum, item) => sum + item.price * item.quantity, 0), [items]);
+
+  useEffect(() => {
+    if (reviewReady) document.getElementById("checkout-review")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [reviewReady]);
+
+  function handleReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setReviewReady(true);
+    setNotice("Your details are ready to review. Payment and order placement are not connected yet, so nothing has been submitted.");
+  }
+
+  if (!items.length) {
+    return (
+      <main className={styles.page}>
+        <header className={styles.header}><Link href="/" className={styles.wordmark} aria-label="OHIRAA home"><Image src="/assets/logo-icons/logo-ohiraa-wordmark.svg" alt="OHIRAA" width={156} height={28} unoptimized /></Link><span className={styles.secure}><span aria-hidden="true">◇</span> Secure checkout</span></header>
+        <section className={styles.empty}>
+          <span className={styles.emptyMark} aria-hidden="true">O</span>
+          <p className={styles.kicker}>YOUR BAG IS WAITING</p>
+          <h1>Your cart is empty</h1>
+          <p>Find a piece to make your own, and it will be here when you return.</p>
+          <Link className={styles.primaryButton} href="/collections/rings">Explore the collection</Link>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <Link href="/" className={styles.wordmark} aria-label="OHIRAA home"><Image src="/assets/logo-icons/logo-ohiraa-wordmark.svg" alt="OHIRAA" width={156} height={28} unoptimized /></Link>
+        <ol className={styles.steps} aria-label="Checkout progress">
+          <li className={styles.stepDone}><span>1</span> Bag</li><li className={styles.stepActive}><span>2</span> Details</li><li><span>3</span> Review</li>
+        </ol>
+        <span className={styles.secure}><span aria-hidden="true">◇</span> Secure checkout</span>
+      </header>
+
+      <div className={styles.layout}>
+        <section className={styles.formColumn}>
+          <Link href="/" className={styles.backLink}><span aria-hidden="true">←</span> Continue shopping</Link>
+          <div className={styles.titleBlock}><p className={styles.kicker}>A FEW DETAILS</p><h1>Make it yours.</h1><p>Where should we send your OHIRAA piece?</p></div>
+
+          <form className={styles.form} onSubmit={handleReview}>
+            <section className={styles.formSection} aria-labelledby="contact-heading">
+              <div className={styles.sectionHeading}><span className={styles.sectionNumber}>01</span><div><h2 id="contact-heading">Contact</h2><p>For order and delivery updates</p></div></div>
+              <div className={styles.fieldGrid}>
+                <label className={styles.field}><span>Email address</span><input type="email" name="email" autoComplete="email" placeholder="you@example.com" required /></label>
+                <label className={styles.field}><span>Phone number</span><input type="tel" name="phone" autoComplete="tel" placeholder="+91 98725 68691" required /></label>
+              </div>
+            </section>
+
+            <section className={styles.formSection} aria-labelledby="delivery-heading">
+              <div className={styles.sectionHeading}><span className={styles.sectionNumber}>02</span><div><h2 id="delivery-heading">Delivery address</h2><p>Complimentary insured delivery</p></div></div>
+              <div className={styles.fieldGrid}>
+                <label className={styles.field}><span>First name</span><input name="given-name" autoComplete="given-name" placeholder="First name" required /></label>
+                <label className={styles.field}><span>Last name</span><input name="family-name" autoComplete="family-name" placeholder="Last name" required /></label>
+                <label className={`${styles.field} ${styles.fullField}`}><span>Address</span><input name="address-line1" autoComplete="address-line1" placeholder="Street and house number" required /></label>
+                <label className={`${styles.field} ${styles.fullField}`}><span>Apartment, suite, etc. <em>Optional</em></span><input name="address-line2" autoComplete="address-line2" placeholder="Flat, suite or unit" /></label>
+                <label className={styles.field}><span>Town or city</span><input name="address-level2" autoComplete="address-level2" placeholder="City" required /></label>
+                <label className={styles.field}><span>Postcode</span><input name="postal-code" autoComplete="postal-code" placeholder="Postcode" required /></label>
+                <label className={`${styles.field} ${styles.fullField}`}><span>Country or region</span><select name="country" autoComplete="country-name" defaultValue="India"><option>India</option><option>United States</option><option>United Kingdom</option><option>Other</option></select></label>
+              </div>
+              <label className={styles.checkRow}><input type="checkbox" name="updates" /><span>Send me occasional notes from OHIRAA</span></label>
+            </section>
+
+            <section className={styles.formSection} aria-labelledby="payment-heading">
+              <div className={styles.sectionHeading}><span className={styles.sectionNumber}>03</span><div><h2 id="payment-heading">Payment preference</h2><p>Payment details are collected in a secure payment step</p></div></div>
+              <div className={styles.paymentList}>
+                {paymentOptions.map((option) => (
+                  <label className={`${styles.paymentOption} ${payment === option.id ? styles.paymentSelected : ""}`} key={option.id}>
+                    <input type="radio" name="payment" value={option.id} checked={payment === option.id} onChange={() => setPayment(option.id)} />
+                    <span className={styles.radioMark} aria-hidden="true" />
+                    <span className={styles.paymentCopy}><strong>{option.title}</strong><small>{option.detail}</small></span>
+                  </label>
+                ))}
+              </div>
+            </section>
+
+            <div className={styles.submitArea}>
+              <button className={styles.primaryButton} type="submit">Review your details <span aria-hidden="true">→</span></button>
+              <p><span aria-hidden="true">◇</span> Your personal details are kept private and protected.</p>
+            </div>
+            {reviewReady && <section id="checkout-review" className={styles.reviewNotice} aria-live="polite"><span className={styles.reviewIcon} aria-hidden="true">✓</span><div><h2>Details ready to review</h2><p>{notice}</p></div></section>}
+          </form>
+          <footer className={styles.footerLinks}><Link href="/policies">Shipping &amp; returns</Link><Link href="/policies">Privacy</Link><a href="mailto:support@ohira.com">Need help?</a></footer>
+        </section>
+
+        <aside className={styles.summary} aria-label="Order summary">
+          <div className={styles.summaryHeading}><h2>Order summary</h2><span>{totalCount} {totalCount === 1 ? "item" : "items"}</span></div>
+          <div className={styles.productList}>
+            {items.map((item) => (
+              <article className={styles.product} key={item.id}>
+                <div className={styles.productImage}><Image src={item.image} alt={item.name} fill sizes="(max-width: 760px) 72px, 88px" style={{ objectFit: "contain", ...(item.filter ? { filter: item.filter } : {}) }} /></div>
+                <div className={styles.productInfo}><h3>{item.name}</h3>{item.variant && <p>{item.variant}</p>}<span>Qty {item.quantity}</span></div>
+                <strong className={styles.productPrice}>{formatUsd(item.price * item.quantity)}</strong>
+              </article>
+            ))}
+          </div>
+          <div className={styles.deliveryNote}><span className={styles.deliveryIcon} aria-hidden="true">✳</span><p><strong>Complimentary insured delivery</strong><br />Carefully packed, wherever you are.</p></div>
+          <div className={styles.discount}><label htmlFor="discount-code">Gift card or discount code</label><div><input id="discount-code" type="text" placeholder="Enter code" /><button type="button" onClick={() => { setReviewReady(false); setNotice("Discount codes will be available when checkout is connected."); }}>Apply</button></div>{notice && !reviewReady && <p className={styles.discountNotice} role="status">{notice}</p>}</div>
+          <dl className={styles.totals}><div><dt>Subtotal</dt><dd>{formatUsd(subtotal)}</dd></div><div><dt>Delivery</dt><dd className={styles.included}>Complimentary</dd></div><div className={styles.total}><dt>Total <span>USD</span></dt><dd>{formatUsd(subtotal)}</dd></div></dl>
+          <p className={styles.summaryFootnote}>Taxes included where applicable. Final delivery details will be confirmed with your order.</p>
+        </aside>
+      </div>
+    </main>
+  );
+}

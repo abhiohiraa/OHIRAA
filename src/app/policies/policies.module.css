@@ -1,0 +1,192 @@
+.page {
+  background: #fff;
+  color: var(--wine);
+  padding: 0 26px;
+}
+
+.wrap {
+  width: min(100%, 1260px);
+  margin: 0 auto;
+}
+
+.breadcrumb {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #61595a;
+  font: 13px/1.4 var(--sans);
+}
+
+.breadcrumb a:hover { color: var(--gold); }
+.breadcrumb [aria-current="page"] { color: var(--ink); }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(48px, 6vw, 78px);
+  padding: 18px 0 88px;
+}
+
+.sidebar {
+  position: sticky;
+  top: 24px;
+  color: #242123;
+  font-family: var(--sans);
+}
+
+.sidebar > h2 {
+  margin: 0;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #dedbdd;
+  color: #282326;
+  font: 600 17px/1.35 var(--sans);
+}
+
+.sidebarGroup {
+  border-bottom: 1px solid #dedbdd;
+}
+
+.sidebarGroup summary {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #292527;
+  cursor: pointer;
+  list-style: none;
+  font: 500 14px/1.4 var(--sans);
+}
+
+.sidebarGroup summary::-webkit-details-marker { display: none; }
+.sidebarGroup summary::marker { content: ""; }
+
+.sidebarGroup summary::after {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-top: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+  content: "";
+  transform: translateY(2px) rotate(45deg);
+  transition: transform 180ms ease;
+}
+
+.sidebarGroup:not([open]) summary::after { transform: translateY(-2px) rotate(225deg); }
+
+.sidebarGroup nav {
+  display: grid;
+  gap: 0;
+  padding: 0 0 12px 11px;
+}
+
+.sidebarGroup nav a,
+.sidebarContact {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  color: #4e484a;
+  font: 14px/1.4 var(--sans);
+  transition: color 160ms ease;
+}
+
+.sidebarGroup nav a:hover,
+.sidebarContact:hover { color: var(--gold); }
+
+.sidebarContact {
+  min-height: 48px;
+  border-bottom: 1px solid #dedbdd;
+  color: #292527;
+  font-weight: 500;
+}
+
+.article {
+  min-width: 0;
+  color: #2e292b;
+  font-family: var(--sans);
+}
+
+.article > h1 {
+  margin: 2px 0 20px;
+  color: #31272a;
+  font: 400 clamp(42px, 4vw, 54px)/1.1 var(--serif);
+}
+
+.lead {
+  margin: 0 0 22px;
+  color: #413b3d;
+  font: 17px/1.65 var(--sans);
+}
+
+.lead a,
+.contents a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.lead a:hover,
+.contents a:hover { color: var(--gold); }
+
+.contents {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  margin: 0 0 60px;
+  font: 16px/1.42 var(--sans);
+}
+
+.policyGroup + .policyGroup { margin-top: 58px; }
+
+.policySection {
+  scroll-margin-top: 28px;
+}
+
+.policySection + .policySection { margin-top: 55px; }
+
+.policySection h2 {
+  margin: 0 0 15px;
+  color: #31272a;
+  font: 400 clamp(29px, 3vw, 39px)/1.18 var(--serif);
+}
+
+.policySection p {
+  max-width: 920px;
+  margin: 0;
+  color: #413b3d;
+  font: 16px/1.58 var(--sans);
+}
+
+@media (max-width: 760px) {
+  .page { padding: 0 22px; }
+  .breadcrumb { min-height: 52px; font-size: 12px; }
+  .layout { grid-template-columns: 1fr; gap: 38px; padding: 12px 0 56px; }
+  .sidebar { position: static; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .sidebar > h2 { grid-column: 1 / -1; }
+  .sidebarContact { align-self: start; }
+  .article > h1 { font-size: 46px; }
+  .contents { margin-bottom: 44px; }
+  .policyGroup + .policyGroup { margin-top: 46px; }
+  .policySection + .policySection { margin-top: 42px; }
+}
+
+@media (max-width: 480px) {
+  .page { padding: 0 18px; }
+  .layout { gap: 30px; }
+  .sidebar { grid-template-columns: 1fr; }
+  .sidebar > h2 { grid-column: auto; }
+  .article > h1 { margin-bottom: 14px; font-size: 42px; }
+  .lead { font-size: 15px; }
+  .contents { font-size: 15px; margin-bottom: 38px; }
+  .policySection h2 { font-size: 29px; }
+  .policySection p { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebarGroup summary::after,
+  .sidebarGroup nav a,
+  .sidebarContact { transition: none; }
+}

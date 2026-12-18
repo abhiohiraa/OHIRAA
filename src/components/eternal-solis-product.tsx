@@ -1,0 +1,1090 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCart } from "./cart-context";
+import { formatUsd } from "@/lib/currency";
+import { ringCatalog } from "./rings-listing";
+import styles from "./product-pages.module.css";
+
+const eternalSolisGalleries: Record<string, { src: string; alt: string }[]> = {
+  Gold: [
+    { src: "/assets/products/eternal-solis/gold-1.jpg", alt: "Eternal Solis Ring in 18K Yellow Gold, three-quarter view" },
+    { src: "/assets/products/eternal-solis/gold-2.jpg", alt: "Eternal Solis Ring in 18K Yellow Gold, gallery angle view" },
+    { src: "/assets/products/eternal-solis/gold-3.jpg", alt: "Eternal Solis Ring in 18K Yellow Gold, side profile view" },
+    { src: "/assets/products/eternal-solis/gold-4.jpg", alt: "Eternal Solis Ring in 18K Yellow Gold, top-down view" },
+  ],
+  Silver: [
+    { src: "/assets/products/eternal-solis/silver-1.jpg", alt: "Eternal Solis Ring in Silver, three-quarter view" },
+    { src: "/assets/products/eternal-solis/silver-2.jpg", alt: "Eternal Solis Ring in Silver, gallery angle view" },
+    { src: "/assets/products/eternal-solis/silver-3.jpg", alt: "Eternal Solis Ring in Silver, side profile view" },
+    { src: "/assets/products/eternal-solis/silver-4.jpg", alt: "Eternal Solis Ring in Silver, top-down view" },
+  ],
+  "Rose Gold": [
+    { src: "/assets/products/eternal-solis/rose-1.jpg", alt: "Eternal Solis Ring in 18K Rose Gold, three-quarter view" },
+    { src: "/assets/products/eternal-solis/rose-2.jpg", alt: "Eternal Solis Ring in 18K Rose Gold, gallery angle view" },
+    { src: "/assets/products/eternal-solis/rose-3.jpg", alt: "Eternal Solis Ring in 18K Rose Gold, side profile view" },
+    { src: "/assets/products/eternal-solis/rose-4.jpg", alt: "Eternal Solis Ring in 18K Rose Gold, top-down view" },
+  ],
+};
+
+const defaultGallery = eternalSolisGalleries.Gold;
+
+const metals = [
+  { name: "Gold", filter: "none" },
+  { name: "Silver", filter: "saturate(0) brightness(1.06)" },
+  { name: "Rose Gold", filter: "hue-rotate(-18deg) saturate(1.12)" },
+];
+
+const sizes = ["5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5"];
+const purities = ["9KT", "12KT", "14KT", "18KT"];
+const clarities = ["VVS", "VS"];
+
+interface CustomerStory {
+  id: string;
+  date: string;
+  displayDate: string;
+  author: string;
+  rating: number;
+  title: string;
+  body: string;
+  photo: {
+    src: string;
+    alt: string;
+  };
+}
+
+const customerStories: CustomerStory[] = [
+  {
+    id: "ananya-r",
+    date: "SAMPLE REVIEW · 10 Jan 2026",
+    displayDate: "January 10, 2026",
+    author: "Ananya R.",
+    rating: 5,
+    title: "My DREAM ring!",
+    body: "The finish is lovely and the ring feels comfortable for everyday wear. I love how simple and radiant the solitaire looks in natural sunlight—the detailing is even more beautiful in person.",
+    photo: {
+      src: "/assets/reviews/review-01.jpg",
+      alt: "Customer photo by Ananya R. wearing the solitaire gold ring at the beach",
+    },
+  },
+  {
+    id: "mira-s",
+    date: "SAMPLE REVIEW · 02 Jan 2026",
+    displayDate: "January 2, 2026",
+    author: "Mira S.",
+    rating: 5,
+    title: "Elegant and timeless",
+    body: "A delicate design with a beautiful shine. It arrived carefully packed in the presentation box and made a wonderful keepsake gift.",
+    photo: {
+      src: "/assets/reviews/review-02.jpg",
+      alt: "Customer photo by Mira S. showing the gold ring inside a wooden presentation box",
+    },
+  },
+  {
+    id: "rhea-p",
+    date: "SAMPLE REVIEW · 27 Dec 2025",
+    displayDate: "December 27, 2025",
+    author: "Rhea P.",
+    rating: 5,
+    title: "A lovely everyday piece",
+    body: "Minimal, graceful and easy to style. Took this on our trip and could not stop admiring how the gold band catches the daylight.",
+    photo: {
+      src: "/assets/reviews/review-03.jpg",
+      alt: "Customer photo by Rhea P. wearing the ring against a mountain canyon view",
+    },
+  },
+  {
+    id: "kavya-m",
+    date: "SAMPLE REVIEW · 19 Dec 2025",
+    displayDate: "December 19, 2025",
+    author: "Kavya M.",
+    rating: 5,
+    title: "Craftsmanship beyond expectations",
+    body: "The prong work is remarkably neat and the slim profile sits effortlessly on the finger without catching on clothing. Truly timeless.",
+    photo: {
+      src: "/assets/reviews/review-04.jpg",
+      alt: "Customer photo by Kavya M. showing the ring centered in its dark wood gift box",
+    },
+  },
+  {
+    id: "naina-d",
+    date: "SAMPLE REVIEW · 11 Dec 2025",
+    displayDate: "December 11, 2025",
+    author: "Naina D.",
+    rating: 5,
+    title: "Sparkles in every light",
+    body: "I wanted something refined and understated, and this ring exceeded every expectation. The warmth of the 18KT gold pairs so well with the diamond.",
+    photo: {
+      src: "/assets/reviews/review-05.jpg",
+      alt: "Customer photo by Naina D. wearing the gold solitaire ring near garden roses",
+    },
+  },
+  {
+    id: "ishita-v",
+    date: "SAMPLE REVIEW · 03 Dec 2025",
+    displayDate: "December 3, 2025",
+    author: "Ishita V.",
+    rating: 4,
+    title: "Pairs effortlessly with a band",
+    body: "Stacks smoothly next to a plain gold band with zero gap. Lightweight and comfortable from morning to evening.",
+    photo: {
+      src: "/assets/reviews/review-06.jpg",
+      alt: "Customer photo by Ishita V. wearing the solitaire ring stacked with a gold band",
+    },
+  },
+  {
+    id: "meera-k",
+    date: "SAMPLE REVIEW · 24 Nov 2025",
+    displayDate: "November 24, 2025",
+    author: "Meera K.",
+    rating: 5,
+    title: "Understated luxury",
+    body: "Delicate proportions with serious brilliance. Friends keep asking where it is from whenever we meet for coffee.",
+    photo: {
+      src: "/assets/reviews/review-07.jpg",
+      alt: "Customer photo by Meera K. wearing the ring while holding an espresso cup",
+    },
+  },
+  {
+    id: "sana-t",
+    date: "SAMPLE REVIEW · 15 Nov 2025",
+    displayDate: "November 15, 2025",
+    author: "Sana T.",
+    rating: 4,
+    title: "Clean setting and great packaging",
+    body: "Love the side-profile gallery and warm suede box. Sizing was spot-on right out of the box.",
+    photo: {
+      src: "/assets/reviews/review-08.jpg",
+      alt: "Customer photo by Sana T. showing the side profile of the ring in a suede box",
+    },
+  },
+];
+
+function renderStars(rating: number) {
+  return `${"★".repeat(rating)}${"☆".repeat(Math.max(0, 5 - rating))}`;
+}
+
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+function ThemedSelect({
+  id,
+  labelId,
+  options,
+  value,
+  onChange,
+  variant = "field",
+}: {
+  id: string;
+  labelId: string;
+  options: SelectOption[];
+  value: string;
+  onChange: (nextValue: string) => void;
+  variant?: "field" | "inline";
+}) {
+  const [open, setOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(() =>
+    Math.max(0, options.findIndex((option) => option.value === value)),
+  );
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listboxId = useId();
+  const activeOption = options.find((option) => option.value === value) ?? options[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("focusin", onFocusIn);
+    };
+  }, [open]);
+
+  const toggleMenu = () => {
+    setOpen((prev) => {
+      if (!prev) {
+        const currentIndex = options.findIndex((option) => option.value === value);
+        setHighlightedIndex(currentIndex >= 0 ? currentIndex : 0);
+      }
+      return !prev;
+    });
+  };
+
+  const selectAt = (index: number) => {
+    const chosen = options[index];
+    if (!chosen) return;
+    onChange(chosen.value);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      if (!open) return;
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!open) {
+        const currentIndex = options.findIndex((option) => option.value === value);
+        setHighlightedIndex(currentIndex >= 0 ? currentIndex : 0);
+        setOpen(true);
+      } else {
+        setHighlightedIndex((prev) => (prev + 1) % options.length);
+      }
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) {
+        const currentIndex = options.findIndex((option) => option.value === value);
+        setHighlightedIndex(currentIndex >= 0 ? currentIndex : 0);
+        setOpen(true);
+      } else {
+        setHighlightedIndex((prev) => (prev - 1 + options.length) % options.length);
+      }
+      return;
+    }
+
+    if (event.key === "Home" && open) {
+      event.preventDefault();
+      setHighlightedIndex(0);
+      return;
+    }
+
+    if (event.key === "End" && open) {
+      event.preventDefault();
+      setHighlightedIndex(options.length - 1);
+      return;
+    }
+
+    if ((event.key === "Enter" || event.key === " ") && open) {
+      event.preventDefault();
+      selectAt(highlightedIndex);
+    }
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      className={`${styles.themedSelect} ${variant === "inline" ? styles.themedSelectInline : styles.themedSelectField}`}
+      onKeyDown={handleKeyDown}
+    >
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        className={`${styles.themedSelectTrigger} ${open ? styles.themedSelectTriggerOpen : ""}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        aria-labelledby={`${labelId} ${id}`}
+        onClick={toggleMenu}
+      >
+        <span>{activeOption?.label}</span>
+        <svg
+          className={`${styles.themedSelectChevron} ${open ? styles.themedSelectChevronOpen : ""}`}
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+
+      {open && (
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-labelledby={labelId}
+          className={styles.themedSelectMenu}
+        >
+          {options.map((option, index) => {
+            const isSelected = option.value === value;
+            const isHighlighted = index === highlightedIndex;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                tabIndex={-1}
+                className={`${styles.themedSelectOption} ${isSelected ? styles.themedSelectOptionSelected : ""} ${isHighlighted ? styles.themedSelectOptionActive : ""}`}
+                onMouseEnter={() => setHighlightedIndex(index)}
+                onClick={() => selectAt(index)}
+              >
+                <span>{option.label}</span>
+                {isSelected && (
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const sizeOptions: SelectOption[] = sizes.map((item) => ({
+  value: item,
+  label: `US ${item}`,
+}));
+
+const reviewSortOptions: SelectOption[] = [
+  { value: "highest", label: "Highest Rating" },
+  { value: "lowest", label: "Lowest Rating" },
+  { value: "recent", label: "Most Recent" },
+  { value: "oldest", label: "Oldest" },
+];
+
+export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string }) {
+  const activeProduct = ringCatalog.find((item) => item.slug === selectedSlug) ?? ringCatalog[0];
+  const isEternalSolis = activeProduct.slug === "eternal-solis-ring";
+  const recommendedProducts = ringCatalog.filter((item) => item.slug !== activeProduct.slug).slice(0, 8);
+
+  const goldValue = Math.round(activeProduct.price * 0.48);
+  const diamondValue = Math.round(activeProduct.price * 0.34);
+  const makingCharges = Math.round(activeProduct.price * 0.12);
+  const gst = activeProduct.price - goldValue - diamondValue - makingCharges;
+  const breakdownRows = [
+    ["Gold value", formatUsd(goldValue)],
+    ["Diamond price after 5% discount", formatUsd(diamondValue)],
+    ["Making charges", formatUsd(makingCharges)],
+    ["GST (3%)", formatUsd(gst)],
+  ];
+
+  const { addItem } = useCart();
+  const [activeImage, setActiveImage] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
+  const [isDraggingGallery, setIsDraggingGallery] = useState(false);
+  const [galleryDragOffset, setGalleryDragOffset] = useState(0);
+  const galleryDragRef = useRef<{ pointerId: number; startX: number; width: number } | null>(null);
+  const galleryWheelCooldownRef = useRef(0);
+  const [metal, setMetal] = useState("Gold");
+  const [size, setSize] = useState("5");
+  const [purity, setPurity] = useState("18KT");
+  const [clarity, setClarity] = useState("VVS");
+  const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewSort, setReviewSort] = useState("highest");
+  const [showAllReviews, setShowAllReviews] = useState(false);
+  const [activeReviewIndex, setActiveReviewIndex] = useState<number | null>(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(true);
+  const [canScrollRecPrev, setCanScrollRecPrev] = useState(false);
+  const [canScrollRecNext, setCanScrollRecNext] = useState(true);
+  const photoTrackRef = useRef<HTMLDivElement>(null);
+  const recTrackRef = useRef<HTMLDivElement>(null);
+  const modalCloseRef = useRef<HTMLButtonElement>(null);
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const sortedStories = useMemo(() => [...customerStories].sort((a, b) => {
+    const dateA = new Date(a.date.split("·")[1].trim()).getTime();
+    const dateB = new Date(b.date.split("·")[1].trim()).getTime();
+    if (reviewSort === "oldest") return dateA - dateB;
+    if (reviewSort === "highest") return b.rating - a.rating || dateB - dateA;
+    if (reviewSort === "lowest") return a.rating - b.rating || dateB - dateA;
+    return dateB - dateA;
+  }), [reviewSort]);
+
+  const visibleStories = showAllReviews ? sortedStories : sortedStories.slice(0, 3);
+  const activeModalReview = activeReviewIndex !== null ? customerStories[activeReviewIndex] : null;
+
+  const updateTrackControls = useCallback(
+    (
+      track: HTMLDivElement | null,
+      setPrev: (value: boolean) => void,
+      setNext: (value: boolean) => void,
+    ) => {
+      if (!track) return;
+      setPrev(track.scrollLeft > 4);
+      setNext(track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+    },
+    [],
+  );
+
+  const updateRailControls = useCallback(
+    () => updateTrackControls(photoTrackRef.current, setCanScrollPrev, setCanScrollNext),
+    [updateTrackControls],
+  );
+
+  const updateRecControls = useCallback(
+    () => updateTrackControls(recTrackRef.current, setCanScrollRecPrev, setCanScrollRecNext),
+    [updateTrackControls],
+  );
+
+  useEffect(() => {
+    const syncAllTracks = () => {
+      updateRailControls();
+      updateRecControls();
+    };
+    syncAllTracks();
+    window.addEventListener("resize", syncAllTracks);
+    return () => window.removeEventListener("resize", syncAllTracks);
+  }, [updateRailControls, updateRecControls]);
+
+  const scrollTrack = (track: HTMLDivElement | null, direction: -1 | 1, factor: number) => {
+    if (!track) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = Math.max(220, Math.round(track.clientWidth * factor));
+    track.scrollBy({ left: direction * step, behavior: reducedMotion ? "auto" : "smooth" });
+  };
+
+  const scrollPhotoRail = (direction: -1 | 1) => scrollTrack(photoTrackRef.current, direction, 0.6);
+  const scrollRecommendations = (direction: -1 | 1) => scrollTrack(recTrackRef.current, direction, 0.78);
+
+  const closeReviewModal = useCallback(() => {
+    setActiveReviewIndex(null);
+    requestAnimationFrame(() => {
+      lastTriggerRef.current?.focus();
+    });
+  }, []);
+
+  const stepReviewModal = useCallback((direction: -1 | 1) => {
+    setActiveReviewIndex((prev) => {
+      if (prev === null) return null;
+      return (prev + direction + customerStories.length) % customerStories.length;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (activeReviewIndex === null) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    modalCloseRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeReviewModal();
+      if (event.key === "ArrowLeft") stepReviewModal(-1);
+      if (event.key === "ArrowRight") stepReviewModal(1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeReviewIndex, closeReviewModal, stepReviewModal]);
+
+  const gallery = useMemo(() => {
+    if (isEternalSolis) {
+      return eternalSolisGalleries[metal] ?? eternalSolisGalleries.Gold;
+    }
+    return [
+      { src: `/assets/${activeProduct.image}`, alt: `${activeProduct.name}, front view` },
+      ...defaultGallery.filter((item) => item.src !== `/assets/${activeProduct.image}`).slice(0, 3),
+    ];
+  }, [activeProduct.image, activeProduct.name, isEternalSolis, metal]);
+
+  const selectGalleryImage = useCallback((nextIndex: number) => {
+    setActiveImage(Math.max(0, Math.min(gallery.length - 1, nextIndex)));
+    setZoomed(false);
+  }, [gallery.length]);
+
+  const handleGalleryPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("button")) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    galleryDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      width: event.currentTarget.clientWidth || 1,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setIsDraggingGallery(true);
+    setGalleryDragOffset(0);
+  };
+
+  const handleGalleryPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = galleryDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const rawDelta = event.clientX - drag.startX;
+    const atStartEdge = activeImage === 0 && rawDelta > 0;
+    const atEndEdge = activeImage === gallery.length - 1 && rawDelta < 0;
+    setGalleryDragOffset(atStartEdge || atEndEdge ? rawDelta * 0.28 : rawDelta);
+  };
+
+  const handleGalleryPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = galleryDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture may already be released on cancel.
+    }
+    const deltaX = event.clientX - drag.startX;
+    const threshold = Math.min(72, drag.width * 0.16);
+    if (event.type === "pointerup" && Math.abs(deltaX) >= threshold) {
+      if (deltaX < 0 && activeImage < gallery.length - 1) {
+        selectGalleryImage(activeImage + 1);
+      } else if (deltaX > 0 && activeImage > 0) {
+        selectGalleryImage(activeImage - 1);
+      }
+    }
+    galleryDragRef.current = null;
+    setIsDraggingGallery(false);
+    setGalleryDragOffset(0);
+  };
+
+  const handleGalleryWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 24) return;
+    const now = Date.now();
+    if (now - galleryWheelCooldownRef.current < 360) return;
+    galleryWheelCooldownRef.current = now;
+    if (event.deltaX > 0 && activeImage < gallery.length - 1) {
+      selectGalleryImage(activeImage + 1);
+    } else if (event.deltaX < 0 && activeImage > 0) {
+      selectGalleryImage(activeImage - 1);
+    }
+  };
+
+  const activeFilter = isEternalSolis ? "none" : (metals.find((item) => item.name === metal)?.filter ?? "none");
+
+  return (
+    <main className={`${styles.page} ${styles.productPage}`}>
+      <div className={styles.breadcrumb}>
+        <Link href="/">Home</Link>
+        <span>›</span>
+        <Link href="/collections">Catalog</Link>
+        <span>›</span>
+        <Link href="/collections/rings">Rings</Link>
+        <span>›</span>
+        <span>{activeProduct.name}</span>
+      </div>
+
+      <section className={styles.productDetail}>
+        <div className={styles.galleryLayout}>
+          <div className={styles.thumbnails} aria-label="Product images">
+            {gallery.map((image, index) => (
+              <button
+                type="button"
+                key={index}
+                onClick={() => selectGalleryImage(index)}
+                aria-label={`View image ${index + 1}`}
+                aria-pressed={activeImage === index}
+                className={activeImage === index ? styles.activeThumbnail : ""}
+              >
+                <Image src={image.src} alt="" fill sizes="72px" style={{ filter: activeFilter }} />
+              </button>
+            ))}
+          </div>
+
+          <div
+            className={`${styles.heroProductImage} ${isDraggingGallery ? styles.heroProductImageDragging : ""}`}
+            tabIndex={0}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={`${activeProduct.name} image gallery`}
+            onPointerDown={handleGalleryPointerDown}
+            onPointerMove={handleGalleryPointerMove}
+            onPointerUp={handleGalleryPointerEnd}
+            onPointerCancel={handleGalleryPointerEnd}
+            onWheel={handleGalleryWheel}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                selectGalleryImage(activeImage + 1);
+              } else if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                selectGalleryImage(activeImage - 1);
+              }
+            }}
+          >
+            <div
+              className={styles.heroProductTrack}
+              style={{
+                transform: `translate3d(calc(-${activeImage * 100}% + ${galleryDragOffset}px), 0, 0)`,
+                transition: isDraggingGallery ? "none" : "transform 0.42s cubic-bezier(0.22, 0.72, 0.2, 1)",
+              }}
+            >
+              {gallery.map((image, index) => (
+                <div className={styles.heroProductSlide} key={index}>
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    priority={index === 0}
+                    draggable={false}
+                    sizes="(max-width: 700px) 90vw, 48vw"
+                    style={{
+                      filter: activeFilter,
+                      transform: zoomed && activeImage === index ? "scale(1.22)" : "scale(1)",
+                      transition: "transform 0.35s ease",
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              className={styles.zoomButton}
+              aria-label={zoomed ? "Reset image zoom" : "Zoom product image"}
+              aria-pressed={zoomed}
+              onClick={() => setZoomed((prev) => !prev)}
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6" />
+              </svg>
+            </button>
+            <div className={styles.heroGalleryDots} aria-label="Choose product angle">
+              {gallery.map((image, index) => (
+                <button
+                  key={image.src}
+                  type="button"
+                  className={activeImage === index ? styles.heroGalleryDotActive : ""}
+                  aria-label={`View image ${index + 1}`}
+                  aria-pressed={activeImage === index}
+                  onClick={() => selectGalleryImage(index)}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.productInfo}>
+          <h1>{activeProduct.name}</h1>
+          <p className={styles.productDescription}>
+            The {activeProduct.name} embodies timeless elegance with its smooth, radiant curves and delicate silhouette. Designed to complement any style, this refined piece is perfect for both everyday wear and special moments, making it a versatile addition to your jewelry collection.
+          </p>
+
+          <fieldset className={styles.optionGroup}>
+            <legend>Metal: <strong>{metal}</strong></legend>
+            <div className={styles.metalOptions}>
+              {metals.map((item) => {
+                const swatchSrc = isEternalSolis
+                  ? (eternalSolisGalleries[item.name]?.[0]?.src ?? `/assets/${activeProduct.image}`)
+                  : `/assets/${activeProduct.image}`;
+                const swatchFilter = isEternalSolis ? "none" : item.filter;
+                return (
+                  <button
+                    key={item.name}
+                    className={metal === item.name ? styles.selectedMetal : ""}
+                    type="button"
+                    aria-label={item.name}
+                    aria-pressed={metal === item.name}
+                    onClick={() => setMetal(item.name)}
+                  >
+                    <Image
+                      src={swatchSrc}
+                      alt=""
+                      width={48}
+                      height={48}
+                      style={{ filter: swatchFilter }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className={styles.optionGroup}>
+            <label id="ring-size-label" htmlFor="ring-size-select" className={styles.optionLabel}>
+              Size: <strong>US {size}</strong>
+            </label>
+            <ThemedSelect
+              id="ring-size-select"
+              labelId="ring-size-label"
+              options={sizeOptions}
+              value={size}
+              onChange={setSize}
+              variant="field"
+            />
+          </div>
+
+          <fieldset className={styles.optionGroup}>
+            <legend>Metal Purity: <strong>{purity}</strong></legend>
+            <div className={styles.sizeOptions}>
+              {purities.map((item) => (
+                <button
+                  type="button"
+                  key={item}
+                  className={purity === item ? styles.selectedSize : ""}
+                  aria-pressed={purity === item}
+                  onClick={() => setPurity(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className={styles.optionGroup}>
+            <legend>Diamond Clarity: <strong>{clarity}</strong></legend>
+            <div className={styles.sizeOptions}>
+              {clarities.map((item) => (
+                <button
+                  type="button"
+                  key={item}
+                  className={clarity === item ? styles.selectedSize : ""}
+                  aria-pressed={clarity === item}
+                  onClick={() => setClarity(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <p className={styles.detailPrice}>{formatUsd(activeProduct.price)}</p>
+
+          <div className={styles.purchaseRow}>
+            <div className={styles.quantity} aria-label="Quantity">
+              <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity(Math.max(1, quantity - 1))}>−</button>
+              <output aria-live="polite">{quantity}</output>
+              <button type="button" aria-label="Increase quantity" onClick={() => setQuantity(quantity + 1)}>+</button>
+            </div>
+            <button
+              type="button"
+              className={styles.addToCart}
+              onClick={() => {
+                addItem(
+                  {
+                    id: `${activeProduct.slug}-${metal.toLowerCase().replaceAll(" ", "-")}-${purity.toLowerCase()}-${clarity.toLowerCase()}-size-${size}`,
+                    name: activeProduct.name,
+                    price: activeProduct.price,
+                    image: gallery[0].src,
+                    variant: `${metal} · ${purity} · ${clarity} · US ${size}`,
+                    filter: activeFilter,
+                  },
+                  quantity,
+                );
+                setAdded(true);
+              }}
+            >
+              {added ? "ADDED TO CART ✓" : "ADD TO CART"}
+            </button>
+            <a className={styles.whatsapp} href="https://wa.me/" target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" fill="#25D366" />
+                <path d="M16.2 14.3c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1-.1.2-.6.7-.7.9-.1.1-.3.2-.5.1-.2-.1-.9-.3-1.8-1.1-.7-.6-1.1-1.3-1.2-1.5-.1-.2 0-.3.1-.4.1-.1.2-.3.3-.4.1-.1.1-.2.2-.3.1-.1 0-.3 0-.4-.1-.1-.5-1.2-.7-1.6-.2-.4-.4-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9 0 1.1.8 2.2.9 2.3.1.2 1.6 2.5 3.9 3.4.5.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.3-.5 1.5-1 .2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z" fill="#fff" />
+              </svg>
+              <span>WhatsApp</span>
+            </a>
+          </div>
+          {added && <p className={styles.cartNotice} role="status">{activeProduct.name} ({metal}, {purity}, {clarity}, US {size}) has been added to your cart.</p>}
+
+          <p className={styles.detailsHeading}>Description &amp; Details</p>
+          <div className={styles.accordions}>
+            <details>
+              <summary>PRODUCT DETAILS</summary>
+              <dl>
+                <div><dt>Metal</dt><dd>{metal}</dd></div>
+                <div><dt>Metal Purity</dt><dd>{purity}</dd></div>
+                <div><dt>Diamond Clarity</dt><dd>{clarity}</dd></div>
+                <div><dt>Stone</dt><dd>Brilliant cut diamond</dd></div>
+                <div><dt>Ring size</dt><dd>US {size}</dd></div>
+                <div><dt>Reference</dt><dd>OH-ESR-018</dd></div>
+              </dl>
+            </details>
+            <details>
+              <summary>SHIPPING &amp; RETURNS</summary>
+              <p>Complimentary insured delivery and signature packaging. Eligible for 7-day effortless returns and lifetime exchange.</p>
+            </details>
+            <details id="size-guide">
+              <summary>SIZING GUIDE</summary>
+              <p>Measure the inner diameter of an existing ring that fits comfortably, or book an appointment for a complimentary sizing check.</p>
+            </details>
+            <details>
+              <summary>FREE 30-DAY RETURNS</summary>
+              <p>Unworn pieces in original condition with certification may be returned or exchanged within 30 days with complimentary pickup.</p>
+            </details>
+          </div>
+
+          <section className={styles.priceBreakdown} aria-label="Price Breakdown">
+            <h2>Price Breakdown</h2>
+            {breakdownRows.map(([label, amount]) => (
+              <div key={label}><span>{label}</span><span>{amount}</span></div>
+            ))}
+            <div className={styles.breakdownTotal}><strong>Total</strong><strong>{formatUsd(activeProduct.price)}</strong></div>
+            <p className={styles.breakdownNote}>*Illustrative product price breakdown. Final amounts may vary with selected metal, size and current market rates.</p>
+          </section>
+        </div>
+      </section>
+
+      <section className={styles.reviews} id="reviews">
+        <div className={styles.reviewsTop}>
+          <div className={styles.ratingScore}>
+            <h2>Reviews</h2>
+            <p className={styles.ratingLine}><strong>4.8</strong><span className={styles.starRow} aria-label="4.8 out of 5 stars">★★★★★</span><span className={styles.ratingCount}>({customerStories.length})</span></p>
+            <small>Prototype rating · {customerStories.length} sample reviews</small>
+          </div>
+          <div className={styles.photoRail} aria-label="Customer photo gallery">
+            <div
+              ref={photoTrackRef}
+              className={styles.photoRailTrack}
+              onScroll={updateRailControls}
+            >
+              {customerStories.map((story, index) => (
+                <button
+                  key={story.id}
+                  type="button"
+                  className={styles.photoThumbBtn}
+                  aria-label={`View customer review photo by ${story.author}`}
+                  onClick={(event) => {
+                    lastTriggerRef.current = event.currentTarget;
+                    setActiveReviewIndex(index);
+                  }}
+                >
+                  <Image
+                    src={story.photo.src}
+                    alt={story.photo.alt}
+                    fill
+                    sizes="(max-width: 640px) 104px, 130px"
+                  />
+                </button>
+              ))}
+            </div>
+            {canScrollPrev && (
+              <button
+                type="button"
+                className={`${styles.photoRailArrow} ${styles.photoRailPrev}`}
+                aria-label="Previous customer photos"
+                onClick={() => scrollPhotoRail(-1)}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+            )}
+            {canScrollNext && (
+              <button
+                type="button"
+                className={`${styles.photoRailArrow} ${styles.photoRailNext}`}
+                aria-label="Next customer photos"
+                onClick={() => scrollPhotoRail(1)}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className={styles.reviewSortRow}>
+          <label id="review-sort-label" htmlFor="review-sort">Sort:</label>
+          <ThemedSelect
+            id="review-sort"
+            labelId="review-sort-label"
+            options={reviewSortOptions}
+            value={reviewSort}
+            onChange={setReviewSort}
+            variant="inline"
+          />
+        </div>
+
+        <div className={styles.storiesHeader}>
+          <h3>Customer reviews</h3>
+          <button type="button" className={styles.writeReviewBtn} onClick={() => setReviewOpen((prev) => !prev)}>
+            Write a review
+          </button>
+        </div>
+        {reviewOpen && (
+          <p className={styles.reviewNotice} role="status">Review submission is available for verified orders once checkout is connected.</p>
+        )}
+
+        <div className={styles.reviewList}>
+          {visibleStories.map((story) => (
+            <article className={styles.reviewCard} key={story.id}>
+              <div className={styles.reviewEntryTop}>
+                <div>
+                  <p className={styles.starRow} aria-label={`${story.rating} out of 5 stars`}>{renderStars(story.rating)}</p>
+                  <p className={styles.reviewAuthor}>{story.author}<span>Sample review · {activeProduct.name}</span></p>
+                </div>
+                <time className={styles.reviewMeta}>{story.date.split("·")[1].trim()}</time>
+              </div>
+              <div className={styles.reviewEntryMain}>
+                <div className={styles.reviewEntryCopy}>
+                  <h4>{story.title}</h4>
+                  <p className={styles.reviewBody}>{story.body}</p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.reviewEntryPhoto}
+                  aria-label={`Open full review photo by ${story.author}`}
+                  onClick={(event) => {
+                    const storyIndex = customerStories.findIndex((item) => item.id === story.id);
+                    if (storyIndex >= 0) {
+                      lastTriggerRef.current = event.currentTarget;
+                      setActiveReviewIndex(storyIndex);
+                    }
+                  }}
+                >
+                  <Image
+                    src={story.photo.src}
+                    alt={story.photo.alt}
+                    fill
+                    sizes="(max-width: 640px) 68px, 84px"
+                  />
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+        {sortedStories.length > 3 && (
+          <button
+            type="button"
+            className={styles.viewMoreReviews}
+            onClick={() => setShowAllReviews((prev) => !prev)}
+          >
+            {showAllReviews ? "Show fewer reviews" : `View all ${sortedStories.length} reviews`}
+          </button>
+        )}
+        <p className={styles.reviewFootnote}>Sample reviews and rating shown for prototype presentation.</p>
+      </section>
+
+      {activeModalReview && (
+        <div
+          className={styles.reviewModalBackdrop}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeReviewModal();
+          }}
+        >
+          <div className={styles.reviewModalShell}>
+            <button
+              type="button"
+              className={`${styles.reviewModalNav} ${styles.reviewModalPrev}`}
+              aria-label="Previous customer review photo"
+              onClick={() => stepReviewModal(-1)}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+
+            <div
+              className={styles.reviewModalCard}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="review-modal-title"
+            >
+              <button
+                ref={modalCloseRef}
+                type="button"
+                className={styles.reviewModalClose}
+                aria-label="Close review photo window"
+                onClick={closeReviewModal}
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+              <div className={styles.reviewModalMedia}>
+                <Image
+                  src={activeModalReview.photo.src}
+                  alt={activeModalReview.photo.alt}
+                  fill
+                  sizes="(max-width: 640px) 92vw, 440px"
+                  priority
+                />
+              </div>
+              <div className={styles.reviewModalBody}>
+                <p className={styles.reviewModalAuthor}>{activeModalReview.author}</p>
+                <p className={styles.reviewModalStars} aria-label={`${activeModalReview.rating} out of 5 stars`}>
+                  {renderStars(activeModalReview.rating)}
+                </p>
+                <h3 id="review-modal-title" className={styles.reviewModalTitle}>{activeModalReview.title}</h3>
+                <p className={styles.reviewModalText}>{activeModalReview.body}</p>
+                <time className={styles.reviewModalDate}>{activeModalReview.displayDate}</time>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className={`${styles.reviewModalNav} ${styles.reviewModalNext}`}
+              aria-label="Next customer review photo"
+              onClick={() => stepReviewModal(1)}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <section className={styles.recommendations}>
+        <h2>You may also like</h2>
+        <div className={styles.recommendationRail}>
+          <div
+            ref={recTrackRef}
+            className={styles.recommendationGrid}
+            onScroll={updateRecControls}
+          >
+            {recommendedProducts.map((product) => (
+              <Link
+                className={styles.productCard}
+                href={product.slug === "eternal-solis-ring" ? "/products/eternal-solis-ring" : `/products/eternal-solis-ring?item=${product.slug}`}
+                key={product.slug}
+              >
+                <div className={styles.productImage}>
+                  <Image
+                    src={`/assets/${product.image}`}
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 640px) 47vw, 23vw"
+                    className={product.studio ? styles.studioImage : undefined}
+                  />
+                </div>
+                <span className={styles.productName}>{product.name}</span>
+                <span className={styles.productPrice}>{formatUsd(product.price)}</span>
+              </Link>
+            ))}
+          </div>
+          {canScrollRecPrev && (
+            <button
+              type="button"
+              className={`${styles.recArrow} ${styles.recArrowPrev}`}
+              aria-label="Previous recommended rings"
+              onClick={() => scrollRecommendations(-1)}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+          )}
+          {canScrollRecNext && (
+            <button
+              type="button"
+              className={`${styles.recArrow} ${styles.recArrowNext}`}
+              aria-label="Next recommended rings"
+              onClick={() => scrollRecommendations(1)}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
