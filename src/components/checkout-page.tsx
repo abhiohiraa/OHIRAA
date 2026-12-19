@@ -39,7 +39,7 @@ export default function CheckoutPage() {
           <p className={styles.kicker}>YOUR BAG IS WAITING</p>
           <h1>Your cart is empty</h1>
           <p>Find a piece to make your own, and it will be here when you return.</p>
-          <Link className={styles.primaryButton} href="/collections/rings">Explore the collection</Link>
+          <Link className={styles.primaryButton} href="/rings">Explore the collection</Link>
         </section>
       </main>
     );

@@ -76,8 +76,6 @@ export function EarringsListing() {
           <div className={styles.breadcrumb}>
             <Link href="/">Home</Link>
             <span>›</span>
-            <Link href="/collections">Catalog</Link>
-            <span>›</span>
             <span>Earrings</span>
           </div>
         </div>

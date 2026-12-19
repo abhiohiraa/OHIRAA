@@ -18,10 +18,10 @@ Inventory based on source inspection of `src/components/` and the route files un
 | Component | Source | Purpose and variants | Interaction and responsive behavior |
 |---|---|---|---|
 | `HeroCarousel` | `src/components/home-interactions.tsx` | Home campaign carousel with Signature, Black Friday, Quiet Luxury slides. | Client-side slide selection and transitions; mobile shows crop and dots. |
-| `FeaturedCarousel` | `src/components/home-interactions.tsx` | Home Look Book circular-queue carousel (`BLOOM`, `AMORE`, `GRACE`) paired with active collection details on the left. | Circular queue controls (`‹`/`›`, collection pills, right-hand queue selection, keyboard Left/Right arrows, touch swipe) and 3-slot asymmetric stage (`lookbook-showcase.module.css`). |
+| `FeaturedCarousel` | `src/components/home-interactions.tsx` | Home Look Book symmetric infinite-slide carousel (`BLOOM`, `AMORE`, `GRACE`) pairing a studio product photo and corner title on the left with an editorial portrait on the right, flanked by grey monochrome adjacent-collection pieces. | Seamless cloned flex track (`820ms`), auto-advance (`4.2s`, pauses on hover/`prefers-reduced-motion`), clickable grey flanks, progress line/dot/counter (`1/3`), keyboard arrows, and touch swipe (`lookbook-showcase.module.css`). |
 | `HomeInteractions` | `src/components/home-interactions.tsx` | Home FAQ interaction wrapper. | Native `<details>`/`<summary>` disclosure controls. |
-| `CategorySection` | `src/components/home-sections.tsx` | Five category cards. | Five columns desktop; two columns mobile, final card centered. |
-| `FeaturedSection` | same | Homepage Look Book collections showcase (`The Look Book Collections`). | Responsive 3-zone stage (`4.1fr / 7.9fr` desktop, `5.2fr / 6.8fr` tablet, stacked portrait-first mobile). |
+| `CategorySection` | `src/components/home-sections.tsx` | Five category poster cards (`Rings`, `Earrings`, `Necklaces`, `Bracelets`, `For Him`) with bottom neutral scrim and overlay titles. | 6-column centered pyramid (`3` row 1, `2` centered row 2) with `12px` matte gap (`category-section.module.css`); `2×2` + centered 5th card on mobile. |
+| `FeaturedSection` | same | Homepage Look Book collections showcase (`THE LOOK BOOK COLLECTIONS`). | Full-bleed symmetric stage: grey left flank, vivid center pair, grey right flank; tablet shows 1 flank piece per side, mobile shows center pair side by side. |
 | `FounderSection` | same | Editorial founder/about split. | Two-column image/copy, stacked mobile. |
 | `BenefitsSection` | same | Brand promise panel with six benefit icons. | Three columns desktop, two on mobile; image/overlay background. |
 | `CollectionsSection` | same | Four image collection tiles. | Two-column square grid desktop; two columns with reduced tile height on mobile. |
@@ -55,7 +55,8 @@ Inventory based on source inspection of `src/components/` and the route files un
 ## Styling ownership
 
 - Global/storefront/lookbook styles: `src/app/globals.css`; fonts: `src/app/fonts.css`.
-- Lookbook circular queue showcase: `src/components/lookbook-showcase.module.css`
+- Editorial category poster grid: `src/components/category-section.module.css`
+- Lookbook symmetric carousel: `src/components/lookbook-showcase.module.css`
 - Product and collection CSS module: `src/components/product-pages.module.css`.
 - Cart drawer: `src/components/cart-drawer.module.css`.
 - Contact appointment: `src/components/contact-appointment.module.css`.

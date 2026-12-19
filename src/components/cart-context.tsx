@@ -205,7 +205,7 @@ function CartDrawer() {
           {items.length === 0 ? (
             <div className={styles.emptyState}>
               <p>Your shopping cart is currently empty.</p>
-              <Link href="/collections/rings" className={styles.emptyLink} onClick={closeCart}>
+              <Link href="/rings" className={styles.emptyLink} onClick={closeCart}>
                 Explore Rings
               </Link>
             </div>

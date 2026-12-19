@@ -17,7 +17,7 @@ const stories = [
 export default function LookBookPage() {
   return <main className="lookbook-page">
     <LookBookHeader />
-    <div className="lookbook-breadcrumb"><Link href="/">Home</Link><span>›</span><Link href="/collections">Catalog</Link><span>›</span><span>Look Book</span></div>
+    <div className="lookbook-breadcrumb"><Link href="/">Home</Link><span>›</span><span>Look Book</span></div>
     <header className="lookbook-heading"><h1>Look Book</h1><p>Stories of brilliance, crafted to be worn.</p></header>
     <div className="lookbook-stories">
       {stories.map((story, index) => <article className={`lookbook-story ${index % 2 ? "is-reversed" : ""}`} key={story.name}>

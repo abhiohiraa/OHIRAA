@@ -1,0 +1,129 @@
+.carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+  touch-action: pan-y;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(62%, 430px);
+  height: 94%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #f2f1ef;
+  box-shadow: 0 28px 54px -25px rgb(25 13 17 / 52%), 0 8px 20px -12px rgb(25 13 17 / 45%);
+  transform-origin: center center;
+  transition: transform 760ms cubic-bezier(0.16, 1, 0.3, 1), opacity 500ms ease, filter 500ms ease;
+  will-change: transform, opacity, filter;
+}
+
+.card[data-slot="0"] {
+  z-index: 5;
+  opacity: 1;
+  filter: brightness(1);
+  transform: translate3d(-50%, -50%, 60px);
+}
+
+.card[data-slot="1"] {
+  z-index: 4;
+  opacity: 0.94;
+  filter: brightness(0.88);
+  transform: translate3d(calc(-50% + clamp(72px, 10vw, 142px)), -50%, -145px) rotateY(-15deg) scale(0.94);
+}
+
+.card[data-slot="2"] {
+  z-index: 3;
+  opacity: 0.76;
+  filter: brightness(0.72) blur(1px);
+  transform: translate3d(calc(-50% + clamp(132px, 19vw, 252px)), -50%, -300px) rotateY(-24deg) scale(0.86);
+}
+
+.cardLink,
+.cardButton {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cardLink img,
+.cardButton img {
+  object-fit: cover;
+  object-position: center 24%;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card[data-slot="0"]:hover img {
+  transform: scale(1.025);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(40 12 24 / 9%), transparent 48%, rgb(20 11 14 / 5%));
+  mix-blend-mode: multiply;
+}
+
+.cardLink:focus-visible,
+.cardButton:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -4px;
+}
+
+@media (max-width: 900px) {
+  .card {
+    width: 72%;
+  }
+
+  .card[data-slot="1"] {
+    transform: translate3d(calc(-50% + clamp(60px, 10vw, 112px)), -50%, -135px) rotateY(-15deg) scale(0.93);
+  }
+
+  .card[data-slot="2"] {
+    transform: translate3d(calc(-50% + clamp(108px, 17vw, 188px)), -50%, -270px) rotateY(-23deg) scale(0.84);
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    width: 70%;
+    height: 96%;
+  }
+
+  .card[data-slot="1"] {
+    transform: translate3d(calc(-50% + 70px), -50%, -120px) rotateY(-15deg) scale(0.93);
+  }
+
+  .card[data-slot="2"] {
+    transform: translate3d(calc(-50% + 132px), -50%, -245px) rotateY(-22deg) scale(0.84);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cardLink img,
+  .cardButton img {
+    transition: none;
+  }
+}

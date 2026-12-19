@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCart } from "./cart-context";
 import { formatUsd } from "@/lib/currency";
+import PeekRating from "./peek-rating";
 import { ringCatalog } from "./rings-listing";
 import styles from "./product-pages.module.css";
 
@@ -49,11 +50,13 @@ interface CustomerStory {
   rating: number;
   title: string;
   body: string;
-  photo: {
+  photo?: {
     src: string;
     alt: string;
   };
 }
+
+const ratingLabels = ["Poor", "Fair", "Good", "Great", "Superb"];
 
 const customerStories: CustomerStory[] = [
   {
@@ -396,6 +399,16 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [submittedReviews, setSubmittedReviews] = useState<CustomerStory[]>([]);
+  const [draftRating, setDraftRating] = useState(5);
+  const [draftAuthor, setDraftAuthor] = useState("");
+  const [draftTitle, setDraftTitle] = useState("");
+  const [draftBody, setDraftBody] = useState("");
+  const [draftPhoto, setDraftPhoto] = useState<string | null>(null);
+  const [draftPhotoName, setDraftPhotoName] = useState("");
+  const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
+  const [draftError, setDraftError] = useState("");
+  const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [reviewSort, setReviewSort] = useState("highest");
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [activeReviewIndex, setActiveReviewIndex] = useState<number | null>(null);
@@ -406,19 +419,32 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
   const photoTrackRef = useRef<HTMLDivElement>(null);
   const recTrackRef = useRef<HTMLDivElement>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
+  const writeModalRef = useRef<HTMLDivElement>(null);
+  const writeTriggerRef = useRef<HTMLButtonElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  const sortedStories = useMemo(() => [...customerStories].sort((a, b) => {
+  const allStories = useMemo(() => [...submittedReviews, ...customerStories], [submittedReviews]);
+  const allPhotoStories = useMemo(
+    () => allStories.filter((story): story is CustomerStory & { photo: NonNullable<CustomerStory["photo"]> } => Boolean(story.photo)),
+    [allStories],
+  );
+  const averageRating = useMemo(() => {
+    const total = allStories.reduce((sum, item) => sum + item.rating, 0);
+    return (total / allStories.length).toFixed(1);
+  }, [allStories]);
+
+  const sortedStories = useMemo(() => [...allStories].sort((a, b) => {
     const dateA = new Date(a.date.split("·")[1].trim()).getTime();
     const dateB = new Date(b.date.split("·")[1].trim()).getTime();
     if (reviewSort === "oldest") return dateA - dateB;
     if (reviewSort === "highest") return b.rating - a.rating || dateB - dateA;
     if (reviewSort === "lowest") return a.rating - b.rating || dateB - dateA;
     return dateB - dateA;
-  }), [reviewSort]);
+  }), [allStories, reviewSort]);
 
   const visibleStories = showAllReviews ? sortedStories : sortedStories.slice(0, 3);
-  const activeModalReview = activeReviewIndex !== null ? customerStories[activeReviewIndex] : null;
+  const activeModalReview = activeReviewIndex !== null ? allPhotoStories[activeReviewIndex] : null;
 
   const updateTrackControls = useCallback(
     (
@@ -472,10 +498,67 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
 
   const stepReviewModal = useCallback((direction: -1 | 1) => {
     setActiveReviewIndex((prev) => {
-      if (prev === null) return null;
-      return (prev + direction + customerStories.length) % customerStories.length;
+      if (prev === null || allPhotoStories.length === 0) return null;
+      return (prev + direction + allPhotoStories.length) % allPhotoStories.length;
+    });
+  }, [allPhotoStories.length]);
+
+  const closeWriteModal = useCallback(() => {
+    setReviewOpen(false);
+    requestAnimationFrame(() => {
+      writeTriggerRef.current?.focus();
     });
   }, []);
+
+  const openWriteModal = () => {
+    setDraftRating(5);
+    setDraftAuthor("");
+    setDraftTitle("");
+    setDraftBody("");
+    setDraftPhoto(null);
+    setDraftPhotoName("");
+    setIsDraggingPhoto(false);
+    setDraftError("");
+    setReviewSubmitted(false);
+    setReviewOpen(true);
+  };
+
+  const handlePhotoFile = (file?: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setDraftError("Please upload an image file (JPG, PNG, or WEBP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setDraftError("Please choose an image smaller than 5 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setDraftPhoto(reader.result);
+        setDraftPhotoName(file.name);
+        setDraftError("");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  useEffect(() => {
+    if (!reviewOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    writeModalRef.current?.focus({ preventScroll: true });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeWriteModal();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [reviewOpen, closeWriteModal]);
 
   useEffect(() => {
     if (activeReviewIndex === null) return;
@@ -573,9 +656,7 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
       <div className={styles.breadcrumb}>
         <Link href="/">Home</Link>
         <span>›</span>
-        <Link href="/collections">Catalog</Link>
-        <span>›</span>
-        <Link href="/collections/rings">Rings</Link>
+        <Link href="/rings">Rings</Link>
         <span>›</span>
         <span>{activeProduct.name}</span>
       </div>
@@ -833,8 +914,8 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
         <div className={styles.reviewsTop}>
           <div className={styles.ratingScore}>
             <h2>Reviews</h2>
-            <p className={styles.ratingLine}><strong>4.8</strong><span className={styles.starRow} aria-label="4.8 out of 5 stars">★★★★★</span><span className={styles.ratingCount}>({customerStories.length})</span></p>
-            <small>Prototype rating · {customerStories.length} sample reviews</small>
+            <p className={styles.ratingLine}><strong>{averageRating}</strong><span className={styles.starRow} aria-label={`${averageRating} out of 5 stars`}>★★★★★</span><span className={styles.ratingCount}>({allStories.length})</span></p>
+            <small>Prototype rating · {allStories.length} {allStories.length === 1 ? "review" : "reviews"}</small>
           </div>
           <div className={styles.photoRail} aria-label="Customer photo gallery">
             <div
@@ -842,7 +923,7 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
               className={styles.photoRailTrack}
               onScroll={updateRailControls}
             >
-              {customerStories.map((story, index) => (
+              {allPhotoStories.map((story, index) => (
                 <button
                   key={story.id}
                   type="button"
@@ -857,6 +938,7 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
                     src={story.photo.src}
                     alt={story.photo.alt}
                     fill
+                    unoptimized={story.photo.src.startsWith("data:")}
                     sizes="(max-width: 640px) 104px, 130px"
                   />
                 </button>
@@ -903,13 +985,17 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
 
         <div className={styles.storiesHeader}>
           <h3>Customer reviews</h3>
-          <button type="button" className={styles.writeReviewBtn} onClick={() => setReviewOpen((prev) => !prev)}>
+          <button
+            ref={writeTriggerRef}
+            type="button"
+            className={styles.writeReviewBtn}
+            aria-haspopup="dialog"
+            aria-expanded={reviewOpen}
+            onClick={openWriteModal}
+          >
             Write a review
           </button>
         </div>
-        {reviewOpen && (
-          <p className={styles.reviewNotice} role="status">Review submission is available for verified orders once checkout is connected.</p>
-        )}
 
         <div className={styles.reviewList}>
           {visibleStories.map((story) => (
@@ -926,25 +1012,28 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
                   <h4>{story.title}</h4>
                   <p className={styles.reviewBody}>{story.body}</p>
                 </div>
-                <button
-                  type="button"
-                  className={styles.reviewEntryPhoto}
-                  aria-label={`Open full review photo by ${story.author}`}
-                  onClick={(event) => {
-                    const storyIndex = customerStories.findIndex((item) => item.id === story.id);
-                    if (storyIndex >= 0) {
-                      lastTriggerRef.current = event.currentTarget;
-                      setActiveReviewIndex(storyIndex);
-                    }
-                  }}
-                >
-                  <Image
-                    src={story.photo.src}
-                    alt={story.photo.alt}
-                    fill
-                    sizes="(max-width: 640px) 68px, 84px"
-                  />
-                </button>
+                {story.photo && (
+                  <button
+                    type="button"
+                    className={styles.reviewEntryPhoto}
+                    aria-label={`Open full review photo by ${story.author}`}
+                    onClick={(event) => {
+                      const storyIndex = allPhotoStories.findIndex((item) => item.id === story.id);
+                      if (storyIndex >= 0) {
+                        lastTriggerRef.current = event.currentTarget;
+                        setActiveReviewIndex(storyIndex);
+                      }
+                    }}
+                  >
+                    <Image
+                      src={story.photo.src}
+                      alt={story.photo.alt}
+                      fill
+                      unoptimized={story.photo.src.startsWith("data:")}
+                      sizes="(max-width: 640px) 68px, 84px"
+                    />
+                  </button>
+                )}
               </div>
             </article>
           ))}
@@ -999,9 +1088,10 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
               </button>
               <div className={styles.reviewModalMedia}>
                 <Image
-                  src={activeModalReview.photo.src}
-                  alt={activeModalReview.photo.alt}
+                  src={activeModalReview.photo!.src}
+                  alt={activeModalReview.photo!.alt}
                   fill
+                  unoptimized={activeModalReview.photo!.src.startsWith("data:")}
                   sizes="(max-width: 640px) 92vw, 440px"
                   priority
                 />
@@ -1027,6 +1117,275 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
                 <path d="M9 18l6-6-6-6" />
               </svg>
             </button>
+          </div>
+        </div>
+      )}
+
+      {reviewOpen && (
+        <div
+          className={styles.reviewModalBackdrop}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeWriteModal();
+          }}
+        >
+          <div
+            ref={writeModalRef}
+            tabIndex={-1}
+            className={styles.writeModalCard}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="write-review-modal-title"
+          >
+            <aside className={styles.writeModalAside}>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                aria-label="Upload a photo of your jewellery piece"
+                onChange={(event) => {
+                  handlePhotoFile(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+
+              <div className={styles.writeModalPiece}>
+                <p className={styles.writeModalAsideLabel}>REVIEWING PIECE</p>
+                <p className={styles.writeModalPieceName}>{activeProduct.name}</p>
+                <p className={styles.writeModalPieceMeta}>{metal} · {purity} · {clarity}</p>
+              </div>
+
+              <div className={styles.writeUploadSection}>
+                {draftPhoto ? (
+                  <div className={styles.writeUploadPreviewWrap}>
+                    <div className={styles.writeModalThumb}>
+                      <Image
+                        src={draftPhoto}
+                        alt={draftPhotoName || `Uploaded photo for ${activeProduct.name}`}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 640px) 64px, 180px"
+                      />
+                    </div>
+                    <div className={styles.writeUploadActions}>
+                      <button
+                        type="button"
+                        className={styles.writeUploadTextBtn}
+                        onClick={() => photoInputRef.current?.click()}
+                      >
+                        Change photo
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.writeUploadTextBtn}
+                        onClick={() => {
+                          setDraftPhoto(null);
+                          setDraftPhotoName("");
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className={`${styles.writeUploadDropzone} ${isDraggingPhoto ? styles.writeUploadDropzoneActive : ""}`}
+                    onClick={() => photoInputRef.current?.click()}
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                      setIsDraggingPhoto(true);
+                    }}
+                    onDragLeave={() => setIsDraggingPhoto(false)}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      setIsDraggingPhoto(false);
+                      handlePhotoFile(event.dataTransfer.files?.[0]);
+                    }}
+                  >
+                    <span className={styles.writeUploadIcon} aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4 16l4.6-4.6a2 2 0 012.8 0L16 16" />
+                        <path d="M14 14l1.6-1.6a2 2 0 012.8 0L20 14" />
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <circle cx="8.5" cy="9.5" r="1" fill="currentColor" stroke="none" />
+                      </svg>
+                    </span>
+                    <strong>Add your photo</strong>
+                    <small>Drop image or browse</small>
+                  </button>
+                )}
+
+                <p className={styles.writeModalAsideNote}>
+                  Optional · JPG, PNG or WEBP (max 5 MB)
+                </p>
+              </div>
+            </aside>
+
+            <div className={styles.writeModalMain}>
+              <div className={styles.writeModalTop}>
+                <div>
+                  <p className={styles.writeModalEyebrow}>CLIENT IMPRESSION</p>
+                  <h3 id="write-review-modal-title" className={styles.writeModalTitle}>Write a review</h3>
+                </div>
+                <button
+                  type="button"
+                  className={styles.writeModalClose}
+                  aria-label="Close write a review dialog"
+                  onClick={closeWriteModal}
+                >
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </div>
+
+              {reviewSubmitted ? (
+                <div className={styles.writeModalSuccess} role="status">
+                  <p className={styles.starRow} aria-label={`${draftRating} out of 5 stars`}>
+                    {renderStars(draftRating)}
+                  </p>
+                  <h4>Thank you for your review</h4>
+                  <p>Your rating and feedback have been added to the preview list below.</p>
+                  <button type="button" className={styles.writeSubmitBtn} onClick={closeWriteModal}>
+                    Done
+                  </button>
+                </div>
+              ) : (
+                <form
+                  className={styles.writeModalForm}
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const author = draftAuthor.trim();
+                    const title = draftTitle.trim();
+                    const body = draftBody.trim();
+                    if (draftRating < 1) {
+                      setDraftError("Please select a star rating.");
+                      return;
+                    }
+                    if (!author || !body) {
+                      setDraftError("Please enter your name and review.");
+                      return;
+                    }
+                    const now = new Date();
+                    const shortDate = now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+                    const fullDate = now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+                    setSubmittedReviews((prev) => [
+                      {
+                        id: `user-${Date.now()}`,
+                        date: `PREVIEW REVIEW · ${shortDate}`,
+                        displayDate: fullDate,
+                        author,
+                        rating: draftRating,
+                        title: title || `${ratingLabels[draftRating - 1]} piece`,
+                        body,
+                        ...(draftPhoto
+                          ? {
+                              photo: {
+                                src: draftPhoto,
+                                alt: `Customer photo by ${author} for ${activeProduct.name}`,
+                              },
+                            }
+                          : {}),
+                      },
+                      ...prev,
+                    ]);
+                    setDraftError("");
+                    setReviewSubmitted(true);
+                  }}
+                >
+                  <div className={styles.writeRatingRow}>
+                    <div className={styles.writeRatingHeader}>
+                      <span className={styles.writeRatingLabel}>Overall rating</span>
+                      <span className={styles.writeRatingValue}>
+                        {draftRating > 0 ? `${ratingLabels[draftRating - 1]} (${draftRating}/5)` : "Select rating"}
+                      </span>
+                    </div>
+                    <div className={styles.writeRatingStars}>
+                      <PeekRating
+                        value={draftRating}
+                        count={5}
+                        shape="star"
+                        labels={ratingLabels}
+                        activeColor="#c09044"
+                        idleColor="#d8cdc2"
+                        tipColor="#310b18"
+                        tipTextColor="#fff8ed"
+                        size={28}
+                        lift={6}
+                        magnify={1.15}
+                        riseDuration={320}
+                        popScale={1.3}
+                        showTip
+                        allowClear
+                        ariaLabel="Rate this jewellery piece"
+                        onChange={(next) => {
+                          setDraftRating(next);
+                          setDraftError("");
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.writeFieldRow}>
+                    <label className={styles.writeField}>
+                      <span>Name</span>
+                      <input
+                        type="text"
+                        value={draftAuthor}
+                        onChange={(event) => {
+                          setDraftAuthor(event.target.value);
+                          setDraftError("");
+                        }}
+                        placeholder="Aanya M."
+                        maxLength={60}
+                      />
+                    </label>
+
+                    <label className={styles.writeField}>
+                      <span>Headline</span>
+                      <input
+                        type="text"
+                        value={draftTitle}
+                        onChange={(event) => setDraftTitle(event.target.value)}
+                        placeholder="Timeless everyday sparkle"
+                        maxLength={90}
+                      />
+                    </label>
+                  </div>
+
+                  <label className={styles.writeField}>
+                    <span>Review</span>
+                    <textarea
+                      rows={3}
+                      value={draftBody}
+                      onChange={(event) => {
+                        setDraftBody(event.target.value);
+                        setDraftError("");
+                      }}
+                      placeholder="Share how the setting, fit, and finish feel in wear."
+                      maxLength={500}
+                    />
+                  </label>
+
+                  {draftError && (
+                    <p className={styles.writeModalError} role="alert">{draftError}</p>
+                  )}
+
+                  <div className={styles.writeModalFooter}>
+                    <span className={styles.writeModalHint}>Appears in reviews below</span>
+                    <div className={styles.writeModalActions}>
+                      <button type="button" className={styles.writeCancelBtn} onClick={closeWriteModal}>
+                        Cancel
+                      </button>
+                      <button type="submit" className={styles.writeSubmitBtn}>
+                        Submit review
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       )}

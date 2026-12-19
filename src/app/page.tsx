@@ -10,7 +10,7 @@ import {
   FeaturedSection,
   FounderSection,
   JournalSection,
-  TestimonialsSection,
+  TrustStripSection,
 } from "@/components/home-sections";
 
 export default function HomePage() {
@@ -18,6 +18,7 @@ export default function HomePage() {
     <Header />
     <main>
       <HeroCarousel />
+      <TrustStripSection />
       <CategorySection />
       <FeaturedSection />
       <FounderSection />
@@ -26,7 +27,6 @@ export default function HomePage() {
       <BestSellersSection />
       <CollectionsBottomSection />
       <AppointmentSection />
-      <TestimonialsSection />
       <FAQSection />
       <JournalSection />
     </main>

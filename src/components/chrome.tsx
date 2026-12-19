@@ -6,6 +6,11 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { useCart } from "./cart-context";
 
 const links = ["Rings", "Necklaces", "Bracelets", "Earrings", "For Him", "Look Book"];
+const announcements = [
+  "Discover Fine Gold & Diamond Jewellery — Complimentary Insured Delivery",
+  "30% Off Selected Fine Jewellery — Limited Time Offer",
+  "Lifetime Exchange & Buyback Assurance — Certified Brilliance",
+];
 const priceRanges = [
   { label: "Under $270", value: "0-270" },
   { label: "$270 – $1,080", value: "270-1080" },
@@ -95,8 +100,24 @@ export function Header() {
   const [selectedPrice, setSelectedPrice] = useState<string | null>(null);
   const [selectedMetal, setSelectedMetal] = useState<string | null>(null);
   const [isStuck, setIsStuck] = useState(false);
+  const [announcementState, setAnnouncementState] = useState<{ current: number; previous: number | null }>({ current: 0, previous: null });
+  const [announcementPaused, setAnnouncementPaused] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const searchBarRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (announcementPaused || announcements.length <= 1) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    const timer = window.setInterval(() => {
+      setAnnouncementState((prev) => ({
+        current: (prev.current + 1) % announcements.length,
+        previous: prev.current,
+      }));
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [announcementPaused]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -142,12 +163,49 @@ export function Header() {
     if (selectedPrice) query.set("price", selectedPrice);
     if (selectedMetal) query.set("metalTone", selectedMetal);
     const search = query.toString();
-    return `/collections/${slugify(activeMenu ?? "rings")}${search ? `?${search}` : ""}`;
+    return `/${slugify(activeMenu ?? "rings")}${search ? `?${search}` : ""}`;
   }
 
   return <>
     <header className="site-header" ref={headerRef}>
-      <div className="announcement-bar">Discover Fine Gold &amp; Diamond Jewellery — Complimentary Insured Delivery</div>
+      <div
+        className="announcement-bar"
+        onMouseEnter={() => setAnnouncementPaused(true)}
+        onMouseLeave={() => setAnnouncementPaused(false)}
+        onFocus={() => setAnnouncementPaused(true)}
+        onBlur={() => setAnnouncementPaused(false)}
+      >
+        <a className="announcement-contact announcement-contact-left" href="tel:+9198725686910">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+          <span>+91 98725686910</span>
+        </a>
+        <div className="announcement-ticker" role="region" aria-label="Store announcements">
+          {announcements.map((text, index) => {
+            const isActive = index === announcementState.current;
+            const isExiting = index === announcementState.previous && index !== announcementState.current;
+            const hasEntered = isActive && announcementState.previous !== null;
+            if (!isActive && !isExiting) return null;
+            return (
+              <span
+                key={`${index}-${isActive ? "in" : "out"}`}
+                className={`announcement-item${hasEntered ? " is-entering" : isActive ? " is-active" : " is-exiting"}`}
+                aria-hidden={!isActive}
+              >
+                {text}
+              </span>
+            );
+          })}
+        </div>
+        <a className="announcement-contact announcement-contact-right" href="mailto:support@ohira.com">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M22 6l-10 7L2 6" />
+          </svg>
+          <span>support@ohira.com</span>
+        </a>
+      </div>
       <div className="header-main">
         <div className="header-left"><Link href="/contact">CONTACT US</Link><button className="header-search desktop-search" type="button" aria-label="Search" onClick={() => setSearchOpen(!searchOpen)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg></button></div>
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">☰</button>
@@ -198,7 +256,7 @@ export function Header() {
       <div className="category-nav-links">
         {links.map((link) => link === "Look Book"
           ? <Link className="lookbook-link" key={link} href="/lookbook" onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>{link}</Link>
-          : <Link className={`category-trigger ${activeMenu === link ? "is-active" : ""}`} key={link} href={`/collections/${slugify(link)}`} onMouseEnter={() => openMenu(link)} onFocus={() => openMenu(link)} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>{link}</Link>)}
+          : <Link className={`category-trigger ${activeMenu === link ? "is-active" : ""}`} key={link} href={`/${slugify(link)}`} onMouseEnter={() => openMenu(link)} onFocus={() => openMenu(link)} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>{link}</Link>)}
       </div>
       {activeMenu && <div className="mega-menu" id={`mega-menu-${slugify(activeMenu)}`} role="region" aria-label={`${activeMenu} menu`}>
         <div className="mega-menu-browse" aria-label="Browse jewellery">
@@ -206,7 +264,7 @@ export function Header() {
         </div>
         <div className="mega-menu-content">
           {browseSection === "Category" && <div className="mega-menu-categories">
-            {megaMenus[activeMenu].categories.map((category) => <Link className="mega-menu-category" href={`/collections/${slugify(activeMenu)}?category=${slugify(category.title)}`} key={category.title} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>
+            {megaMenus[activeMenu].categories.map((category) => <Link className="mega-menu-category" href={`/${slugify(activeMenu)}?category=${slugify(category.title)}`} key={category.title} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>
               {category.image && <span className="mega-menu-image"><Image src={`/assets/${category.image}`} alt={category.alt ?? ""} width={260} height={260} sizes="(max-width: 900px) 34vw, 13vw" /></span>}
               <span>{category.title}</span>
             </Link>)}
@@ -223,7 +281,7 @@ export function Header() {
         <aside className="mega-menu-feature">
           <div className="mega-menu-feature-image"><Image src={`/assets/${megaMenus[activeMenu].featureImage}`} alt={megaMenus[activeMenu].featureAlt} fill sizes="(max-width: 900px) 30vw, 18vw" /></div>
           <h2>{megaMenus[activeMenu].featureTitle}</h2>
-          <Link href={`/collections/${slugify(activeMenu)}`} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>Explore now <span aria-hidden="true">→</span></Link>
+          <Link href={`/${slugify(activeMenu)}`} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>Explore now <span aria-hidden="true">→</span></Link>
         </aside>
       </div>}
     </nav>

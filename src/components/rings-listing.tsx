@@ -82,8 +82,6 @@ export function RingsListing({ initialCategory }: { initialCategory?: string }) 
           <div className={styles.breadcrumb}>
             <Link href="/">Home</Link>
             <span>›</span>
-            <Link href="/collections">Catalog</Link>
-            <span>›</span>
             <span>Rings</span>
           </div>
         </div>

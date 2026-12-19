@@ -1,530 +1,491 @@
 .section {
-  --linen: #faf6f0;
-  --vellum: #f2e5d1;
-  --stone: #f2f1ef;
-  --plum-ink: #31272a;
-  --obsidian: #111111;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --t-ui: 220ms;
-  --t-slide: 760ms;
-  --t-open: 1050ms;
+  --lb-ink: #1a1917;
+  --lb-muted: #6c6863;
+  --lb-copy: #57534e;
+  --lb-track: #b9b6b1;
+  --lb-thumb: #93908c;
+  --lb-surface: #f2f1ed;
+  --lb-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  padding: clamp(36px, 4.5vw, 64px) max(4%, calc((100% - var(--content)) / 2)) clamp(48px, 6vw, 80px);
-  background: var(--cream);
+  padding: clamp(44px, 5.2vw, 76px) 0 clamp(48px, 5.8vw, 84px);
+  background: #ffffff;
+  overflow-x: hidden;
   scroll-margin-top: 90px;
 }
 
 .heading {
-  margin: 0 0 clamp(28px, 3.6vw, 48px);
-  font-family: var(--serif);
+  margin: 0 auto clamp(34px, 4.2vw, 56px);
+  padding: 0 20px;
+  font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(30px, 3.2vw, 44px);
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  color: #20201e;
+  font-size: clamp(32px, 4.3vw, 58px);
+  line-height: 1.05;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  color: #161514;
   text-align: center;
 }
 
+.carousel {
+  width: 100%;
+  touch-action: pan-y;
+}
+
+/* Full-bleed symmetric showcase: grey left flank | vivid center pair | grey right flank */
 .stage {
   display: grid;
-  grid-template-columns: minmax(270px, 4.1fr) minmax(0, 7.9fr);
-  gap: clamp(28px, 3.6vw, 52px);
-  align-items: start;
-}
-
-/* Left Editorial Column: bespoke atelier composition without boxy card chrome */
-.context {
-  padding-top: clamp(12px, 2vw, 28px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 22px;
-}
-
-.isSwitching .collectionTitle,
-.isSwitching .collectionCraft,
-.isSwitching .storyNote {
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-.collectionTitle {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: clamp(44px, 4.5vw, 64px);
-  line-height: 0.96;
-  letter-spacing: 0.04em;
-  color: var(--wine-dark);
-  transition: transform 520ms var(--ease-expo), opacity 420ms var(--ease-out);
-}
-
-.collectionCraft {
-  margin: 0;
-  display: inline-flex;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  font-family: var(--serif);
-  font-size: 16px;
-  line-height: 1.2;
-  color: var(--wine);
-  transition: transform 540ms var(--ease-expo) 45ms, opacity 420ms var(--ease-out) 45ms;
-}
-
-.craftDiamond {
-  color: var(--gold);
-  font-size: 15px;
-  line-height: 1;
-}
-
-.storyNote {
+  gap: clamp(18px, 3vw, 44px);
   width: 100%;
-  background: var(--linen);
-  border-left: 3px solid var(--wine);
-  padding: clamp(20px, 2.4vw, 28px) clamp(20px, 2.4vw, 28px);
+}
+
+/* Flanking grey monochrome collections */
+.flank {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.2vw, 34px);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  transition: opacity 280ms var(--lb-ease);
+}
+
+.flankLeft {
+  justify-content: flex-end;
+  padding-right: clamp(4px, 1.4vw, 22px);
+}
+
+.flankRight {
+  justify-content: flex-start;
+  padding-left: clamp(4px, 1.4vw, 22px);
+}
+
+.flankPiece {
+  position: relative;
+  flex: 0 0 auto;
+  aspect-ratio: 1 / 1;
+  width: clamp(86px, 10.5vw, 152px);
+  overflow: hidden;
+  background: transparent;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 68%, transparent 100%);
+  transition:
+    transform 420ms var(--lb-ease),
+    opacity 380ms var(--lb-ease);
+  animation: lookbookFlankFade 520ms var(--lb-ease) both;
+}
+
+.flankOuter {
+  width: clamp(92px, 11.5vw, 166px);
+}
+
+.flankLeft .flankOuter {
+  margin-left: clamp(-46px, -2vw, -12px);
+}
+
+.flankRight .flankOuter {
+  margin-right: clamp(-46px, -2vw, -12px);
+}
+
+.flankImg {
+  object-fit: cover;
+  filter: grayscale(1) brightness(1.11) contrast(1.26);
+  opacity: 0.58;
+  mix-blend-mode: multiply;
+  transition:
+    opacity 320ms var(--lb-ease),
+    filter 320ms var(--lb-ease),
+    transform 520ms var(--lb-ease);
+}
+
+.flank:hover .flankImg,
+.flank:focus-visible .flankImg {
+  opacity: 0.86;
+  filter: grayscale(1) brightness(1.06) contrast(1.28);
+  transform: scale(1.04);
+}
+
+.flank:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 6px;
+}
+
+/* Seamless sliding viewport for center active collection pair */
+.pairViewport {
+  width: calc(2 * clamp(220px, 21vw, 304px) + clamp(12px, 1.3vw, 18px));
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.pairTrack {
+  display: flex;
+  width: 100%;
+  will-change: transform;
+}
+
+.centerPair {
+  flex: 0 0 100%;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.3vw, 18px);
+  align-items: stretch;
+  justify-content: center;
+}
+
+@keyframes lookbookFlankFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.mainCard {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.07;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--lb-surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mainCard:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+.mainImg {
+  object-fit: cover;
+  transition: transform 760ms var(--lb-ease);
+}
+
+.mainCard:hover .mainImg {
+  transform: scale(1.035);
+}
+
+/* Bottom-left corner title overlay on the main left image */
+.cornerScrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 44%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgb(245 241 235 / 92%) 0%,
+    rgb(245 241 235 / 58%) 48%,
+    rgb(245 241 235 / 0%) 100%
+  );
+}
+
+.cornerMeta {
+  position: absolute;
+  left: clamp(12px, 1.3vw, 18px);
+  right: clamp(12px, 1.3vw, 18px);
+  bottom: clamp(12px, 1.3vw, 18px);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  transition: transform 580ms var(--ease-expo) 80ms, opacity 460ms var(--ease-out) 80ms;
+  gap: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 540ms var(--lb-ease) 140ms,
+    transform 620ms var(--lb-ease) 140ms;
 }
 
-.collectionSummary {
-  margin: 0;
+.cornerMetaActive {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.cornerTitle {
   font-family: var(--sans);
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--plum-ink);
-  max-width: 31ch;
+  font-size: clamp(11px, 0.9vw, 12.5px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--lb-ink);
 }
 
-.collectionCta {
+.cornerEdition {
+  font-family: var(--sans);
+  font-size: clamp(10px, 0.8vw, 11.5px);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--lb-muted);
+}
+
+@keyframes lookbookTextRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 7px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Centered progress line + movable grey dot + 1/3 fraction counter below main images */
+.metaBlock {
+  max-width: 520px;
+  margin: clamp(22px, 2.5vw, 32px) auto 0;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.indicatorRow {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--wine-dark);
 }
 
-.ctaLabel {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-color: var(--gold);
-  transition: color var(--t-ui) ease;
-}
-
-.ctaMedallion {
-  width: 34px;
-  height: 34px;
+.arrowBtn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: var(--vellum);
-  color: var(--wine-dark);
+  background: transparent;
+  color: #8c8883;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
-  transition:
-    background-color var(--t-ui) ease,
-    color var(--t-ui) ease,
-    transform var(--t-ui) var(--ease-out);
+  font-family: var(--sans);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease;
 }
 
-.collectionCta:hover .ctaLabel {
-  color: var(--wine);
+.arrowBtn:hover {
+  color: var(--lb-ink);
+  background: #f4f3f1;
 }
 
-.collectionCta:hover .ctaMedallion {
-  background: var(--wine);
-  color: #ffffff;
-  transform: translateX(3px);
-}
-
-.collectionCta:active .ctaMedallion {
-  transform: scale(0.95);
-}
-
-/* Right Visual Column: Circular Queue Stage + Arrows Directly Below Main Image */
-.visualColumn {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.visualWrap {
-  position: relative;
-  height: 500px;
-  overflow: hidden;
-  touch-action: pan-y;
+.arrowBtn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .track {
   position: relative;
+  width: clamp(120px, 14vw, 156px);
+  height: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.trackLine {
   width: 100%;
-  height: 100%;
+  height: 1px;
+  background: var(--lb-track);
 }
 
-.card {
+.trackDot {
   position: absolute;
-  top: 0;
-  left: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  transition:
-    transform var(--t-slide) var(--ease-expo),
-    width var(--t-slide) var(--ease-expo),
-    height var(--t-slide) var(--ease-expo),
-    opacity 480ms var(--ease-out);
-  will-change: transform, width, height, opacity;
+  top: 50%;
+  left: calc(var(--progress, 0) * (100% - 10px));
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lb-thumb);
+  transform: translateY(-50%);
+  transition: left 780ms var(--lb-ease);
+  pointer-events: none;
 }
 
-.cardEntering {
-  animation: lookbookShutterOpen var(--t-open) var(--ease-expo) both;
+.trackStops {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
 }
 
-@keyframes lookbookShutterOpen {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.cardTrigger {
-  display: flex;
-  flex-direction: column;
+.trackStop {
   width: 100%;
   height: 100%;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+.trackStop:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.counter {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--lb-ink);
+  min-width: 28px;
   text-align: left;
 }
 
-.cardMedia {
-  position: relative;
-  width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--stone);
-}
-
-.cardImg {
-  object-fit: cover;
-  object-position: center 20%;
-  transition: transform 900ms var(--ease-expo);
-}
-
-.card[data-slot="0"]:hover .cardImg {
-  transform: scale(1.03);
-}
-
-.card[data-slot="1"]:hover .cardImg,
-.card[data-slot="2"]:hover .cardImg {
-  transform: scale(1.05);
-}
-
-.cardCaption {
-  padding-top: 10px;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  opacity: 0;
-  transition: opacity 280ms var(--ease-out);
-}
-
-.card[data-slot="0"] .cardCaption {
-  display: none;
-}
-
-.card[data-slot="1"] .cardCaption,
-.card[data-slot="2"] .cardCaption {
-  opacity: 1;
-}
-
-.cardName {
-  font-family: var(--serif);
-  font-size: 18px;
-  line-height: 1.1;
-  color: var(--wine-dark);
-}
-
-.cardHint {
+.description {
+  margin: clamp(16px, 2vw, 22px) 0 0;
+  max-width: 50ch;
   font-family: var(--sans);
-  font-size: 13px;
-  color: #5c4f52;
+  font-size: clamp(13px, 1.05vw, 14px);
+  font-weight: 400;
+  line-height: 1.56;
+  color: var(--lb-copy);
+  animation: lookbookTextRise 540ms var(--lb-ease) both;
 }
 
-.card[data-slot="0"] {
-  width: 60%;
-  height: 100%;
-  transform: translate3d(0, 0, 0);
-  opacity: 1;
-  z-index: 4;
-}
-
-.card[data-slot="1"] {
-  width: 24%;
-  height: 76%;
-  transform: translate3d(262%, 18%, 0);
-  opacity: 0.96;
-  z-index: 3;
-}
-
-.card[data-slot="2"] {
-  width: 15%;
-  height: 56%;
-  transform: translate3d(592%, 36%, 0);
-  opacity: 0.72;
-  z-index: 2;
-}
-
-.card[data-slot="2"] .cardHint {
-  display: none;
-}
-
-.card[data-slot="2"]:hover {
-  opacity: 0.95;
-}
-
-.cardWrapping {
-  z-index: 1;
-  opacity: 0;
-  transition:
-    opacity 180ms var(--ease-out),
-    transform 1ms linear 180ms,
-    width 1ms linear 180ms,
-    height 1ms linear 180ms;
-}
-
-/* Carousel Controls Bar Directly Below Main Image (slot 0 width: 60%) */
-.controlsBar {
-  width: 60%;
-  margin-top: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.navBtn {
-  flex: none;
-  width: 46px;
-  height: 46px;
-  border: 0;
-  border-radius: 50%;
+.exploreLink {
+  margin-top: 16px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
   font-family: var(--sans);
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    transform 140ms var(--ease-out),
-    background-color var(--t-ui) ease,
-    color var(--t-ui) ease;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lb-muted);
+  text-decoration: none;
+  border-bottom: 1px solid #d5d0ca;
+  padding-bottom: 3px;
+  transition: color 200ms ease, border-color 200ms ease;
 }
 
-.navBtnPrev {
-  background: var(--stone);
-  color: #444444;
-}
-
-.navBtnPrev:hover {
-  background: #e4e1dd;
+.exploreLink:hover {
   color: var(--wine-dark);
+  border-bottom-color: var(--wine);
 }
 
-.navBtnNext {
-  background: var(--obsidian);
-  color: #ffffff;
+.exploreLink:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
 }
 
-.navBtnNext:hover {
-  background: var(--wine);
-}
-
-.navBtn:active {
-  transform: scale(0.94);
-}
-
-.controlsCenter {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  text-align: center;
-}
-
-.controlsCaption {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 14px;
-  line-height: 1.45;
-  color: #555555;
-}
-
-.queueDots {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.queueDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 0;
-  padding: 0;
-  background: #d8cdc4;
-  cursor: pointer;
-  transition: transform 200ms var(--ease-out), background-color 200ms ease;
-}
-
-.queueDot[aria-pressed="true"] {
-  background: var(--wine);
-  transform: scale(1.25);
-}
-
-@media (max-width: 900px) {
+/* Tablet */
+@media (max-width: 1024px) {
   .stage {
-    grid-template-columns: minmax(240px, 5fr) minmax(0, 7fr);
-    gap: 24px;
+    gap: clamp(12px, 2vw, 22px);
   }
 
-  .collectionTitle {
-    font-size: clamp(38px, 5vw, 48px);
-  }
-
-  .storyNote {
-    padding: 18px 20px;
-  }
-
-  .visualWrap {
-    height: 410px;
-  }
-
-  .card[data-slot="0"] {
-    width: 72%;
-    height: 100%;
-    transform: translate3d(0, 0, 0);
-  }
-
-  .card[data-slot="1"] {
-    width: 24%;
-    height: 76%;
-    transform: translate3d(318%, 16%, 0);
-  }
-
-  .card[data-slot="1"] .cardHint {
+  .flankOuter {
     display: none;
   }
 
-  .card[data-slot="2"] {
-    width: 16%;
-    height: 56%;
-    transform: translate3d(625%, 34%, 0);
-    opacity: 0;
-    pointer-events: none;
+  .flankPiece {
+    width: clamp(72px, 10vw, 104px);
   }
 
-  .controlsBar {
-    width: 72%;
-    margin-top: 18px;
+  .pairViewport {
+    width: calc(2 * clamp(190px, 31vw, 252px) + 12px);
   }
 
-  .controlsCaption {
-    font-size: 13px;
+  .centerPair {
+    gap: 12px;
   }
 }
 
+/* Mobile */
 @media (max-width: 640px) {
   .section {
-    padding: 28px 20px 44px;
+    padding: 36px 0 46px;
   }
 
   .heading {
-    font-size: 28px;
-    line-height: 1.15;
-    text-align: left;
-    margin-bottom: 22px;
+    font-size: 30px;
+    line-height: 1.08;
+    margin-bottom: 26px;
   }
 
   .stage {
     grid-template-columns: 1fr;
-    gap: 24px;
+    padding: 0 18px;
+    gap: 0;
   }
 
-  .visualColumn {
-    order: 1;
-  }
-
-  .visualWrap {
-    height: 340px;
-  }
-
-  .controlsBar {
-    width: 100%;
-    margin-top: 16px;
-  }
-
-  .controlsCaption {
-    font-size: 12px;
-  }
-
-  .context {
-    order: 2;
-    padding-top: 0;
-    gap: 16px;
-  }
-
-  .collectionTitle {
-    font-size: 38px;
-  }
-
-  .card[data-slot="0"] {
-    width: 77%;
-    height: 100%;
-    transform: translate3d(0, 0, 0);
-  }
-
-  .card[data-slot="1"] {
-    width: 20%;
-    height: 82%;
-    transform: translate3d(400%, 10%, 0);
-  }
-
-  .card[data-slot="1"] .cardCaption {
+  .flank {
     display: none;
   }
 
-  .card[data-slot="2"] {
-    width: 18%;
-    height: 60%;
-    transform: translate3d(560%, 28%, 0);
-    opacity: 0;
-    pointer-events: none;
+  .pairViewport {
+    width: 100%;
+  }
+
+  .centerPair {
+    gap: 10px;
+  }
+
+  .mainCard {
+    aspect-ratio: 1 / 1.16;
+  }
+
+  .cornerMeta {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .cornerTitle {
+    font-size: 10px;
+  }
+
+  .cornerEdition {
+    font-size: 9px;
+  }
+
+  .metaBlock {
+    margin-top: 20px;
+    padding: 0 20px;
+  }
+
+  .track {
+    width: 122px;
+  }
+
+  .description {
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.55;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .cardImg,
-  .collectionTitle,
-  .collectionCraft,
-  .storyNote,
-  .ctaMedallion,
-  .navBtn,
-  .queueDot {
+  .pairTrack {
+    transition: none !important;
+  }
+
+  .centerPair,
+  .flankPiece,
+  .flankImg,
+  .mainImg,
+  .cornerMeta,
+  .description,
+  .trackDot,
+  .arrowBtn,
+  .exploreLink {
     transition: none;
     animation: none;
   }

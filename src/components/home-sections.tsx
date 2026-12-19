@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FeaturedCarousel, HomeInteractions } from "@/components/home-interactions";
+import { AnimatedHouseStats, FeaturedCarousel, HomeInteractions } from "@/components/home-interactions";
+import { JournalCard } from "@/components/journal-card";
 import { journalArticles } from "@/lib/journal-articles";
+import categoryStyles from "./category-section.module.css";
 import journalStyles from "./journal-section.module.css";
 import lookbookStyles from "./lookbook-showcase.module.css";
 
@@ -38,24 +40,79 @@ function DesignImage({ src, alt, className = "", sizes = "(max-width: 640px) 100
   return <div className={`asset-slot ${className}`}><Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={`asset-image object-${fit}`} /></div>;
 }
 
+const trustHighlights = [
+  "Ethically Sourced Materials",
+  "Certified Fine Jewelry",
+  "Free Worldwide Shipping",
+  "Easy Returns & Lifetime Care",
+];
+
+export function TrustStripSection() {
+  return <section className="trust-strip" aria-label="OHIRAA assurances">
+    <ul className="trust-strip-list">
+      {trustHighlights.map((item) => <li className="trust-strip-item" key={item}>{item}</li>)}
+    </ul>
+  </section>;
+}
+
 export function CategorySection() {
-  return <section className="category-section section-pad" id="categories">
-    <div className="section-rule"><h2>SHOP BY CATEGORY</h2><span /></div>
-    <div className="category-grid">{categories.map(({ name, image, alt }) => <Link href={`/collections/${name.toLowerCase().replaceAll(" ", "-")}`} className="category-card" key={name}><DesignImage alt={alt} src={`/assets/categories/${image}`} fit="cover" sizes="(max-width: 640px) 45vw, 20vw" /><span>{name}</span></Link>)}</div>
+  return <section className={categoryStyles.section} id="categories" aria-labelledby="shop-by-category-title">
+    <h2 id="shop-by-category-title" className={categoryStyles.heading}>Shop by Category</h2>
+    <div className={categoryStyles.grid}>
+      {categories.map(({ name, image, alt }) => (
+        <Link
+          href={`/${name.toLowerCase().replaceAll(" ", "-")}`}
+          className={categoryStyles.card}
+          key={name}
+        >
+          <Image
+            src={`/assets/categories/${image}`}
+            alt={alt}
+            fill
+            sizes="(max-width: 640px) 48vw, (max-width: 1180px) 32vw, 370px"
+            className={categoryStyles.image}
+          />
+          <span className={categoryStyles.scrim} aria-hidden="true" />
+          <span className={categoryStyles.overlay}>
+            <span className={categoryStyles.title}>{name}</span>
+            <span className={categoryStyles.arrow} aria-hidden="true">→</span>
+          </span>
+        </Link>
+      ))}
+    </div>
   </section>;
 }
 
 export function FeaturedSection() {
   return <section className={lookbookStyles.section} aria-labelledby="featured-title">
-    <h2 id="featured-title" className={lookbookStyles.heading}>The Look Book Collections</h2>
+    <h2 id="featured-title" className={lookbookStyles.heading}>THE LOOK BOOK COLLECTIONS</h2>
     <FeaturedCarousel />
   </section>;
 }
 
+const houseFacts = [
+  { value: 19, suffix: "+", label: "Years in Diamonds" },
+  { value: 12, suffix: "+", label: "Signature Cuts" },
+  { value: 8, suffix: "+", label: "Global Markets" },
+];
+
 export function FounderSection() {
-  return <section className="founder">
-    <DesignImage alt="OHIRAA founders" src="/assets/founder/warm-corporate-team-portrait1.png" className="founder-image" sizes="(max-width: 640px) 100vw, 47vw" />
-    <div className="founder-copy"><p className="eyebrow">ABOUT US</p><h2>Beyond the allure of every diamond lies a narrative of expertise, vision and purpose.</h2><p>At OHIRAA, these enduring principles define our identity, shape our philosophy and inspire us to explore possibilities beyond the ordinary.</p><Link className="text-link" href="/about-us">DISCOVER <span aria-hidden="true">→</span></Link></div>
+  return <section className="founder" aria-labelledby="founder-about-title">
+    <DesignImage alt="OHIRAA founders" src="/assets/founder/warm-corporate-team-portrait1.png" className="founder-image" sizes="(max-width: 640px) 100vw, 48vw" />
+    <div className="founder-copy">
+      <div className="founder-kicker">
+        <span>Our Story</span>
+        <span className="founder-kicker-line" aria-hidden="true" />
+      </div>
+      <h2 id="founder-about-title">About Us</h2>
+      <span className="founder-rule" aria-hidden="true" />
+      <p className="founder-lead">Beyond the allure of every diamond lies a narrative of expertise, vision and purpose.</p>
+      <p className="founder-body">At OHIRAA, these enduring principles define our identity, shape our philosophy and inspire us to explore possibilities beyond the ordinary.</p>
+      <AnimatedHouseStats items={houseFacts} />
+      <Link className="appointment-button founder-button" href="/about-us">
+        Discover Our Story <span className="founder-button-arrow" aria-hidden="true">→</span>
+      </Link>
+    </div>
   </section>;
 }
 
@@ -71,15 +128,15 @@ export function BenefitsSection() {
 
 export function CollectionsTopSection() {
   return <section className="collections-grid" aria-label="Featured jewellery collections">
-    <Link href="/collections/best-selling-jewelry" className="collection-tile"><DesignImage alt="Best selling jewellery" src="/assets/collections/best-selling-jewelry-image.png" /><span className="tile-caption">BEST SELLING JEWELRY</span><span className="tile-button">Shop Now</span></Link>
-    <Link href="/collections/antique-old-cut-jewelry" className="collection-tile"><DesignImage alt="Antique old cut jewellery" src="/assets/collections/antique-old-cut-jewelry-image.png" /><span className="tile-caption">ANTIQUE OLD CUT JEWELRY</span><span className="tile-button">Shop Now</span></Link>
+    <Link href="/best-selling-jewelry" className="collection-tile"><DesignImage alt="Best selling jewellery" src="/assets/collections/best-selling-jewelry-image.png" /><span className="tile-caption">BEST SELLING JEWELRY</span><span className="tile-button">Shop Now</span></Link>
+    <Link href="/antique-old-cut-jewelry" className="collection-tile"><DesignImage alt="Antique old cut jewellery" src="/assets/collections/antique-old-cut-jewelry-image.png" /><span className="tile-caption">ANTIQUE OLD CUT JEWELRY</span><span className="tile-button">Shop Now</span></Link>
   </section>;
 }
 
 export function CollectionsBottomSection() {
   return <section className="collections-grid collections-grid-bottom" aria-label="Signature diamond collections">
-    <Link href="/collections/customized-stud-earrings" className="collection-tile light-tile"><DesignImage alt="Customized stud earrings" src="/assets/collections/customized-stud-earrings-diamond-shape-options.png" fit="contain" /><span className="tile-caption">CUSTOMIZED STUD EARRINGS</span><span className="tile-subcaption">FIND YOUR PERFECT PAIR</span></Link>
-    <Link href="/collections/jewellery-display" className="collection-tile dark-blue-tile"><DesignImage alt="Jewellery display with blue ring tray" src="/assets/collections/jewelry-display-blue-ring-tray.png" /></Link>
+    <Link href="/customized-stud-earrings" className="collection-tile light-tile"><DesignImage alt="Customized stud earrings" src="/assets/collections/customized-stud-earrings-diamond-shape-options.png" fit="contain" /><span className="tile-caption">CUSTOMIZED STUD EARRINGS</span><span className="tile-subcaption">FIND YOUR PERFECT PAIR</span></Link>
+    <Link href="/jewellery-display" className="collection-tile dark-blue-tile"><DesignImage alt="Jewellery display with blue ring tray" src="/assets/collections/jewelry-display-blue-ring-tray.png" /></Link>
   </section>;
 }
 
@@ -102,25 +159,18 @@ export function FAQSection() {
 }
 
 export function JournalSection() {
-  const [featured, ...moreStories] = journalArticles;
-
   return <section className={journalStyles.section} aria-labelledby="home-journal-title">
-    <div className={journalStyles.heading}>
-      <h2 id="home-journal-title">The OHIRAA Journal</h2>
-      <Link href="/journal">Explore all stories</Link>
+    <div className={journalStyles.header}>
+      <span className={journalStyles.headerSpacer} aria-hidden="true" />
+      <h2 id="home-journal-title" className={journalStyles.heading}>THE OHIRAA JOURNAL</h2>
+      <Link className={`appointment-button ${journalStyles.seeMore}`} href="/journal">
+        See More <span aria-hidden="true">→</span>
+      </Link>
     </div>
-    <div className={journalStyles.feature}>
-      <div className={journalStyles.image}>
-        <Image src={featured.image} alt={featured.imageAlt} fill sizes="(max-width: 760px) 100vw, 54vw" />
-      </div>
-      <div className={journalStyles.copy}>
-        <h3>{featured.title}</h3>
-        <p>{featured.deck} With 19+ years of experience, OHIRAA’s expertise spans 12+ diamond shapes.</p>
-        <Link className={journalStyles.readLink} href={`/journal#${featured.id}`}>Read the story</Link>
-        <nav className={journalStyles.more} aria-label="More from the journal">
-          {moreStories.map((story) => <Link href={`/journal#${story.id}`} key={story.id}>{story.title}</Link>)}
-        </nav>
-      </div>
+    <div className={journalStyles.grid}>
+      {journalArticles.map((article) => (
+        <JournalCard article={article} headingLevel="h3" key={article.id} />
+      ))}
     </div>
   </section>;
 }

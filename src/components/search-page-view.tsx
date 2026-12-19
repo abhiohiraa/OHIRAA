@@ -10,8 +10,8 @@ import styles from "@/components/commerce-pages.module.css";
 
 type Product = SavedItem & { category: string; type: "ring" | "earring" };
 const catalog: Product[] = [
-  ...ringCatalog.map((item) => ({ id: `ring:${item.slug}`, name: item.name, price: item.price, image: `/assets/${item.image}`, href: item.slug === "eternal-solis-ring" ? "/products/eternal-solis-ring" : "/collections/rings", category: item.category, type: "ring" as const })),
-  ...earringCatalog.map((item, index) => ({ id: `earring:${index}:${item.name}`, name: item.name, price: item.price, image: `/assets/${item.image}`, href: "/collections/earrings", category: item.category, type: "earring" as const })),
+  ...ringCatalog.map((item) => ({ id: `ring:${item.slug}`, name: item.name, price: item.price, image: `/assets/${item.image}`, href: item.slug === "eternal-solis-ring" ? "/products/eternal-solis-ring" : "/rings", category: item.category, type: "ring" as const })),
+  ...earringCatalog.map((item, index) => ({ id: `earring:${index}:${item.name}`, name: item.name, price: item.price, image: `/assets/${item.image}`, href: "/earrings", category: item.category, type: "earring" as const })),
 ];
 
 export function SearchPageView({ initialQuery = "" }: { initialQuery?: string }) {
