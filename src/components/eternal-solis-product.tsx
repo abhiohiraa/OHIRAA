@@ -882,6 +882,12 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
                 <div><dt>Diamond Clarity</dt><dd>{clarity}</dd></div>
                 <div><dt>Stone</dt><dd>Brilliant cut diamond</dd></div>
                 <div><dt>Ring size</dt><dd>US {size}</dd></div>
+                <div><dt>Ring total weight</dt><dd>4.08 gm</dd></div>
+                <div><dt>Total diamond weight</dt><dd>5.06 ct</dd></div>
+                <div><dt>Center stone weight</dt><dd>3.00 ct</dd></div>
+                <div><dt>Total number of diamonds</dt><dd>45</dd></div>
+                <div><dt>Ring width</dt><dd>6.85 mm</dd></div>
+                <div><dt>Ring length</dt><dd>21.05 mm</dd></div>
                 <div><dt>Reference</dt><dd>OH-ESR-018</dd></div>
               </dl>
             </details>

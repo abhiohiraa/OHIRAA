@@ -5,8 +5,17 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatUsd } from "@/lib/currency";
 import { CollectionFilterDrawer } from "./collection-filter-drawer";
+import { CollectionWishlistButton } from "./collection-wishlist-button";
 import { CollectionGridPoster, CollectionHeroPoster } from "./collection-hero-poster";
+import { ThemedSelect, type SelectOption } from "./themed-select";
 import styles from "./product-pages.module.css";
+
+const sortOptions: SelectOption[] = [
+  { value: "featured", label: "Sort by" },
+  { value: "price-low", label: "Price: Low to High" },
+  { value: "price-high", label: "Price: High to Low" },
+  { value: "name", label: "Name: A to Z" },
+];
 
 const categories = ["All", "Stud Earrings", "Hoops & Huggies Earrings", "Drop & Dangle Earrings", "Cocktail & Statement Earrings"];
 const priceFilters = [
@@ -70,14 +79,11 @@ export function EarringsListing() {
 
       <div className={styles.collectionSubHeader}>
         <div className={styles.collectionTitleRow}>
-          <h2>
-            Earrings <span>({filtered.length} {filtered.length === 1 ? "Design" : "Designs"})</span>
-          </h2>
-          <div className={styles.breadcrumb}>
+          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span>›</span>
             <span>Earrings</span>
-          </div>
+          </nav>
         </div>
       </div>
 
@@ -125,14 +131,16 @@ export function EarringsListing() {
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search earrings..." />
         </label>
 
-        <label className={styles.sort}>
-          <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort earrings">
-            <option value="featured">Sort by</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-            <option value="name">Name: A to Z</option>
-          </select>
-        </label>
+        <div className={styles.sort}>
+          <ThemedSelect
+            id="earrings-sort"
+            ariaLabel="Sort earrings"
+            options={sortOptions}
+            value={sort}
+            onChange={setSort}
+            variant="inline"
+          />
+        </div>
       </div>
 
       <CollectionFilterDrawer
@@ -155,22 +163,28 @@ export function EarringsListing() {
       <section className={styles.productGrid} aria-label="Earrings">
         {(() => {
           const showPosters = category === "All" && !search.trim() && priceFilter === "all" && filtered.length >= 12;
-          const renderCard = (product: (typeof filtered)[number], index: number) => (
-            <Link className={styles.productCard} href="/products/eternal-solis-ring" key={product.name}>
-              <div className={styles.productImage}>
-                <Image
-                  src={`/assets/${product.image}`}
-                  alt={product.name}
-                  fill
-                  sizes="(max-width: 650px) 47vw, (max-width: 1000px) 31vw, 23vw"
-                  priority={index < 4}
-                  className={product.studio ? styles.studioImage : undefined}
-                />
-              </div>
-              <span className={styles.productName}>{product.name}</span>
-              <span className={styles.productPrice}>{formatUsd(product.price)}</span>
-            </Link>
-          );
+          const renderCard = (product: (typeof filtered)[number], index: number) => {
+            const href = "/products/eternal-solis-ring";
+            const image = `/assets/${product.image}`;
+            const productIndex = earringCatalog.indexOf(product);
+            return <article className={`${styles.productCard} ${styles.collectionCardShell}`} key={product.name}>
+              <Link className={styles.collectionCardLink} href={href}>
+                <div className={styles.productImage}>
+                  <Image
+                    src={image}
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 650px) 47vw, (max-width: 1000px) 31vw, 23vw"
+                    priority={index < 4}
+                    className={product.studio ? styles.studioImage : undefined}
+                  />
+                </div>
+                <span className={styles.productName}>{product.name}</span>
+                <span className={styles.productPrice}>{formatUsd(product.price)}</span>
+              </Link>
+              <CollectionWishlistButton item={{ id: `earring:${productIndex}:${product.name}`, name: product.name, price: product.price, image, href }} />
+            </article>;
+          };
 
           return (
             <>

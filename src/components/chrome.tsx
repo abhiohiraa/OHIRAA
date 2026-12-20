@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useCart } from "./cart-context";
+import { FlowingMenu } from "./flowing-menu";
 
 const links = ["Rings", "Necklaces", "Bracelets", "Earrings", "For Him", "Look Book"];
 const announcements = [
@@ -21,6 +22,11 @@ const metalTones = [
   { label: "Yellow", value: "yellow-gold", swatch: "#d6ad55" },
   { label: "White", value: "white-gold", swatch: "#d9d6d0" },
   { label: "Rose", value: "rose-gold", swatch: "#c98f7b" },
+];
+const lookbookCollections = [
+  { text: "BLOOM", link: "/lookbook/bloom", image: "/assets/lookbook/collection/image-1.png", note: "A bloom of brilliance, forever." },
+  { text: "AMORE", link: "/lookbook/amore", image: "/assets/lookbook/collection/image-3.png", note: "Bold elegance, redefined." },
+  { text: "GRACE", link: "/lookbook/grace", image: "/assets/lookbook/collection/image-2.png", note: "Everyday luxury, always." },
 ];
 type MenuCategory = { title: string; image?: string; alt?: string };
 const categoryImages: Record<string, MenuCategory> = {
@@ -255,10 +261,11 @@ export function Header() {
     <nav className={`category-nav ${menuOpen ? "is-open" : ""} ${isStuck ? "is-stuck" : ""} ${activeMenu ? "has-mega-menu" : ""}`} aria-label="Jewellery categories" onMouseLeave={() => setActiveMenu(null)} onKeyDown={(event) => { if (event.key === "Escape") setActiveMenu(null); }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActiveMenu(null); }}>
       <div className="category-nav-links">
         {links.map((link) => link === "Look Book"
-          ? <Link className="lookbook-link" key={link} href="/lookbook" onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>{link}</Link>
+          ? <Link className={`lookbook-link ${activeMenu === link ? "is-active" : ""}`} key={link} href="/lookbook" aria-haspopup="true" aria-expanded={activeMenu === link} aria-controls="mega-menu-look-book" onMouseEnter={() => openMenu(link)} onFocus={() => openMenu(link)} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>{link}</Link>
           : <Link className={`category-trigger ${activeMenu === link ? "is-active" : ""}`} key={link} href={`/${slugify(link)}`} onMouseEnter={() => openMenu(link)} onFocus={() => openMenu(link)} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>{link}</Link>)}
       </div>
-      {activeMenu && <div className="mega-menu" id={`mega-menu-${slugify(activeMenu)}`} role="region" aria-label={`${activeMenu} menu`}>
+      {activeMenu === "Look Book" && <div className="mega-menu mega-menu-lookbook" id="mega-menu-look-book" role="region" aria-label="Look Book collections"><FlowingMenu items={lookbookCollections} /></div>}
+      {activeMenu && activeMenu !== "Look Book" && <div className="mega-menu" id={`mega-menu-${slugify(activeMenu)}`} role="region" aria-label={`${activeMenu} menu`}>
         <div className="mega-menu-browse" aria-label="Browse jewellery">
           {(["Category", "Price", "Metal Tone"] as const).map((section) => <button className={browseSection === section ? "mega-menu-browse-active" : ""} type="button" key={section} aria-pressed={browseSection === section} onClick={() => setBrowseSection(section)}>{section}</button>)}
         </div>

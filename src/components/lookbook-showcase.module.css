@@ -135,6 +135,16 @@
   gap: clamp(12px, 1.3vw, 18px);
   align-items: stretch;
   justify-content: center;
+  opacity: 0.68;
+  transform: scale(0.975);
+  transition:
+    opacity 560ms var(--lb-ease),
+    transform 760ms var(--lb-ease);
+}
+
+.centerPair[aria-hidden="false"] {
+  opacity: 1;
+  transform: scale(1);
 }
 
 @keyframes lookbookFlankFade {

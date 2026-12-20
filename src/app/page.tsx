@@ -1,9 +1,11 @@
 import { Header, Footer } from "@/components/chrome";
 import { BestSellersSection, HeroCarousel } from "@/components/home-interactions";
+import { WelcomeOfferModal } from "@/components/welcome-offer-modal";
 import {
   AppointmentSection,
   BenefitsSection,
   CategorySection,
+  CircularGallerySection,
   CollectionsBottomSection,
   CollectionsTopSection,
   FAQSection,
@@ -16,6 +18,7 @@ import {
 export default function HomePage() {
   return <>
     <Header />
+    <WelcomeOfferModal />
     <main>
       <HeroCarousel />
       <TrustStripSection />
@@ -26,6 +29,7 @@ export default function HomePage() {
       <CollectionsTopSection />
       <BestSellersSection />
       <CollectionsBottomSection />
+      <CircularGallerySection />
       <AppointmentSection />
       <FAQSection />
       <JournalSection />

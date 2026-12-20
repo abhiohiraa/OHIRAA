@@ -5,8 +5,17 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatUsd } from "@/lib/currency";
 import { CollectionFilterDrawer } from "./collection-filter-drawer";
+import { CollectionWishlistButton } from "./collection-wishlist-button";
 import { CollectionGridPoster, CollectionHeroPoster } from "./collection-hero-poster";
+import { ThemedSelect, type SelectOption } from "./themed-select";
 import styles from "./product-pages.module.css";
+
+const sortOptions: SelectOption[] = [
+  { value: "featured", label: "Sort by" },
+  { value: "price-low", label: "Price: Low to High" },
+  { value: "price-high", label: "Price: High to Low" },
+  { value: "name", label: "Name: A to Z" },
+];
 
 const categories = ["All", "Solitaire Rings", "Eternity Bands", "Fashion Rings", "Toi Et Moi Rings", "Cocktail Rings"];
 const priceFilters = [
@@ -14,6 +23,23 @@ const priceFilters = [
   { label: "Under $540", value: "under-540" },
   { label: "$540 – $810", value: "540-810" },
   { label: "Above $810", value: "above-810" },
+];
+
+const ringAttributeGroups = [
+  { title: "Sub Category", options: ["Cocktail & Statement Rings", "Daily Wear Rings", "Engagement Rings", "Eternity Band Rings", "Solitaire Rings", "Stackable Rings", "Toi et Moi Rings"] },
+  { title: "Occasion", options: ["bridal", "daily-wear", "evening", "festive", "gift", "office"] },
+  { title: "Audience", options: ["women"] },
+  { title: "Metal", options: ["14kt", "18kt", "925-silver", "9kt", "gold", "silver"] },
+  { title: "Stone", options: ["baguette", "cushion", "emerald-cut", "heart", "lab-grown-diamond", "lab-grown-gemstone", "marquise", "oval", "pear", "princess", "round"] },
+  { title: "Style", options: ["classic", "cluster", "eternity", "halo", "minimal", "modern", "solitaire", "statement", "toi-et-moi"] },
+  { title: "Metal Type", options: ["Gold", "Silver"] },
+  { title: "Metal Color", options: ["Rose", "White", "Yellow"] },
+  { title: "Metal Purity", options: ["14KT", "18KT", "925 SILVER", "9KT"] },
+  { title: "Gemstone Type", options: ["Diamond", "Gemstone"] },
+  { title: "Gemstone Color", options: ["Amethyst (Purple)", "Aquamarine (Aqua Blue)", "Citrine (Yellow)", "Diamond (Blue)", "Diamond (Green)", "Diamond (Pink)", "Diamond (White)", "Diamond (Yellow)", "Emerald (Green)", "Onyx (Black)", "Peridot (Parrot Green)", "Ruby (Red)", "Sapphire (Blue)", "Sapphire (Pink)"] },
+  { title: "Gemstone Quality", options: ["Laboratory Grown"] },
+  { title: "Diamond Quality", options: ["VVS-VS/D-E-F"] },
+  { title: "Stone Shape", options: ["Asscher", "Baguette", "Calf", "Emerald", "Heart", "Hexagon", "Kite", "Long Cushion", "Long Radiant", "Marquise", "Octagon", "Oval", "Pear", "Princess", "Round", "Shield", "Square Cushion", "Square Emerald", "Square Radiant", "Star", "Trillion"] },
 ];
 
 export const ringCatalog = [
@@ -76,14 +102,11 @@ export function RingsListing({ initialCategory }: { initialCategory?: string }) 
 
       <div className={styles.collectionSubHeader}>
         <div className={styles.collectionTitleRow}>
-          <h2>
-            Rings <span>({filtered.length} {filtered.length === 1 ? "Design" : "Designs"})</span>
-          </h2>
-          <div className={styles.breadcrumb}>
+          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span>›</span>
             <span>Rings</span>
-          </div>
+          </nav>
         </div>
       </div>
 
@@ -131,14 +154,16 @@ export function RingsListing({ initialCategory }: { initialCategory?: string }) 
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search rings..." />
         </label>
 
-        <label className={styles.sort}>
-          <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort rings">
-            <option value="featured">Sort by</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-            <option value="name">Name: A to Z</option>
-          </select>
-        </label>
+        <div className={styles.sort}>
+          <ThemedSelect
+            id="rings-sort"
+            ariaLabel="Sort rings"
+            options={sortOptions}
+            value={sort}
+            onChange={setSort}
+            variant="inline"
+          />
+        </div>
       </div>
 
       <CollectionFilterDrawer
@@ -146,6 +171,7 @@ export function RingsListing({ initialCategory }: { initialCategory?: string }) 
         collectionName="Rings"
         categories={categories}
         priceFilters={priceFilters}
+        attributeGroups={ringAttributeGroups}
         category={draftCategory}
         priceFilter={draftPriceFilter}
         onCategoryChange={setDraftCategory}
@@ -161,26 +187,27 @@ export function RingsListing({ initialCategory }: { initialCategory?: string }) 
       <section className={styles.productGrid} aria-label="Rings">
         {(() => {
           const showPosters = category === "All" && !search.trim() && priceFilter === "all" && filtered.length >= 12;
-          const renderCard = (product: (typeof filtered)[number], index: number) => (
-            <Link
-              className={styles.productCard}
-              href={product.slug === "eternal-solis-ring" ? "/products/eternal-solis-ring" : `/products/eternal-solis-ring?item=${product.slug}`}
-              key={product.name}
-            >
-              <div className={styles.productImage}>
-                <Image
-                  src={`/assets/${product.image}`}
-                  alt={product.name}
-                  fill
-                  sizes="(max-width: 650px) 47vw, (max-width: 1000px) 31vw, 23vw"
-                  priority={index < 4}
-                  className={product.studio ? styles.studioImage : undefined}
-                />
-              </div>
-              <span className={styles.productName}>{product.name}</span>
-              <span className={styles.productPrice}>{formatUsd(product.price)}</span>
-            </Link>
-          );
+          const renderCard = (product: (typeof filtered)[number], index: number) => {
+            const href = product.slug === "eternal-solis-ring" ? "/products/eternal-solis-ring" : `/products/eternal-solis-ring?item=${product.slug}`;
+            const image = `/assets/${product.image}`;
+            return <article className={`${styles.productCard} ${styles.collectionCardShell}`} key={product.name}>
+              <Link className={styles.collectionCardLink} href={href}>
+                <div className={styles.productImage}>
+                  <Image
+                    src={image}
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 650px) 47vw, (max-width: 1000px) 31vw, 23vw"
+                    priority={index < 4}
+                    className={product.studio ? styles.studioImage : undefined}
+                  />
+                </div>
+                <span className={styles.productName}>{product.name}</span>
+                <span className={styles.productPrice}>{formatUsd(product.price)}</span>
+              </Link>
+              <CollectionWishlistButton item={{ id: `ring:${product.slug}`, name: product.name, price: product.price, image, href }} />
+            </article>;
+          };
 
           return (
             <>

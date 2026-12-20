@@ -4,7 +4,7 @@ Use the current route and its closest implemented sibling as the source of truth
 
 ## Homepage
 
-Use standard `Header` and `Footer`. The existing sequence is hero carousel, category browse, featured carousel, founder story, benefits, collection tiles, appointment, testimonials, FAQ and journal. Preserve the mix of high-impact campaign imagery, fine white/ivory surfaces and wine editorial sections. Use existing image assets and home section components.
+Use standard `Header` and `Footer`. The existing sequence is hero carousel, category browse, featured carousel, founder story, benefits, collection tiles, appointment, testimonials, FAQ and journal. Preserve the mix of high-impact campaign imagery, fine white/ivory surfaces and wine editorial sections. Use existing image assets and home section components. The homepage may show a one-time welcome offer modal to first-time visitors; keep its form preview explicit until a signup service is connected.
 
 ## Collection and category pages
 

@@ -7,7 +7,7 @@ import lookbookStyles from "./lookbook-showcase.module.css";
 
 const HERO_SLIDE_INTERVAL_MS = 4500;
 const LOOKBOOK_AUTO_ADVANCE_MS = 4200;
-const LOOKBOOK_SLIDE_DURATION_MS = 820;
+const LOOKBOOK_SLIDE_DURATION_MS = 1040;
 
 const heroSlides = [
   { label: "Signature", src: "/assets/hero/banner-signature.png" },
@@ -242,7 +242,7 @@ export function FeaturedCarousel() {
             style={{
               transform: `translate3d(-${trackPos * 100}%, 0, 0)`,
               transition: isAnimating
-                ? `transform ${LOOKBOOK_SLIDE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`
+                ? `transform ${LOOKBOOK_SLIDE_DURATION_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`
                 : "none",
             }}
             onTransitionEnd={handleTrackTransitionEnd}
@@ -614,7 +614,45 @@ export function BestSellersSection() {
 }
 
 export function HomeInteractions({ items, answers }: { items: string[]; answers: string[] }) {
-  return <div className="faq-list">{items.map((question, index) => <details className="faq-item" key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answers[index]}</p></details>)}</div>;
+  const [openItems, setOpenItems] = useState<Set<string>>(() => new Set());
+
+  return <div className="faq-list">{items.map((question, index) => {
+    const isOpen = openItems.has(question);
+    const answerId = `faq-answer-${index}`;
+    return <div className={`faq-item${isOpen ? " is-open" : ""}`} key={question}>
+      <button className="faq-question" type="button" aria-expanded={isOpen} aria-controls={answerId} onClick={() => setOpenItems((current) => {
+        const next = new Set(current);
+        if (next.has(question)) next.delete(question);
+        else next.add(question);
+        return next;
+      })}>{question}<span aria-hidden="true">+</span></button>
+      <div className="faq-answer" id={answerId} aria-hidden={!isOpen}><div className="faq-answer-inner"><p>{answers[index]}</p></div></div>
+    </div>;
+  })}</div>;
+}
+
+export function CollectionReveal({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setIsVisible(true);
+      observer.disconnect();
+    }, { threshold: 0.16, rootMargin: "0px 0px -8% 0px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={ref} className={`collection-reveal${isVisible ? " is-visible" : ""}`}>{children}</div>;
 }
 
 export function AnimatedHouseStats({ items }: { items: readonly { value: number; suffix: string; label: string }[] }) {

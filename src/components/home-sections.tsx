@@ -1,8 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatedHouseStats, FeaturedCarousel, HomeInteractions } from "@/components/home-interactions";
+import { AnimatedHouseStats, CollectionReveal, FeaturedCarousel, HomeInteractions } from "@/components/home-interactions";
 import { JournalCard } from "@/components/journal-card";
+import { JournalSlider } from "@/components/journal-slider";
 import { journalArticles } from "@/lib/journal-articles";
+// @ts-expect-error React Bits component is kept in its supplied JavaScript form.
+import CircularGallery from "./circular-gallery.jsx";
 import categoryStyles from "./category-section.module.css";
 import journalStyles from "./journal-section.module.css";
 import lookbookStyles from "./lookbook-showcase.module.css";
@@ -30,10 +33,15 @@ const reviews = [
   ["Srishti Arya", "“The elegance of Ohiraa is unmatched. It’s always been my first choice for fine jewellery, and their service never disappoints. Highly recommend!”", "/assets/testimonials/srishti-arya-portrait.png"],
 ];
 const faqs = [
-  ["How can I place an order?", "Explore the collection, choose your preferred piece and select any available size or finish. Add it to your bag, then follow checkout to enter your delivery and payment details. Review your order before confirming."],
-  ["How long will my order take to arrive?", "Delivery timing depends on your chosen piece and destination. Please check the estimated delivery details at checkout, or contact our team for guidance before placing your order."],
-  ["Can I return or exchange my jewellery?", "Please review our Return Policy and Lifetime Exchange information for eligibility and terms. If you need help with a specific piece, contact our team with your order details before arranging a return."],
-  ["How should I care for my jewellery?", "Store each piece separately in a soft pouch and avoid contact with perfume, lotions and harsh chemicals. Gently wipe your jewellery with a soft cloth after wearing; ask our team for care advice for your particular piece."],
+  ["What is OHIRAA?", "OHIRAA is a diamond jewellery brand built on over 19 years of industry experience. We bring diamond manufacturing, sourcing and craftsmanship together to create thoughtfully made lab-grown diamond jewellery, balancing timeless elegance with contemporary design."],
+  ["What are lab-grown diamonds?", "Lab-grown diamonds are real diamonds created in controlled laboratory environments using HPHT or CVD technology. They have the same essential chemical composition, crystal structure and physical, optical and chemical properties as natural diamonds; their origin is the main difference. Like natural diamonds, they are evaluated using the 4Cs. Grading and certification can vary by stone."],
+  ["What should I know about OHIRAA diamonds and jewellery?", "Each design may have different diamond and jewellery specifications, including shape, carat weight, colour, clarity, cut, metal type and weight. Where applicable, grading reports or certification documents are provided; availability varies by piece. Minor variations in weight, dimensions and finish may occur through craftsmanship, and images can vary slightly with lighting and screen settings. Contact us for details before purchase."],
+  ["Do you offer customised and made-to-order jewellery?", "Yes. Customisation and made-to-order services are available subject to design feasibility and material availability. We review each request individually and share the design, specifications, price and estimated production timeline for approval before confirming the order. Advance payment or a deposit may be required. Once production begins, changes or cancellations may not be possible; modifications can add cost or time."],
+  ["How can I place an order and make a payment?", "Choose a design and confirm its specifications with our team through the website, WhatsApp or email. After the design, final price and estimated production or delivery timeline are agreed, we will share the order details and payment instructions. The order is confirmed once the required payment or advance is received. For made-to-order pieces, production follows the agreed terms."],
+  ["Do you offer domestic and international shipping?", "Shipping availability depends on the destination and courier coverage. Once a confirmed order is ready to dispatch, we will share the estimated delivery timeline and shipping details; tracking is shared where available. Timing can vary with destination, production, customs and courier delays. International customers may be responsible for customs duties, import taxes and local charges unless we communicate otherwise."],
+  ["What is your return, refund and exchange policy?", "Returns, refunds and exchanges depend on OHIRAA’s applicable policy and the jewellery piece’s eligibility. Customised or made-to-order items may have specific conditions. If an item arrives damaged, defective or different from the confirmed order, contact our team within the specified reporting period with photos and order details. We will review the request and explain the available resolution under the applicable policy."],
+  ["What should I know about certification, quality and warranty?", "Diamond grading reports and jewellery certification documents can be provided on request, subject to availability and the selected piece. Applicable gold jewellery is BIS hallmarked and carries a unique HUID number. Each piece receives quality checks before dispatch. Warranty terms, coverage and exclusions vary and will be shared at purchase where applicable."],
+  ["How should I care for and maintain my OHIRAA jewellery?", "Avoid water, perfume, lotions, cosmetics and household chemicals; remove jewellery before swimming, bathing or exercise. Store each piece separately in a soft pouch or jewellery box, handle diamonds carefully, and clean gently with a soft lint-free cloth. Avoid harsh cleaners, abrasives, extreme temperatures and prolonged direct sunlight. Regular professional inspection and cleaning can help maintain the stones, settings and metal."],
 ];
 
 function DesignImage({ src, alt, className = "", sizes = "(max-width: 640px) 100vw, 50vw", priority = false, fit = "cover" }: { src: string; alt: string; className?: string; sizes?: string; priority?: boolean; fit?: "cover" | "contain" }) {
@@ -127,16 +135,34 @@ export function BenefitsSection() {
 }
 
 export function CollectionsTopSection() {
-  return <section className="collections-grid" aria-label="Featured jewellery collections">
+  return <CollectionReveal><section className="collections-grid" aria-label="Featured jewellery collections">
     <Link href="/best-selling-jewelry" className="collection-tile"><DesignImage alt="Best selling jewellery" src="/assets/collections/best-selling-jewelry-image.png" /><span className="tile-caption">BEST SELLING JEWELRY</span><span className="tile-button">Shop Now</span></Link>
     <Link href="/antique-old-cut-jewelry" className="collection-tile"><DesignImage alt="Antique old cut jewellery" src="/assets/collections/antique-old-cut-jewelry-image.png" /><span className="tile-caption">ANTIQUE OLD CUT JEWELRY</span><span className="tile-button">Shop Now</span></Link>
-  </section>;
+  </section></CollectionReveal>;
 }
 
 export function CollectionsBottomSection() {
   return <section className="collections-grid collections-grid-bottom" aria-label="Signature diamond collections">
     <Link href="/customized-stud-earrings" className="collection-tile light-tile"><DesignImage alt="Customized stud earrings" src="/assets/collections/customized-stud-earrings-diamond-shape-options.png" fit="contain" /><span className="tile-caption">CUSTOMIZED STUD EARRINGS</span><span className="tile-subcaption">FIND YOUR PERFECT PAIR</span></Link>
     <Link href="/jewellery-display" className="collection-tile dark-blue-tile"><DesignImage alt="Jewellery display with blue ring tray" src="/assets/collections/jewelry-display-blue-ring-tray.png" /></Link>
+  </section>;
+}
+
+const galleryItems = [
+  { image: "/assets/lookbook/collection/image-1.png", text: "BLOOM", description: "A bloom of brilliance, forever.", alt: "OHIRAA Bloom fine jewellery campaign" },
+  { image: "/assets/lookbook/collection/image-3.png", text: "AMORE", description: "Bold elegance, redefined.", alt: "OHIRAA Amore fine jewellery campaign" },
+  { image: "/assets/lookbook/collection/image-2.png", text: "GRACE", description: "Everyday luxury, always.", alt: "OHIRAA Grace fine jewellery campaign" },
+];
+
+export function CircularGallerySection() {
+  return <section className="circular-gallery-section" aria-labelledby="circular-gallery-title">
+    <div className="circular-gallery-heading">
+      <p className="eyebrow">THE OHIRAA EDIT</p>
+      <h2 id="circular-gallery-title">Explore Our Collections</h2>
+    </div>
+    <div className="circular-gallery-stage">
+      <CircularGallery items={galleryItems} bend={2.6} textColor="#fff8ed" borderRadius={0.04} scrollEase={0.06} itemSize={0.9} autoScroll={0.08} />
+    </div>
   </section>;
 }
 
@@ -167,10 +193,15 @@ export function JournalSection() {
         See More <span aria-hidden="true">→</span>
       </Link>
     </div>
-    <div className={journalStyles.grid}>
+    <JournalSlider className={journalStyles.grid} ariaLabel="Journal articles">
       {journalArticles.map((article) => (
         <JournalCard article={article} headingLevel="h3" key={article.id} />
       ))}
+    </JournalSlider>
+    <div className={journalStyles.mobileSeeMore}>
+      <Link className={journalStyles.mobileSeeMoreLink} href="/journal">
+        See More
+      </Link>
     </div>
   </section>;
 }

@@ -4,12 +4,14 @@ import { type KeyboardEvent, useEffect, useRef } from "react";
 import styles from "./product-pages.module.css";
 
 type FilterOption = { label: string; value: string };
+type FilterAttributeGroup = { title: string; options: string[] };
 
 type CollectionFilterDrawerProps = {
   open: boolean;
   collectionName: string;
   categories: string[];
   priceFilters: FilterOption[];
+  attributeGroups?: FilterAttributeGroup[];
   category: string;
   priceFilter: string;
   onCategoryChange: (value: string) => void;
@@ -23,6 +25,7 @@ export function CollectionFilterDrawer({
   collectionName,
   categories,
   priceFilters,
+  attributeGroups = [],
   category,
   priceFilter,
   onCategoryChange,
@@ -116,6 +119,21 @@ export function CollectionFilterDrawer({
               </label>
             ))}
           </fieldset>
+
+          {attributeGroups.length > 0 && <>
+            <p className={styles.filterAvailabilityNote}>More product details are needed to make these filters available.</p>
+            {attributeGroups.map((group) => (
+              <fieldset className={`${styles.filterGroup} ${styles.filterGroupUnavailable}`} key={group.title} disabled>
+                <legend>{group.title}</legend>
+                {group.options.map((item) => (
+                  <label className={styles.filterOption} key={item}>
+                    <input type="checkbox" value={item} />
+                    <span>{item}</span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+          </>}
         </div>
 
         <footer className={styles.filterFooter}>
