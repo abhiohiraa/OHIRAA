@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/chrome";
 import { JournalCard } from "@/components/journal-card";
 import { FadeContent } from "@/components/fade-content";
+import { StorefrontProductCard } from "@/components/storefront-product-card";
+import { allCollectionProducts } from "@/lib/collection-catalogs";
 import { getJournalArticle, journalArticles, type JournalProductPick, type JournalSectionBlock } from "@/lib/journal-articles";
 import { JournalContents } from "./journal-contents";
 import styles from "./journal-detail.module.css";
@@ -50,19 +52,24 @@ function ProductShelf({ title, items }: { title: string; items: JournalProductPi
     <section className={styles.shelfSection} aria-label={title}>
       <h3 className={styles.shelfHeading}>{title}</h3>
       <div className={styles.shelfGrid}>
-        {items.map((item) => (
-          <article className={styles.shelfCard} key={item.name}>
-            <Link href={item.href} className={styles.shelfThumb} tabIndex={-1} aria-hidden="true">
-              <Image src={item.image} alt="" fill sizes="(max-width: 640px) 44vw, 175px" />
-            </Link>
-            <h4>
-              <Link href={item.href}>{item.name}</Link>
-            </h4>
-            <Link href={item.href} className={styles.shopNowButton}>
-              Shop Now
-            </Link>
-          </article>
-        ))}
+        {items.map((item) => {
+          const catalogProduct = allCollectionProducts.find((product) => product.name === item.name);
+          const id = catalogProduct?.slug ?? item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          return (
+            <StorefrontProductCard
+              key={id}
+              product={{
+                id,
+                name: item.name,
+                price: catalogProduct?.price,
+                image: item.image,
+                href: item.href,
+                studio: catalogProduct?.studio,
+              }}
+              wishlistPrefix="journal"
+            />
+          );
+        })}
       </div>
     </section>
   );
@@ -100,7 +107,7 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
       <Header />
       <main className={styles.page}>
         <div className={styles.wrap}>
-          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+          <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span aria-hidden="true">/</span>
             <Link href="/journal">Journal</Link>

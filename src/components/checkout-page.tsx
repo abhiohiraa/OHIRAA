@@ -33,7 +33,7 @@ export default function CheckoutPage() {
   if (!items.length) {
     return (
       <main className={styles.page}>
-        <header className={styles.header}><Link href="/" className={styles.wordmark} aria-label="OHIRAA home"><Image src="/assets/logo-icons/logo-ohiraa-wordmark.svg" alt="OHIRAA" width={156} height={28} unoptimized /></Link><span className={styles.secure}><span aria-hidden="true">◇</span> Secure checkout</span></header>
+        <header className={styles.header}><Link href="/" className={styles.wordmark} aria-label="OHIRAA home"><Image src="/assets/logo-icons/logo%20.PNG" alt="OHIRAA swan logo" width={2000} height={2000} /></Link><span className={styles.secure}><span aria-hidden="true">◇</span> Secure checkout</span></header>
         <section className={styles.empty}>
           <span className={styles.emptyMark} aria-hidden="true">O</span>
           <p className={styles.kicker}>YOUR BAG IS WAITING</p>
@@ -48,7 +48,7 @@ export default function CheckoutPage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <Link href="/" className={styles.wordmark} aria-label="OHIRAA home"><Image src="/assets/logo-icons/logo-ohiraa-wordmark.svg" alt="OHIRAA" width={156} height={28} unoptimized /></Link>
+        <Link href="/" className={styles.wordmark} aria-label="OHIRAA home"><Image src="/assets/logo-icons/logo%20.PNG" alt="OHIRAA swan logo" width={2000} height={2000} /></Link>
         <ol className={styles.steps} aria-label="Checkout progress">
           <li className={styles.stepDone}><span>1</span> Bag</li><li className={styles.stepActive}><span>2</span> Details</li><li><span>3</span> Review</li>
         </ol>

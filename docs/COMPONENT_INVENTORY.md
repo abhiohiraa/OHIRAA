@@ -6,7 +6,7 @@ Inventory based on source inspection of `src/components/` and the route files un
 
 | Component | Source | Purpose and current variants | Interaction and responsive behavior |
 |---|---|---|---|
-| `Header` | `src/components/chrome.tsx` | Announcement strip, utility links, OHIRAA wordmark, search, account, wishlist, bag, category nav and mega menus. Category menus: Rings, Necklaces, Bracelets, Earrings, For Him; browse tabs: Category, Price, Metal Tone. | Client component; sticky nav state, hover/focus/click menus, Escape close, search form, mobile menu, cart opening. At <=640px category nav becomes a fixed mobile menu and utility links collapse. |
+| `Header` | `src/components/chrome.tsx` | Announcement strip, utility links, OHIRAA wordmark, search, account, wishlist, bag, category nav and mega menus. Category menus: Rings, Necklaces, Bracelets, Earrings, For Him; browse tabs: Category, Price, Metal Tone. | Client component; after scrolling, a compact full-width desktop header with all categories and utility actions slides in. Hover/focus/click menus, Escape close, search form, mobile menu and cart opening. At <=640px category nav becomes a fixed mobile menu and utility links collapse. |
 | `Footer` | `src/components/chrome.tsx` | Brand, newsletter, socials, policy/service columns, contact and payment marks. | Newsletter currently presents a local not-connected message; responsive columns become two-column on mobile. |
 | `CollectionDiscovery` (private) | `src/components/chrome.tsx` | Discovery banner inside mega-menu filtering modes. | Link closes menu through caller callback. |
 | `FooterColumn` (private) | `src/components/chrome.tsx` | Repeated footer navigation group. | Responsive styling is inherited from footer. |
@@ -32,16 +32,21 @@ Inventory based on source inspection of `src/components/` and the route files un
 | `JournalSection` | same | Featured brand story with related journal links. | Asymmetric image-and-copy feature; stacks on mobile. |
 | `JournalPage` | `src/app/journal/page.tsx` | Static editorial journal with three brand-story articles. | Standard storefront chrome; anchor index; alternating image and reading layouts, stacked on mobile. |
 | `DesignImage` (private) | same | Shared home-section image wrapper and fallback styling. | Next Image; cover/contain option. |
-| `BloomHero` | `src/components/bloom-hero.tsx` | Lookbook Bloom feature hero. | Client slide controls, campaign image and copy; responsive layout in global stylesheet. |
-| `BloomProductCarousel` | `src/components/bloom-product-carousel.tsx` | Bloom product cards and collection CTA. | Carousel controls; responsive product count/layout. |
+| `BloomHero` | `src/components/bloom-hero.tsx` | Look Book editorial hero supporting `BLOOM`, `AMORE`, and `GRACE` collections with PDF-sourced taglines, opening verses, and slide controls. | Client slide controls, campaign image and copy; responsive layout in global stylesheet. |
+| `LookbookStorySection` | `src/components/lookbook-story-section.tsx` | Displays each Look Book collection's complete poem verbatim from `src/lib/lookbook-collections.ts` with centered stanzas, wine/gold hairline heading, and closing couplet. | 2/3 columns desktop, single column `<=900px`. Styles in `lookbook-story.module.css`. |
+| `BloomProductCarousel` | `src/components/bloom-product-carousel.tsx` | Bloom Collection showcase with OHIRAA-themed framed product cards, wishlist toggle, responsive tablet carousel arrows, and wine pill CTA. | 4-column grid desktop, horizontal scroll-snap carousel tablet (`<=900px`), 2-column grid mobile (`<=640px`). Styles in `bloom-product-carousel.module.css`. |
 | `AboutJourney` | `src/components/about-journey.tsx` | About page diamond journey timeline/content. | Used inside the About page journey section. |
 
 ## Product and collection components
 
 | Component | Source | Purpose and variants | Interaction and responsive behavior |
 |---|---|---|---|
-| `RingsListing` | `src/components/rings-listing.tsx` | Rings collection with category pills, a left-side filter drawer, search, sorting, product grid and editorial tile. | Client filtering; 4 columns desktop, 3 tablet, 2 mobile. Styles are scoped in `product-pages.module.css`. |
-| `EarringsListing` | `src/components/earrings-listing.tsx` | Earrings collection with category/product cards, a left-side filter drawer and editorial tile. | Client filtering and listing controls; same module family as rings. |
+| `CollectionListing` | `src/components/collection-listing.tsx` | Shared collection listing layout used by all category pages: hero poster, breadcrumb, category pills, left-side filter drawer, search, sort, product grid, inline editorial posters, and wishlist buttons. | Client filtering; 4 columns desktop, 3 tablet, 2 mobile. Styles are scoped in `product-pages.module.css`. |
+| `RingsListing` | `src/components/rings-listing.tsx` | Rings collection wrapper configuring `CollectionListing` with ring categories, price filters, future attribute groups, and editorial posters. | Reuses `CollectionListing` and `product-pages.module.css`. |
+| `NecklacesListing` | `src/components/necklaces-listing.tsx` | Necklaces collection wrapper configuring `CollectionListing` with 8 necklace subcategories, hero poster, price filters, and editorial posters. | Reuses `CollectionListing` and `product-pages.module.css`. |
+| `BraceletsListing` | `src/components/bracelets-listing.tsx` | Bracelets collection wrapper configuring `CollectionListing` with 4 bracelet subcategories, hero poster, price filters, and editorial posters. | Reuses `CollectionListing` and `product-pages.module.css`. |
+| `EarringsListing` | `src/components/earrings-listing.tsx` | Earrings collection wrapper configuring `CollectionListing` with 4 earring subcategories, hero poster, price filters, and editorial posters. | Reuses `CollectionListing` and `product-pages.module.css`. |
+| `ForHimListing` | `src/components/for-him-listing.tsx` | For Him collection wrapper configuring `CollectionListing` with 7 men's subcategories, hero poster, price filters, and an editorial poster. | Reuses `CollectionListing` and `product-pages.module.css`. |
 | `CollectionFilterDrawer` | `src/components/collection-filter-drawer.tsx` | Shared category and price filters for implemented collection listings. The Rings drawer also lists future product attributes. | Left-side modal drawer with apply/reset, Escape and backdrop close, focus handling, and responsive full-height panel. Future ring attributes remain disabled until catalog metadata is available. Styles are scoped in `product-pages.module.css`. |
 | `EternalSolisProduct` | `src/components/eternal-solis-product.tsx` | Product detail with gallery, variants, size, quantity, purchase, accordions, price breakdown, reviews and recommendations. | Client state for gallery/options/cart/review notice; two-column desktop, stacked mobile. |
 | `CartProvider`, `useCart`, `CartDrawer` | `src/components/cart-context.tsx` | Shared cart state/provider and slide-out cart. | Client context; quantity/remove, promo selector, gift option, checkout links, empty state; drawer adapts below 520px. Styles in `cart-drawer.module.css`. |
@@ -50,22 +55,25 @@ Inventory based on source inspection of `src/components/` and the route files un
 
 | Component | Source | Purpose and variants | Interaction and responsive behavior |
 |---|---|---|---|
-| `ContactAppointment` | `src/components/contact-appointment.tsx` | Appointment booking form with consultation, collection, preferred date/time, contact details, and confirmation view. | Client form state; image/form two-column desktop, stacked <=900px; module styles. |
+| `ContactLeadForm` | `src/components/contact-appointment.tsx` | Editorial concierge lead form with name, email, phone, collection interest, optional message, consent, and direct contact links. | Responsive image/form split; submission opens a prefilled email draft to `support@ohira.com` because no mail delivery service is configured. |
 | `CheckoutPage` | `src/components/checkout-page.tsx` | Standalone checkout shell; empty-cart state or delivery/payment form and order summary. | Client form and cart state; two-column desktop, summary-first stacked mobile; breakpoints 900/700/420px. |
 
 ## Styling ownership
 
 - Global/storefront/lookbook styles: `src/app/globals.css`; fonts: `src/app/fonts.css`.
+- Cross-route breadcrumb appearance: `.site-breadcrumb` in `src/app/globals.css`; route markup keeps its own hierarchy and page spacing.
 - Editorial category poster grid: `src/components/category-section.module.css`
 - Lookbook symmetric carousel: `src/components/lookbook-showcase.module.css`
+- Lookbook story poem & editorial CTA: `src/components/lookbook-story.module.css`.
+- Bloom Collection carousel: `src/components/bloom-product-carousel.module.css`.
 - Product and collection CSS module: `src/components/product-pages.module.css`.
 - Cart drawer: `src/components/cart-drawer.module.css`.
-- Contact appointment: `src/components/contact-appointment.module.css`.
+- Contact lead page: `src/components/contact-appointment.module.css`.
 - Checkout: `src/components/checkout-page.module.css`.
-- No generic shared Button, Breadcrumb, ProductCard, Modal, or FormField component exists in the audited source. Similar UI remains feature-local.
+- `StorefrontProductCard` (`src/components/storefront-product-card.tsx`) is shared by collection listings and journal article product shelves, using the collection card styling, price, and wishlist behavior.
 
 ## Route files
 
-There are nine route files: `/`, `/about-us`, `/checkout`, `/collections/[slug]`, `/contact`, `/lookbook`, `/lookbook/bloom`, `/products/eternal-solis-ring`, and `/[...path]`. `/collections/rings` and `/collections/earrings` have listing implementations; other collection slugs use placeholder UI. The catch-all provides placeholder UI for routes without dedicated files, except `about-us` which it delegates to the About page.
+There are dedicated route files for `/`, `/about-us`, `/account`, `/cart`, `/checkout`, `/contact`, `/journal`, `/journal/[slug]`, `/lookbook`, `/lookbook/bloom`, `/policies`, `/products/eternal-solis-ring`, `/search`, `/wishlist`, `/[slug]`, and `/[...path]`. The dynamic `[slug]` route renders implemented collection listings for `/rings`, `/necklaces`, `/bracelets`, `/earrings`, and `/for-him` (with `?category=` pre-selection); other slugs render placeholder UI. All five collection catalogs are centralized in `src/lib/collection-catalogs.ts`.
 
 The prompt describes Supabase as part of the stack, and `.env.example` contains empty future-use Supabase variable names. No Supabase client, integration, or dependency was found in the audited app source/package manifest, so do not treat database or authentication functionality as currently implemented.

@@ -418,68 +418,6 @@
   gap: 16px;
 }
 
-.shelfCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.shelfThumb {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  margin-bottom: 10px;
-  border: 1px solid var(--warm);
-  border-radius: 0;
-  background: #ffffff;
-  overflow: hidden;
-}
-
-.shelfThumb img {
-  object-fit: cover;
-  mix-blend-mode: multiply;
-  transition: transform 350ms ease;
-}
-
-.shelfCard:hover .shelfThumb img {
-  transform: scale(1.04);
-}
-
-.shelfCard h4 {
-  flex: 1;
-  margin: 0 0 10px;
-  color: #231d18;
-  font: 400 12px/1.4 var(--sans);
-}
-
-.shelfCard h4 a:hover {
-  color: var(--wine);
-}
-
-.shopNowButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 32px;
-  border: 1px solid #e2d5c8;
-  border-radius: 999px;
-  background: #ffffff;
-  color: var(--wine);
-  font: 500 10px/1 var(--sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
-}
-
-.shopNowButton:hover {
-  background: var(--wine);
-  border-color: var(--wine);
-  color: #fff8ed;
-}
-
 /* 2-Column Editorial Image Pair */
 .pairGrid {
   display: grid;
@@ -777,8 +715,6 @@
     transition: none !important;
   }
 
-  .shelfThumb img,
-  .shopNowButton,
   .faqPlus {
     transition: none;
   }

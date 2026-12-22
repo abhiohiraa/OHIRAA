@@ -24,9 +24,9 @@ const metalTones = [
   { label: "Rose", value: "rose-gold", swatch: "#c98f7b" },
 ];
 const lookbookCollections = [
-  { text: "BLOOM", link: "/lookbook/bloom", image: "/assets/lookbook/collection/image-1.png", note: "A bloom of brilliance, forever." },
-  { text: "AMORE", link: "/lookbook/amore", image: "/assets/lookbook/collection/image-3.png", note: "Bold elegance, redefined." },
-  { text: "GRACE", link: "/lookbook/grace", image: "/assets/lookbook/collection/image-2.png", note: "Everyday luxury, always." },
+  { text: "BLOOM", link: "/lookbook/bloom", image: "/assets/lookbook/collection/image-1.png", note: "Where every petal tells a story." },
+  { text: "AMORE", link: "/lookbook/amore", image: "/assets/lookbook/collection/image-3.png", note: "Where every jewel holds a little love." },
+  { text: "GRACE", link: "/lookbook/grace", image: "/assets/lookbook/collection/image-2.png", note: "Where timeless beauty meets effortless elegance." },
 ];
 type MenuCategory = { title: string; image?: string; alt?: string };
 const categoryImages: Record<string, MenuCategory> = {
@@ -172,6 +172,40 @@ export function Header() {
     return `/${slugify(activeMenu ?? "rings")}${search ? `?${search}` : ""}`;
   }
 
+  function renderMegaMenu() {
+    if (activeMenu === "Look Book") {
+      return <div className="mega-menu mega-menu-lookbook" id="mega-menu-look-book" role="region" aria-label="Look Book collections"><FlowingMenu items={lookbookCollections} /></div>;
+    }
+    if (!activeMenu) return null;
+
+    return <div className="mega-menu" id={`mega-menu-${slugify(activeMenu)}`} role="region" aria-label={`${activeMenu} menu`}>
+      <div className="mega-menu-browse" aria-label="Browse jewellery">
+        {(["Category", "Price", "Metal Tone"] as const).map((section) => <button className={browseSection === section ? "mega-menu-browse-active" : ""} type="button" key={section} aria-pressed={browseSection === section} onClick={() => setBrowseSection(section)}>{section}</button>)}
+      </div>
+      <div className="mega-menu-content">
+        {browseSection === "Category" && <div className="mega-menu-categories">
+          {megaMenus[activeMenu].categories.map((category) => <Link className="mega-menu-category" href={`/${slugify(activeMenu)}?category=${slugify(category.title)}`} key={category.title} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>
+            {category.image && <span className="mega-menu-image"><Image src={`/assets/${category.image}`} alt={category.alt ?? ""} width={260} height={260} sizes="(max-width: 900px) 34vw, 13vw" /></span>}
+            <span>{category.title}</span>
+          </Link>)}
+        </div>}
+        {browseSection === "Price" && <div className="mega-menu-choices" aria-label="Select a price range">
+          <div className="mega-menu-price-tiles">{priceRanges.map((range) => <button className={selectedPrice === range.value ? "is-selected" : ""} type="button" key={range.value} aria-pressed={selectedPrice === range.value} onClick={() => setSelectedPrice(selectedPrice === range.value ? null : range.value)}><span className="mega-menu-price-emblem" aria-hidden="true">$</span>{range.label}</button>)}</div>
+          <CollectionDiscovery href={getFilteredCollectionHref()} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>View all {activeMenu}</CollectionDiscovery>
+        </div>}
+        {browseSection === "Metal Tone" && <div className="mega-menu-choices" aria-label="Select a metal tone">
+          <div className="mega-menu-tone-tiles">{metalTones.map((tone) => <button className={selectedMetal === tone.value ? "is-selected" : ""} type="button" key={tone.value} aria-pressed={selectedMetal === tone.value} onClick={() => setSelectedMetal(selectedMetal === tone.value ? null : tone.value)}><span className="mega-menu-tone-image" style={{ "--metal-swatch": tone.swatch } as CSSProperties} aria-hidden="true" />{tone.label}</button>)}</div>
+          <CollectionDiscovery href={getFilteredCollectionHref()} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>View all {activeMenu}</CollectionDiscovery>
+        </div>}
+      </div>
+      <aside className="mega-menu-feature">
+        <div className="mega-menu-feature-image"><Image src={`/assets/${megaMenus[activeMenu].featureImage}`} alt={megaMenus[activeMenu].featureAlt} fill sizes="(max-width: 900px) 30vw, 18vw" /></div>
+        <h2>{megaMenus[activeMenu].featureTitle}</h2>
+        <Link href={`/${slugify(activeMenu)}`} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>Explore now <span aria-hidden="true">→</span></Link>
+      </aside>
+    </div>;
+  }
+
   return <>
     <header className="site-header" ref={headerRef}>
       <div
@@ -215,7 +249,7 @@ export function Header() {
       <div className="header-main">
         <div className="header-left"><Link href="/contact">CONTACT US</Link><button className="header-search desktop-search" type="button" aria-label="Search" onClick={() => setSearchOpen(!searchOpen)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg></button></div>
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">☰</button>
-        <Link className="logo" href="/" aria-label="OHIRAA home"><Image src="/assets/logo-icons/logo-ohiraa-wordmark.svg" alt="OHIRAA" width={263} height={46} unoptimized /></Link>
+        <Link className="logo" href="/" aria-label="OHIRAA home">OHIRAA</Link>
         <div className="header-actions">
           <button className="header-search mobile-search" type="button" aria-label="Search" onClick={() => setSearchOpen(!searchOpen)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg></button>
           <Link href="/account" aria-label="Account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" /></svg></Link>
@@ -223,7 +257,7 @@ export function Header() {
           <button className="bag-link" type="button" onClick={openCart} aria-label={`Shopping bag, ${totalCount} items`}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 8.5h11l1 11h-13l1-11z" /><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" /></svg><span className="cart-count">{totalCount}</span></button>
         </div>
       </div>
-      {searchOpen && (
+      {searchOpen && !isStuck && (
         <form
           ref={searchBarRef}
           action="/search"
@@ -258,39 +292,40 @@ export function Header() {
         </form>
       )}
     </header>
+    <div className={`sticky-header-bar ${isStuck ? "is-visible" : ""}`} aria-hidden={!isStuck} inert={!isStuck} onMouseLeave={() => setActiveMenu(null)} onKeyDown={(event) => { if (event.key === "Escape") setActiveMenu(null); }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActiveMenu(null); }}>
+      <Link className="sticky-header-logo" href="/" aria-label="OHIRAA home">
+        <Image src="/assets/logo-icons/ohiraa-swan-mark.png" alt="" width={691} height={818} className="sticky-header-mark" />
+        <span>OHIRAA</span>
+      </Link>
+      <nav className="sticky-header-links" aria-label="Jewellery categories">
+        {links.map((link) => link === "Look Book"
+          ? <Link className={`sticky-header-link ${activeMenu === link ? "is-active" : ""}`} key={link} href="/lookbook" aria-haspopup="true" aria-expanded={activeMenu === link} aria-controls="mega-menu-look-book" onMouseEnter={() => openMenu(link)} onFocus={() => openMenu(link)} onClick={() => setActiveMenu(null)}>{link}</Link>
+          : <Link className={`sticky-header-link ${activeMenu === link ? "is-active" : ""}`} key={link} href={`/${slugify(link)}`} onMouseEnter={() => openMenu(link)} onFocus={() => openMenu(link)} onClick={() => setActiveMenu(null)}>{link}</Link>)}
+      </nav>
+      <div className="sticky-header-actions">
+        <Link className="sticky-header-contact" href="/contact">Contact Us</Link>
+        <button className="header-search sticky-header-search" type="button" aria-label="Search" onClick={() => setSearchOpen(!searchOpen)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg></button>
+        <Link href="/account" aria-label="Account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" /></svg></Link>
+        <Link href="/wishlist" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19.5s-6.8-4.3-6.8-9.3A3.9 3.9 0 0 1 12 7.5a3.9 3.9 0 0 1 6.8 2.7c0 5-6.8 9.3-6.8 9.3z" /></svg></Link>
+        <button className="bag-link" type="button" onClick={openCart} aria-label={`Shopping bag, ${totalCount} items`}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 8.5h11l1 11h-13l1-11z" /><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" /></svg><span className="cart-count">{totalCount}</span></button>
+      </div>
+      {searchOpen && isStuck && <form ref={searchBarRef} action="/search" className="search-form sticky-search-form" role="search" aria-label="Search OHIRAA jewellery">
+        <div className="search-form-pill">
+          <svg className="search-form-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+          <input autoFocus name="q" type="search" placeholder="Search rings, necklaces, earrings..." aria-label="Search jewellery" />
+          <button type="submit" className="search-form-submit">Search</button>
+        </div>
+        <button type="button" className="search-form-close" aria-label="Close search" onClick={() => setSearchOpen(false)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </form>}
+      {isStuck && renderMegaMenu()}
+    </div>
     <nav className={`category-nav ${menuOpen ? "is-open" : ""} ${isStuck ? "is-stuck" : ""} ${activeMenu ? "has-mega-menu" : ""}`} aria-label="Jewellery categories" onMouseLeave={() => setActiveMenu(null)} onKeyDown={(event) => { if (event.key === "Escape") setActiveMenu(null); }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActiveMenu(null); }}>
       <div className="category-nav-links">
         {links.map((link) => link === "Look Book"
           ? <Link className={`lookbook-link ${activeMenu === link ? "is-active" : ""}`} key={link} href="/lookbook" aria-haspopup="true" aria-expanded={activeMenu === link} aria-controls="mega-menu-look-book" onMouseEnter={() => openMenu(link)} onFocus={() => openMenu(link)} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>{link}</Link>
           : <Link className={`category-trigger ${activeMenu === link ? "is-active" : ""}`} key={link} href={`/${slugify(link)}`} onMouseEnter={() => openMenu(link)} onFocus={() => openMenu(link)} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>{link}</Link>)}
       </div>
-      {activeMenu === "Look Book" && <div className="mega-menu mega-menu-lookbook" id="mega-menu-look-book" role="region" aria-label="Look Book collections"><FlowingMenu items={lookbookCollections} /></div>}
-      {activeMenu && activeMenu !== "Look Book" && <div className="mega-menu" id={`mega-menu-${slugify(activeMenu)}`} role="region" aria-label={`${activeMenu} menu`}>
-        <div className="mega-menu-browse" aria-label="Browse jewellery">
-          {(["Category", "Price", "Metal Tone"] as const).map((section) => <button className={browseSection === section ? "mega-menu-browse-active" : ""} type="button" key={section} aria-pressed={browseSection === section} onClick={() => setBrowseSection(section)}>{section}</button>)}
-        </div>
-        <div className="mega-menu-content">
-          {browseSection === "Category" && <div className="mega-menu-categories">
-            {megaMenus[activeMenu].categories.map((category) => <Link className="mega-menu-category" href={`/${slugify(activeMenu)}?category=${slugify(category.title)}`} key={category.title} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>
-              {category.image && <span className="mega-menu-image"><Image src={`/assets/${category.image}`} alt={category.alt ?? ""} width={260} height={260} sizes="(max-width: 900px) 34vw, 13vw" /></span>}
-              <span>{category.title}</span>
-            </Link>)}
-          </div>}
-          {browseSection === "Price" && <div className="mega-menu-choices" aria-label="Select a price range">
-            <div className="mega-menu-price-tiles">{priceRanges.map((range) => <button className={selectedPrice === range.value ? "is-selected" : ""} type="button" key={range.value} aria-pressed={selectedPrice === range.value} onClick={() => setSelectedPrice(selectedPrice === range.value ? null : range.value)}><span className="mega-menu-price-emblem" aria-hidden="true">$</span>{range.label}</button>)}</div>
-            <CollectionDiscovery href={getFilteredCollectionHref()} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>View all {activeMenu}</CollectionDiscovery>
-          </div>}
-          {browseSection === "Metal Tone" && <div className="mega-menu-choices" aria-label="Select a metal tone">
-            <div className="mega-menu-tone-tiles">{metalTones.map((tone) => <button className={selectedMetal === tone.value ? "is-selected" : ""} type="button" key={tone.value} aria-pressed={selectedMetal === tone.value} onClick={() => setSelectedMetal(selectedMetal === tone.value ? null : tone.value)}><span className="mega-menu-tone-image" style={{ "--metal-swatch": tone.swatch } as CSSProperties} aria-hidden="true" />{tone.label}</button>)}</div>
-            <CollectionDiscovery href={getFilteredCollectionHref()} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>View all {activeMenu}</CollectionDiscovery>
-          </div>}
-        </div>
-        <aside className="mega-menu-feature">
-          <div className="mega-menu-feature-image"><Image src={`/assets/${megaMenus[activeMenu].featureImage}`} alt={megaMenus[activeMenu].featureAlt} fill sizes="(max-width: 900px) 30vw, 18vw" /></div>
-          <h2>{megaMenus[activeMenu].featureTitle}</h2>
-          <Link href={`/${slugify(activeMenu)}`} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>Explore now <span aria-hidden="true">→</span></Link>
-        </aside>
-      </div>}
+      {!isStuck && renderMegaMenu()}
     </nav>
   </>;
 }
@@ -307,7 +342,7 @@ export function Footer() {
   return <footer className="site-footer">
     <div className="footer-main">
       <div className="footer-brand">
-        <Link className="footer-logo" href="/" aria-label="OHIRAA home"><Image src="/assets/footer/ohiraa-swan-wordmark-export.png" alt="OHIRAA" width={168} height={135} /></Link>
+        <Link className="footer-logo" href="/" aria-label="OHIRAA home"><Image src="/assets/footer/ohiraa-footer-logo.png" alt="OHIRAA — The eternal elegance" width={707} height={1015} /></Link>
         <p>Timeless Jewellery, designed to celebrate your story.<br />Crafted with love. Worn with pride.</p>
         <form className="newsletter" onSubmit={(event) => { event.preventDefault(); setNewsletterMessage("Newsletter signup is not connected yet."); }}>
           <Image src="/assets/footer/email-icon.svg" alt="" width={24} height={24} unoptimized />

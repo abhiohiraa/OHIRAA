@@ -5,10 +5,10 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import styles from "./welcome-offer-modal.module.css";
 
 const offer = {
-  eyebrow: "EXCLUSIVE FOR NEW MEMBERS",
-  title: "Your Welcome Gift Awaits!",
-  amount: "₹1000 off",
-  detail: "your first luxury pick",
+  eyebrow: "EXCLUSIVE WELCOME",
+  title: "Your Welcome Gift",
+  amount: "₹1,000 off",
+  detail: "on your first luxury piece",
   image: "/assets/lookbook/collection/image-1.png",
   imageAlt: "OHIRAA model wearing fine diamond jewellery",
 };
@@ -16,9 +16,11 @@ const offer = {
 const SEEN_KEY = "ohiraa-welcome-offer-seen-v2";
 
 export function WelcomeOfferModal() {
-  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [notice, setNotice] = useState("");
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const exitTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -27,33 +29,51 @@ export function WelcomeOfferModal() {
       // Keep the welcome offer available when browser storage is disabled.
     }
 
-    const timer = window.setTimeout(() => {
+    const showTimer = window.setTimeout(() => {
       try {
         window.localStorage.setItem(SEEN_KEY, "true");
       } catch {
         // The offer still opens when browser storage is disabled.
       }
-      setOpen(true);
-    }, 900);
-    return () => window.clearTimeout(timer);
+      setMounted(true);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setVisible(true);
+        });
+      });
+    }, 1600);
+
+    return () => {
+      window.clearTimeout(showTimer);
+      if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!mounted || !visible) return;
     const previousOverflow = document.body.style.overflow;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
-  }, [open]);
+  }, [mounted, visible]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   function close() {
-    setOpen(false);
+    setVisible(false);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      setMounted(false);
+      return;
+    }
+    if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
+    exitTimerRef.current = window.setTimeout(() => {
+      setMounted(false);
+    }, 420);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -84,13 +104,13 @@ export function WelcomeOfferModal() {
 
   return (
     <div
-      className={styles.backdrop}
+      className={`${styles.backdrop} ${visible ? styles.backdropOpen : ""}`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
     >
       <section
-        className={styles.modal}
+        className={`${styles.modal} ${visible ? styles.modalOpen : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="welcome-offer-title"
@@ -98,33 +118,33 @@ export function WelcomeOfferModal() {
         onKeyDown={handleKeyDown}
       >
         <div className={styles.imagePanel}>
-          <Image src={offer.image} alt={offer.imageAlt} fill sizes="(max-width: 700px) 100vw, 52vw" priority />
+          <Image src={offer.image} alt={offer.imageAlt} fill sizes="(max-width: 700px) 100vw, 310px" priority />
         </div>
 
         <div className={styles.content}>
           <button ref={closeButtonRef} className={styles.close} type="button" onClick={close} aria-label="Close welcome offer">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
               <path d="m6 6 12 12M18 6 6 18" />
             </svg>
           </button>
 
-          <p className={styles.eyebrow}>{offer.eyebrow}</p>
-          <h2 id="welcome-offer-title">{offer.title}</h2>
+          <p className={`${styles.eyebrow} ${styles.staggerOne}`}>{offer.eyebrow}</p>
+          <h2 id="welcome-offer-title" className={styles.staggerTwo}>{offer.title}</h2>
 
-          <div className={styles.gift}>
+          <div className={`${styles.gift} ${styles.staggerThree}`}>
             <span className={styles.giftIcon} aria-hidden="true">
-              <svg viewBox="0 0 36 36" width="29" height="29" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round">
+              <svg viewBox="0 0 36 36" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round">
                 <path d="M6 15h24v17H6zM4 11h28v5H4zM18 11v21M18 11c-7 0-9-2-8-5 1-3 6-2 8 5Zm0 0c7 0 9-2 8-5-1-3-6-2-8 5Z" />
               </svg>
             </span>
             <span className={styles.giftCopy}>
-              <span>Sign up and instantly unlock</span>
+              <span>Sign up to unlock</span>
               <strong>{offer.amount}</strong>
               <span>{offer.detail}</span>
             </span>
           </div>
 
-          <form className={styles.form} onSubmit={handleSubmit}>
+          <form className={`${styles.form} ${styles.staggerFour}`} onSubmit={handleSubmit}>
             <div className={styles.nameFields}>
               <label><span className="sr-only">First name</span><input name="firstName" autoComplete="given-name" placeholder="First name" required /></label>
               <label><span className="sr-only">Last name</span><input name="lastName" autoComplete="family-name" placeholder="Last name" required /></label>
@@ -136,7 +156,7 @@ export function WelcomeOfferModal() {
               <input name="mobile" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxLength={10} required />
             </label>
             <button className={styles.submit} type="submit">Claim My Gift</button>
-            <p id="welcome-offer-note" className={styles.note}>Sign-up preview only. Your details aren’t sent or saved.</p>
+            <p id="welcome-offer-note" className={styles.note}>Preview only. Your details aren’t sent or saved.</p>
             {notice && <p className={styles.notice} role="status">{notice}</p>}
           </form>
         </div>

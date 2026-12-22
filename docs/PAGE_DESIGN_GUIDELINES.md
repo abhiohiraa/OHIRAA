@@ -8,7 +8,7 @@ Use standard `Header` and `Footer`. The existing sequence is hero carousel, cate
 
 ## Collection and category pages
 
-`/collections/rings` and `/collections/earrings` are the implemented listing references. They use standard chrome, breadcrumb, centered serif heading, category pills, a left-side sliding filter drawer, search/sort controls, product grid and editorial tile. The drawer filters by category and price and applies selections to the listing. Product imagery is square; commerce card surfaces use warm ivory backgrounds and compact sans labels. Other slugs currently show a placeholder message, so do not imply those pages already have listing patterns.
+`/rings`, `/necklaces`, `/bracelets`, `/earrings`, and `/for-him` are all implemented using the shared `CollectionListing` pattern (`src/components/collection-listing.tsx`) backed by `src/lib/collection-catalogs.ts`. They share standard chrome, the dark burgundy hero poster, breadcrumb, centered category pills (pre-selectable via `?category=`), left-side sliding filter drawer, search/sort controls, 4-column product grid (3 tablet, 2 mobile) with wishlist buttons, and inline editorial tiles. Product imagery is square (`#efeae2` backdrop with `mix-blend-mode: multiply` for studio shots) and compact sans labels. Other dynamic slugs fall back to placeholder UI.
 
 ## Product detail pages
 
@@ -16,7 +16,7 @@ Use standard `Header` and `Footer`. The existing sequence is hero carousel, cate
 
 ## Lookbook pages
 
-The lookbook is a distinct editorial subsystem with its own paper background, header/footer, breadcrumb, campaign typography and image-led storytelling. `/lookbook` lists stories; `/lookbook/bloom` uses a campaign hero, floral story, mosaic and product carousel. Preserve that intentional variation while using the self-hosted OHIRAA typefaces and project imagery. Other story URLs currently resolve through the generic catch-all placeholder.
+The lookbook is an editorial showcase featuring `/lookbook`, `/lookbook/bloom`, `/lookbook/amore`, and `/lookbook/grace`. All three collection pages use the shared `BloomHero`, `LookbookStorySection`, and editorial mosaic layout, populated verbatim from `src/lib/lookbook-collections.ts` (sourced from `e:\OHIRA others\look book.pdf`). `/lookbook/bloom` additionally renders `BloomProductCarousel`. Preserve the self-hosted OHIRAA typefaces, wine/gold/warm-ivory editorial palette, and project imagery.
 
 ## Editorial pages
 
@@ -28,7 +28,7 @@ Use the existing lookbook and journal modules for campaign and long-form storyte
 
 ## Contact pages
 
-`/contact` is the appointment booking page. It uses standard chrome, breadcrumb, concierge image/card, consultation and collection choices, preferred date/time, contact fields, and a confirmation state. Match the contact CSS module and labels, focus states, and responsive stacking.
+`/contact` is the private concierge lead page. It uses standard chrome, breadcrumb, editorial jewellery image, name/email/phone fields, collection interest, optional message, consent, and direct contact links. Its form opens a prefilled email draft to `support@ohira.com`; direct server-side email delivery needs a configured mail service. Keep the wine, parchment and champagne palette, visible focus, and responsive image/form stacking.
 
 ## Authentication pages
 
@@ -45,6 +45,7 @@ The cart is currently a drawer (`CartDrawer`) connected to the shared provider; 
 ## Shared requirements
 
 - Read [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) before implementation.
+- Use square corners for buttons and button-style links across routes. Use the shared `.site-breadcrumb` treatment for all breadcrumb trails; preserve each page's surrounding shell and spacing.
 - Reuse standard chrome unless the route is explicitly part of the independent lookbook or checkout shell.
 - Use the appropriate page-specific stylesheet and avoid duplicating global rules.
 - Keep the current implementation status clear: dedicated route, dynamic listing, or catch-all placeholder.

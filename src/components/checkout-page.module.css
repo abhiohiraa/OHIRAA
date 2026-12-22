@@ -20,8 +20,8 @@
   background: #fcfaf5;
 }
 
-.wordmark { display: inline-flex; align-items: center; width: 156px; color: var(--wine); text-decoration: none; }
-.wordmark img { display: block; width: 100%; height: auto; }
+.wordmark { display: inline-flex; align-items: center; width: 52px; height: 52px; color: var(--wine); text-decoration: none; }
+.wordmark img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .secure { justify-self: end; color: #655b53; display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .025em; }
 .secure span { color: #9c7d58; font-size: 17px; }
 .steps { display: flex; align-items: center; gap: 22px; list-style: none; margin: 0; padding: 0; color: #8c8279; font-size: 11px; }
@@ -50,7 +50,7 @@
 .fieldGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
 .field { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #524941; font-size: 11px; }
 .field em { color: #9a9087; font-style: normal; }
-.field input, .field select { width: 100%; height: 44px; border: 1px solid #e2d9d0; border-radius: 6px; padding: 0 12px; color: var(--checkout-ink); background: #fff; font: 12px var(--sans); outline: none; transition: border-color .18s ease, box-shadow .18s ease; }
+.field input, .field select { width: 100%; height: 44px; border: 1px solid #e2d9d0; border-radius: 0; padding: 0 12px; color: var(--checkout-ink); background: #fff; font: 12px var(--sans); outline: none; transition: border-color .18s ease, box-shadow .18s ease; }
 .field input::placeholder { color: #a79c92; }
 .field input:focus, .field select:focus, .discount input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px #b894621c; }
 .fullField { grid-column: 1 / -1; }
@@ -102,7 +102,7 @@
 .discount { padding: 0 0 17px; border-bottom: 1px solid var(--checkout-rule); }
 .discount label { display: block; margin-bottom: 8px; color: #61574e; font-size: 10px; }
 .discount > div { display: flex; }
-.discount input { width: 0; min-width: 0; height: 39px; flex: 1; border: 1px solid #e2d9d0; border-right: 0; border-radius: 999px 0 0 999px; padding: 0 14px; background: #fff; outline: none; font: 11px var(--sans); }
+.discount input { width: 0; min-width: 0; height: 39px; flex: 1; border: 1px solid #e2d9d0; border-right: 0; border-radius: 0; padding: 0 14px; background: #fff; outline: none; font: 11px var(--sans); }
 .discount input::placeholder { color: #a79c92; }
 .discount button { min-width: 69px; border: 1px solid #e2d9d0; border-radius: 0 999px 999px 0; background: #fff; color: #56483e; font: 10px var(--sans); cursor: pointer; }
 .discount button:hover { background: #f2eee8; }
@@ -133,7 +133,7 @@
 
 @media (max-width: 700px) {
   .header { min-height: 64px; padding: 0 18px; grid-template-columns: 1fr auto; }
-  .wordmark { font-size: 22px; }
+  .wordmark { width: 48px; height: 48px; }
   .secure { font-size: 10px; }
   .steps { grid-column: 1 / -1; grid-row: 2; justify-content: center; padding: 0 0 12px; gap: 25px; }
   .header:has(.steps) { padding-top: 12px; }

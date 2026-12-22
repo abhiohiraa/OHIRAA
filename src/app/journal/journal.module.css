@@ -10,20 +10,20 @@
 }
 
 .breadcrumb {
-  min-height: 54px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--muted);
-  font: 12px/1.4 var(--sans);
+  color: #786e68;
+  font: 400 13px/1.4 var(--sans);
 }
 
 .breadcrumb a:hover {
-  color: var(--gold);
+  color: var(--wine);
 }
 
 .breadcrumb [aria-current="page"] {
-  color: var(--wine);
+  color: #786e68;
 }
 
 .railLabel {
@@ -503,7 +503,9 @@
   }
 
   .breadcrumb {
-    min-height: 46px;
+    min-height: 40px;
+    gap: 7px;
+    font-size: 11px;
   }
 
   .heroBand {

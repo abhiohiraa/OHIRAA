@@ -23,7 +23,7 @@ const lookbookCollections = [
     shortTitle: "BLOOM",
     edition: "*FLORAL PAVÉ DIAMONDS",
     description:
-      "Petals of pavé diamonds shaped to catch morning light with quiet poise. Each floral silhouette is balanced for effortless movement — luminous alone, yet composed to layer softly from dawn into evening.",
+      "Where every petal tells a story. A whisper of petals, a dance of light, Nature's beauty, captured in brilliance bright. Turning fleeting beauty into timeless adornments.",
     href: "/lookbook/bloom",
     productImage: "/assets/lookbook/bloom/image-6.png",
     productAlt: "Marquise diamond floral pendant necklace on an ivory studio surface",
@@ -39,7 +39,7 @@ const lookbookCollections = [
     shortTitle: "AMORE",
     edition: "*18K GOLD SCULPTURAL",
     description:
-      "Bold sculptural forms crafted in luminous 18k gold to move naturally with the body. Guided by proportion and tactility, every collar and hoop carries quiet warmth from sunlit afternoons into dusk.",
+      "Where every jewel holds a little love. A whisper of love, a tender embrace, A thousand emotions in one delicate trace. Where two hearts intertwine and diamonds shine.",
     href: "/lookbook/amore",
     productImage: "/assets/megamenu/necklaces-statement.jpg",
     productAlt: "Sculptural 18k gold leaf statement collar necklace on an ivory studio surface",
@@ -55,7 +55,7 @@ const lookbookCollections = [
     shortTitle: "GRACE",
     edition: "*PEAR-CUT SOLITAIRES",
     description:
-      "Pear-cut solitaire light tailored for clean silhouettes and understated poise. Designed with refined balance and lasting brilliance, each piece feels intuitive, personal, and quietly present every day.",
+      "Where timeless beauty meets effortless elegance. A whisper of elegance, a touch of light, A beauty that shines beyond time and sight. Subtle and refined in every detail.",
     href: "/lookbook/grace",
     productImage: "/assets/megamenu/rings-toi-et-moi.jpg",
     productAlt: "Emerald and pear-cut diamond Toi et Moi ring in 18k yellow gold on an ivory surface",

@@ -34,9 +34,9 @@ export default function JournalPage() {
       <Header />
       <main className={styles.page}>
         <div className={styles.wrap}>
-          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+          <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
             <Link href="/">Home</Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">›</span>
             <span aria-current="page">Journal</span>
           </nav>
 

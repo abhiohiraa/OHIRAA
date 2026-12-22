@@ -4,37 +4,61 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 28px;
-  background: rgba(25, 20, 18, 0.52);
-  backdrop-filter: blur(7px);
-  animation: welcomeFade 220ms ease both;
+  padding: 20px;
+  background: rgba(24, 14, 17, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition:
+    background 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-backdrop-filter 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.backdropOpen {
+  background: rgba(24, 14, 17, 0.48);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .modal {
   position: relative;
   display: grid;
-  grid-template-columns: 1.02fr 1fr;
-  width: min(1080px, 100%);
-  max-height: min(680px, 88dvh);
-  min-height: 560px;
+  grid-template-columns: 0.88fr 1.12fr;
+  width: min(700px, 100%);
+  max-height: min(470px, 90dvh);
   overflow: hidden;
-  border: 1px solid rgba(184, 148, 98, 0.3);
-  border-radius: 22px;
+  border: 1px solid rgba(184, 148, 98, 0.34);
   background: #fffdfa;
-  box-shadow: 0 30px 90px rgba(25, 14, 17, 0.32);
-  animation: welcomeRise 420ms cubic-bezier(.22, 1, .36, 1) both;
+  box-shadow: 0 28px 72px rgba(24, 12, 16, 0.28);
+  opacity: 0;
+  transform: translateY(22px) scale(0.972);
+  transition:
+    opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 980ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.modalOpen {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .imagePanel {
   position: relative;
-  min-height: 100%;
+  min-height: 410px;
   overflow: hidden;
   background: #eaded4;
 }
 
 .imagePanel img {
   object-fit: cover;
-  object-position: 48% center;
+  object-position: 46% 24%;
+  transform: scale(1.06);
+  transition: transform 1500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modalOpen .imagePanel img {
+  transform: scale(1);
 }
 
 .content {
@@ -42,123 +66,155 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 52px clamp(30px, 4vw, 56px) 32px;
+  padding: 36px 34px 28px;
   color: #31272a;
-  background: linear-gradient(155deg, #fffefd 0%, #fcfaf5 100%);
+  background: linear-gradient(155deg, #fffefd 0%, #fbf7f0 100%);
   overflow-y: auto;
 }
 
 .close {
   position: absolute;
-  top: 17px;
-  right: 18px;
+  top: 12px;
+  right: 12px;
   z-index: 2;
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
-  border: 1px solid #eee5da;
-  border-radius: 50%;
-  background: #fff;
-  color: #403733;
+  border: 1px solid #e7dcd0;
+  background: rgba(255, 255, 255, 0.85);
+  color: #5b4d47;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(49, 11, 24, 0.08);
-  transition: color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  transition: color 200ms ease, border-color 200ms ease, background 200ms ease;
 }
 
 .close:hover {
   color: var(--wine);
   border-color: var(--gold);
-  transform: rotate(5deg);
+  background: #fff;
 }
 
 .close:focus-visible,
 .submit:focus-visible,
 .form input:focus-visible {
   outline: 2px solid var(--gold);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+
+.staggerOne,
+.staggerTwo,
+.staggerThree,
+.staggerFour {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modalOpen .staggerOne {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 220ms;
+}
+
+.modalOpen .staggerTwo {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 320ms;
+}
+
+.modalOpen .staggerThree {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 420ms;
+}
+
+.modalOpen .staggerFour {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 520ms;
 }
 
 .eyebrow {
-  margin: 0 0 12px;
+  margin: 0 0 7px;
   color: #9a7442;
-  font: 500 11px/1.3 var(--sans);
-  letter-spacing: .2em;
+  font: 500 9.5px / 1.2 var(--sans);
+  letter-spacing: 0.22em;
   text-align: center;
 }
 
 .content h2 {
-  margin: 0 0 26px;
+  margin: 0 0 16px;
   color: var(--wine-dark);
-  font: 400 clamp(28px, 3vw, 38px)/1.13 var(--serif);
+  font: 400 26px / 1.15 var(--serif);
   text-align: center;
 }
 
 .gift {
   display: flex;
   align-items: center;
-  gap: 18px;
-  min-height: 112px;
-  margin-bottom: 22px;
-  padding: 16px 20px;
-  border: 1px solid #e9dacb;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, .74);
+  justify-content: center;
+  gap: 13px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid #e7d9c7;
+  background: rgba(250, 245, 236, 0.72);
 }
 
 .giftIcon {
-  width: 58px;
-  height: 58px;
+  width: 42px;
+  height: 42px;
   display: grid;
   flex: 0 0 auto;
   place-items: center;
+  border: 1px solid #e7d9c7;
   border-radius: 50%;
-  background: #f6f0e5;
-  color: #a98247;
+  background: #fffdfa;
+  color: #a47e45;
 }
 
 .giftCopy {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 2px;
-  color: #665d57;
-  font: 400 13px/1.4 var(--sans);
+  gap: 1px;
+  color: #6b5e58;
+  font: 400 11px / 1.35 var(--sans);
 }
 
 .giftCopy strong {
   color: #231d18;
-  font: 400 31px/1.05 var(--serif);
+  font: 400 23px / 1.08 var(--serif);
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
 }
 
 .nameFields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .nameFields label,
 .phoneField {
   min-width: 0;
-  height: 52px;
+  height: 40px;
   display: flex;
   align-items: center;
-  border: 1px solid #e4d9cc;
-  border-radius: 13px;
+  border: 1px solid #e2d6c8;
   background: #fff;
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .nameFields label:focus-within,
 .phoneField:focus-within {
-  border-color: #b89462;
-  box-shadow: 0 0 0 3px rgba(184, 148, 98, .12);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(184, 148, 98, 0.14);
 }
 
 .form input {
@@ -167,15 +223,14 @@
   height: 100%;
   border: 0;
   outline: 0;
-  border-radius: inherit;
   background: transparent;
-  padding: 0 15px;
+  padding: 0 12px;
   color: #31272a;
-  font: 400 14px/1.3 var(--sans);
+  font: 400 12.5px / 1.3 var(--sans);
 }
 
 .form input::placeholder {
-  color: #a59b92;
+  color: #a1958c;
 }
 
 .form .phoneField:focus-within input:focus-visible {
@@ -183,21 +238,21 @@
 }
 
 .phoneField {
-  gap: 11px;
-  padding-left: 15px;
+  gap: 10px;
+  padding-left: 12px;
 }
 
 .countryCode {
   flex: 0 0 auto;
   color: #31272a;
-  font: 500 14px/1 var(--sans);
+  font: 500 12.5px / 1 var(--sans);
 }
 
 .phoneDivider {
   align-self: stretch;
   width: 1px;
-  margin: 12px 0;
-  background: #e8ded3;
+  margin: 10px 0;
+  background: #e7ddd2;
 }
 
 .phoneField input {
@@ -205,30 +260,27 @@
 }
 
 .submit {
-  min-height: 54px;
-  margin-top: 4px;
+  height: 42px;
+  margin-top: 3px;
   border: 0;
-  border-radius: 999px;
-  background: linear-gradient(105deg, #310b18, #551629 68%, #6a2434);
+  background: var(--wine);
   color: #fff8ed;
-  font: 500 14px/1 var(--sans);
-  letter-spacing: .02em;
+  font: 500 11px / 1 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(49, 11, 24, .17);
-  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  transition: background 200ms ease, transform 200ms ease;
 }
 
 .submit:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 13px 28px rgba(49, 11, 24, .22);
-  filter: brightness(1.08);
+  background: var(--wine-dark);
 }
 
 .note,
 .notice {
-  margin: 1px 0 0;
-  color: #81766e;
-  font: 400 11px/1.5 var(--sans);
+  margin: 2px 0 0;
+  color: #877a72;
+  font: 400 10.5px / 1.4 var(--sans);
   text-align: center;
 }
 
@@ -236,110 +288,103 @@
   color: var(--wine);
 }
 
-@keyframes welcomeFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes welcomeRise {
-  from { opacity: 0; transform: translateY(14px) scale(.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
 @media (max-width: 700px) {
   .backdrop {
-    padding: 12px;
+    padding: 14px;
   }
 
   .modal {
     grid-template-columns: 1fr;
-    width: min(500px, 100%);
-    min-height: 0;
-    max-height: 94dvh;
+    width: min(360px, 100%);
+    max-height: 92dvh;
     overflow-y: auto;
-    border-radius: 17px;
   }
 
   .imagePanel {
     min-height: 0;
-    height: clamp(150px, 25vh, 215px);
+    height: 170px;
   }
 
   .imagePanel img {
-    object-position: center 34%;
+    object-position: center 24%;
   }
 
   .content {
-    padding: 30px 22px 22px;
+    padding: 24px 20px 20px;
     overflow: visible;
   }
 
   .close {
     top: 10px;
     right: 10px;
-    width: 34px;
-    height: 34px;
-  }
-
-  .eyebrow {
-    margin-bottom: 8px;
-    font-size: 9px;
+    width: 28px;
+    height: 28px;
   }
 
   .content h2 {
-    margin-bottom: 17px;
-    font-size: 29px;
+    font-size: 23px;
+    margin-bottom: 13px;
   }
 
   .gift {
-    min-height: 88px;
-    margin-bottom: 15px;
-    padding: 12px 14px;
-    gap: 13px;
+    padding: 10px 12px;
+    margin-bottom: 13px;
+    gap: 11px;
   }
 
   .giftIcon {
-    width: 48px;
-    height: 48px;
+    width: 38px;
+    height: 38px;
   }
 
   .giftCopy strong {
-    font-size: 27px;
+    font-size: 21px;
   }
 
   .form {
-    gap: 9px;
+    gap: 8px;
+  }
+
+  .nameFields {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .nameFields label,
   .phoneField {
-    height: 47px;
+    height: 39px;
   }
 
   .submit {
-    min-height: 48px;
-  }
-}
-
-@media (max-width: 420px) {
-  .nameFields {
-    grid-template-columns: 1fr;
+    height: 41px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .backdrop,
   .modal,
+  .imagePanel img,
+  .staggerOne,
+  .staggerTwo,
+  .staggerThree,
+  .staggerFour,
   .close,
   .submit,
   .nameFields label,
   .phoneField {
-    animation: none;
     transition: none;
   }
 
-  .submit:hover,
-  .close:hover {
+  .modal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .staggerOne,
+  .staggerTwo,
+  .staggerThree,
+  .staggerFour {
+    opacity: 1;
     transform: none;
   }
 }

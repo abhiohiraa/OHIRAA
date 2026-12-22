@@ -6,7 +6,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useCart } from "./cart-context";
 import { formatUsd } from "@/lib/currency";
 import PeekRating from "./peek-rating";
-import { ringCatalog } from "./rings-listing";
+import { collectionCatalogs, collectionLabels, findProductBySlug } from "@/lib/collection-catalogs";
 import styles from "./product-pages.module.css";
 
 const eternalSolisGalleries: Record<string, { src: string; alt: string }[]> = {
@@ -370,9 +370,12 @@ const reviewSortOptions: SelectOption[] = [
 ];
 
 export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string }) {
-  const activeProduct = ringCatalog.find((item) => item.slug === selectedSlug) ?? ringCatalog[0];
+  const activeProduct = findProductBySlug(selectedSlug);
+  const activeCollectionSlug = activeProduct.collectionSlug ?? "rings";
+  const activeCollectionLabel = collectionLabels[activeCollectionSlug];
+  const activeCollectionCatalog = collectionCatalogs[activeCollectionSlug];
   const isEternalSolis = activeProduct.slug === "eternal-solis-ring";
-  const recommendedProducts = ringCatalog.filter((item) => item.slug !== activeProduct.slug).slice(0, 8);
+  const recommendedProducts = activeCollectionCatalog.filter((item) => item.slug !== activeProduct.slug).slice(0, 8);
 
   const goldValue = Math.round(activeProduct.price * 0.48);
   const diamondValue = Math.round(activeProduct.price * 0.34);
@@ -582,11 +585,16 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
     if (isEternalSolis) {
       return eternalSolisGalleries[metal] ?? eternalSolisGalleries.Gold;
     }
+    if (activeCollectionSlug === "rings") {
+      return [
+        { src: `/assets/${activeProduct.image}`, alt: `${activeProduct.name}, front view` },
+        ...defaultGallery.filter((item) => item.src !== `/assets/${activeProduct.image}`).slice(0, 3),
+      ];
+    }
     return [
       { src: `/assets/${activeProduct.image}`, alt: `${activeProduct.name}, front view` },
-      ...defaultGallery.filter((item) => item.src !== `/assets/${activeProduct.image}`).slice(0, 3),
     ];
-  }, [activeProduct.image, activeProduct.name, isEternalSolis, metal]);
+  }, [activeCollectionSlug, activeProduct.image, activeProduct.name, isEternalSolis, metal]);
 
   const selectGalleryImage = useCallback((nextIndex: number) => {
     setActiveImage(Math.max(0, Math.min(gallery.length - 1, nextIndex)));
@@ -653,13 +661,13 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
 
   return (
     <main className={`${styles.page} ${styles.productPage}`}>
-      <div className={styles.breadcrumb}>
+      <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span>›</span>
-        <Link href="/rings">Rings</Link>
+        <Link href={`/${activeCollectionSlug}`}>{activeCollectionLabel}</Link>
         <span>›</span>
-        <span>{activeProduct.name}</span>
-      </div>
+        <span aria-current="page">{activeProduct.name}</span>
+      </nav>
 
       <section className={styles.productDetail}>
         <div className={styles.galleryLayout}>

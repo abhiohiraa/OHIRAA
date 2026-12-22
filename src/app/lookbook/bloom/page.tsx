@@ -2,10 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Header, Footer } from "@/components/chrome";
-import { BloomProductCarousel } from "@/components/bloom-product-carousel";
 import { BloomHero } from "@/components/bloom-hero";
+import { BloomProductCarousel } from "@/components/bloom-product-carousel";
+import { LookbookStorySection } from "@/components/lookbook-story-section";
+import { lookbookCopy } from "@/lib/lookbook-collections";
 
-export const metadata: Metadata = { title: "BLOOM | Look Book | OHIRAA", description: "A celebration of floral-inspired fine jewellery by OHIRAA." };
+const bloom = lookbookCopy.bloom;
+
+export const metadata: Metadata = {
+  title: "BLOOM | Look Book | OHIRAA",
+  description: `${bloom.tagline} ${bloom.heroExcerpt}`,
+};
 
 const editorialImages = [
   { image: 11, alt: "Model in cream blazer wearing floral diamond earrings and necklace" },
@@ -20,18 +27,13 @@ export default function BloomEditorialPage() {
   return <>
     <Header />
     <main className="lookbook-page bloom-page">
-      <div className="lookbook-breadcrumb"><Link href="/">Home</Link><span>›</span><Link href="/lookbook">Lookbook</Link><span>›</span><span>BLOOM</span></div>
+      <nav className="lookbook-breadcrumb site-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>›</span><Link href="/lookbook">Look Book</Link><span>›</span><span>BLOOM</span></nav>
       <BloomHero />
-      <section className="bloom-story" aria-labelledby="bloom-story-title">
-        <span className="bloom-story-rule" aria-hidden="true" />
-        <h2 id="bloom-story-title">THE FLORAL STORY</h2>
-        <p>Where every petal tells a story. A whisper of petals, a dance of light.<br />Nature&apos;s beauty, captured in brilliance bright.<br />Inspired by flowers that gracefully unfold,<br />Each creation reflects nature&apos;s dream.</p>
-        <span className="bloom-story-rule" aria-hidden="true" />
-      </section>
+      <LookbookStorySection collection={bloom} />
       <section className="bloom-mosaic" aria-label="Bloom collection photography">
         {editorialImages.map(({ image, alt }, index) => <figure className={`bloom-mosaic-image bloom-mosaic-image-${index + 1}`} key={image}><Image src={`/assets/lookbook/bloom/image-${image}.png`} alt={alt} fill priority={index < 2} sizes="(max-width: 760px) 50vw, 42vw" /></figure>)}
-        <div className="bloom-mosaic-note bloom-mosaic-note-one"><span>A Collection<br />of Timeless<br />Beauty</span><i aria-hidden="true" /></div>
-        <div className="bloom-mosaic-note bloom-mosaic-note-two"><span>Grace<br />in the Details</span><i aria-hidden="true" /></div>
+        <div className="bloom-mosaic-note bloom-mosaic-note-one"><span>{bloom.mosaicNoteOne[0]}<br />{bloom.mosaicNoteOne[1]}<br />{bloom.mosaicNoteOne[2]}</span><i aria-hidden="true" /></div>
+        <div className="bloom-mosaic-note bloom-mosaic-note-two"><span>{bloom.mosaicNoteTwo[0]}<br />{bloom.mosaicNoteTwo[1]}<br />{bloom.mosaicNoteTwo[2]}</span><i aria-hidden="true" /></div>
       </section>
       <BloomProductCarousel />
     </main>

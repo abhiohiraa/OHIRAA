@@ -19,6 +19,7 @@ The root storefront generally treats widths above 900px as desktop, 641–900px 
 ## Header and navigation
 
 - Standard desktop header has announcement bar, centered wordmark, utility/actions row, then category navigation.
+- After scrolling past the top header, a compact desktop bar slides down with the wordmark, all category links and utility actions. Keep its links usable at desktop and tablet widths.
 - At <=640px the announcement bar and compact header remain visible; left utilities are hidden, menu toggle appears, wishlist/account are hidden, and category navigation becomes a fixed expandable panel.
 - Mega-menu content is designed for desktop category browsing; preserve keyboard focus, Escape closing, and mobile menu controls.
 - Lookbook header is separate and has its own responsive rules. Do not assume standard header styles apply.

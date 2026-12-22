@@ -44,11 +44,11 @@ export default function PoliciesPage() {
       <Header />
       <main className={styles.page}>
         <div className={styles.wrap}>
-          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+          <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
             <Link href="/">Home</Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">›</span>
             <Link href="/contact">Customer Service</Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">›</span>
             <span aria-current="page">Policies</span>
           </nav>
 

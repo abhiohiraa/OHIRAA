@@ -7,7 +7,7 @@
 ## 1. Brand Aesthetic & Design Direction
 
 - **Brand Identity:** OHIRAA — *Timeless Elegance. Forever Yours.*
-- **Visual Mood:** Warm luxury editorial minimalism pairing deep burgundy/wine (`#551629`, `#310b18`) with soft parchment and ivory surfaces (`#fcfcfc`, `#f6f0e5`, `#f2e5d1`, `#eaded4`), antique champagne-gold accents (`#b89462`, `#b47e50`), sharp architectural edges on cards/CTAs, and editorial high-contrast serif typography.
+- **Visual Mood:** Warm luxury editorial minimalism pairing deep burgundy/wine (`#551629`, `#310b18`) with soft parchment and ivory surfaces (`#fcfcfc`, `#f6f0e5`, `#f2e5d1`, `#eaded4`), antique champagne-gold accents (`#b89462`, `#b47e50`), softly rounded controls and product cards, and editorial high-contrast serif typography.
 
 ---
 
@@ -185,19 +185,19 @@ Effective styles across desktop (`> 900px`), tablet (`641px–900px`), and mobil
 | Footer Copyright (`.footer-bottom`) | `--sans` (`DM Sans`) | `400` | `11px` | `10px` | — | `#663943` |
 | Journal Panel Body (`.journal-panel p`) | `--sans` (`DM Sans`) | `400` | `10px` / `1.4` | `10px` / `1.4` | — | `#45332e` |
 
-### 4.3 Product Page Button & Control Typography Standard (`src/components/product-pages.module.css`)
+### 4.3 Project Button & Control Typography Standard
 
-> **Design Rule:** All product-page purchase and selection controls must follow the compact pill and circular token specification below.
+> **Design Rule:** Buttons and other button-shaped controls use softly rounded corners (`6px`) across storefront, editorial, and commerce pages to echo the product card image corners. Use pill shapes only where the existing component intentionally calls for them. Keep circular geometry for gallery dots, icon controls, badges, and image crops.
 
 | Control | Shape & Dimensions | Font / Typography | Colors & Borders |
 |---|---|---|---|
-| **Primary Purchase Pill (`ADD TO CART`, `CHECK OUT`)** | `height: 40px` (`44px` in cart drawer), `border-radius: 999px`, `padding: 0 22px` | `500 11px / 1 var(--sans)`, `letter-spacing: 0.08em`, `text-transform: uppercase` | Fill `#f29379` (hover `#e67e63`), text `#ffffff`, border `none` |
-| **Secondary Outline Pill (`VIEW SHOPPING CART`)** | `height: 44px`, `border-radius: 999px`, `padding: 0 22px` | `500 11px / 1 var(--sans)`, `letter-spacing: 0.08em`, `text-transform: uppercase` | Fill `transparent` (hover `#faf0ec`), border `1px solid #f29379`, text `#f29379` |
-| **Secondary Action Pill (`WhatsApp`)** | `height: 40px`, `border-radius: 999px`, `padding: 0 18px` | `500 12px / 1 var(--sans)` | Fill `#ffffff`, border `1px solid #e2d9d0` (hover `#231d18`), text `#231d18`, icon `#25d366` |
-| **Quantity Stepper Pill (`− 1 +`)** | `height: 40px`, `min-width: 104px`, `border-radius: 999px`, `padding: 0 12px` | `500 13px / 1 var(--sans)` (`17px` `−`/`+` controls) | Fill `#ffffff`, border `1px solid #e2d9d0`, text `#231d18` |
-| **Ring Size Circles (`5`–`10`)** | `32px × 32px`, `border-radius: 50%` | `500 12px / 1 var(--sans)` | Default: `transparent` fill, `1px solid #332e29`, text `#231d18`; Selected: `var(--wine)` (`#551629`) fill, `#ffffff` text |
+| **Primary Purchase (`ADD TO CART`, `CHECK OUT`)** | `height: 40px` (`44px` in cart drawer), `6px` corners, `padding: 0 22px` | `500 11px / 1 var(--sans)`, `letter-spacing: 0.08em`, `text-transform: uppercase` | Fill `#f29379` (hover `#e67e63`), text `#ffffff`, border `none` |
+| **Secondary Outline (`VIEW SHOPPING CART`)** | `height: 44px`, `6px` corners, `padding: 0 22px` | `500 11px / 1 var(--sans)`, `letter-spacing: 0.08em`, `text-transform: uppercase` | Fill `transparent` (hover `#faf0ec`), border `1px solid #f29379`, text `#f29379` |
+| **Secondary Action (`WhatsApp`)** | `height: 40px`, `6px` corners, `padding: 0 18px` | `500 12px / 1 var(--sans)` | Fill `#ffffff`, border `1px solid #e2d9d0` (hover `#231d18`), text `#231d18`, icon `#25d366` |
+| **Quantity Stepper (`− 1 +`)** | `height: 40px`, `min-width: 104px`, `6px` corners, `padding: 0 12px` | `500 13px / 1 var(--sans)` (`17px` `−`/`+` controls) | Fill `#ffffff`, border `1px solid #e2d9d0`, text `#231d18` |
+| **Ring Size Options (`5`–`10`)** | `32px × 32px`, `6px` corners | `500 12px / 1 var(--sans)` | Default: `transparent` fill, `1px solid #332e29`, text `#231d18`; Selected: `var(--wine)` (`#551629`) fill, `#ffffff` text |
 | **Metal Preview Boxes** | `76px × 52px`, `border-radius: 6px` | Thumbnail preview | Fill `#f7f3ed`, border `1px solid #e7ddd3`; Selected: `1.5px solid #231d18` |
-| **Review CTA (`Write a review`)** | `height: 36px`, `border-radius: 4px`, `padding: 0 22px` | `500 12px / 1 var(--sans)` | Fill `var(--wine-dark)` (`#310b18`, hover `var(--wine)`), text `#ffffff` |
+| **Review CTA (`Write a review`)** | `height: 36px`, `6px` corners, `padding: 0 22px` | `500 12px / 1 var(--sans)` | Fill `var(--wine-dark)` (`#310b18`, hover `var(--wine)`), text `#ffffff` |
 | **Accordion Headers (`PRODUCT DETAILS`, etc.)** | `padding: 13px 2px` | `500 11px / 1.3 var(--sans)`, `letter-spacing: 0.06em`, `text-transform: uppercase` | Text `#231d18`, divider `1px solid #e7ddd3` |
 
 ---
@@ -217,7 +217,7 @@ Effective styles across desktop (`> 900px`), tablet (`641px–900px`), and mobil
   - Footer main: `max(3.3%, calc((100% - 1240px) / 2))` (`4` columns `1.35fr 1fr 1fr 1fr` on desktop; `2` columns on `<= 640px`)
 
 ### 5.2 Section Heights & Grid Rhythms
-- **Header (3-tier: `.announcement-bar` + `.header-main` + sticky `.category-nav`):** `30px` announcement bar (`28px` mobile) + `60px` slim `.header-main` (`52px` mobile) + `38px` sticky desktop `.category-nav` (`position: sticky; top: 0`)
+- **Header:** `30px` announcement bar (`28px` mobile) + `60px` slim `.header-main` (`52px` mobile) + `38px` desktop category navigation. After scrolling beyond the top header, `.sticky-header-bar` slides in from above with the wordmark, all category links and utility actions; mobile retains its fixed expandable category panel.
 - **Hero (`.hero`):** `681px` desktop, `540px` mobile
 - **Shop by Category (`.category-section`):** `478px` desktop (`5`-column grid, `20px` gap, `256px` image cards); `2`-column grid on mobile with 5th item centered
 - **Featured Carousel (`.featured`):** `min-height: 777px` (`551px` carousel / `472px` stage desktop; `370px` / `300px` mobile)
@@ -234,17 +234,20 @@ Effective styles across desktop (`> 900px`), tablet (`641px–900px`), and mobil
 
 | Radius | Elements |
 |---|---|
-| `999px` | Product page purchase pills (`ADD TO CART`, `WhatsApp`, `.quantity`), footer `.newsletter` input capsule & `.newsletter button`, About Us hero CTA (`.taste-hero-action`) |
-| `50%` | `.benefit-icon-frame` (`62px` / `52px`), `.hero-dots button`, `.featured-controls button` (`46px`), `.carousel-controls button` (`38px`), `.review-portrait` (`54px`), `.social-links a` (`38px`), `.seal` (`38px`), `.cart-count` (`17px`), ring size circles (`32px`) |
-| `40px` | `.pill-button` (`height: 46px`, `padding: 0 18px`) |
+| `999px` | Footer `.newsletter` input capsule |
+| `50%` | `.benefit-icon-frame` (`62px` / `52px`), `.review-portrait` (`54px`), `.social-links a` (`38px`), `.seal` (`38px`), `.cart-count` (`17px`) |
 | `10px` | `.review-card` (`border: 1px solid #eaded4`) |
-| `0px` | `.tile-button`, `.search-form`, `.search-form button`, `.collection-tile`, `.journal-panel`, `.category-card` |
+| `0px` | All `<button>` and button-style links, including `.best-sellers-cta`, `.pill-button`, product actions, carousel controls and ring-size options; `.tile-button`, `.collection-tile`, `.journal-panel`, `.category-card` |
 
 ### 5.4 Shadows & Focus Ring
 - **Search Popover:** `box-shadow: 0 12px 30px #2a0b1820`
 - **Collection Tile Caption:** `text-shadow: 0 1px 8px #0005`
 - **Benefits Wordmark:** `text-shadow: 0 2px 18px #1d0b0790`
 - **Accessibility Focus State:** `outline: 2px solid var(--gold); outline-offset: 4px;` on `button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible`
+
+### 5.5 Breadcrumbs
+
+Use the shared `.site-breadcrumb` treatment on storefront, collection, product, contact, commerce, journal, policy and Look Book pages: DM Sans at `13px` desktop and `11px` on mobile, `10px` desktop and `7px` mobile gaps, muted taupe text and the same chevron separator. Keep route-specific surrounding layout spacing where the page needs it.
 
 ---
 
@@ -303,14 +306,14 @@ Button rules are distributed across global CSS and CSS modules rather than expos
 
 | Pattern | Current source behavior | Source |
 |---|---|---|
-| Hero CTA | Transparent ivory outline, pill-like 46px height, DM Sans, arrow | `src/app/globals.css` (`.pill-button`) |
+| Hero CTA | Transparent ivory outline, square 46px height, DM Sans, arrow | `src/app/globals.css` (`.pill-button`) |
 | Collection tile CTA | White/light fill over image, square corners, compact sans label | `src/app/globals.css` (`.tile-button`) |
 | Product purchase CTA | Coral fill `#f29379`, white uppercase 11px DM Sans, 40px high, full flex width; hover `#e67e63` | `src/components/product-pages.module.css` |
-| Product auxiliary CTA | White pill, fine warm border, dark text; WhatsApp green icon | product CSS module |
-| Collection/contact choice pills | White surface, warm border, 36–38px height; selected state is coral or wine depending on control | collection/contact CSS modules |
-| Checkout primary CTA | Coral fill, white uppercase 11px sans, 46px minimum height, pill radius | `src/components/checkout-page.module.css` |
-| Newsletter CTA | Wine fill, white text, capsule shape | `src/app/globals.css` |
-| Review CTA | Dark-wine fill, white compact sans, 36px height, 4px radius | product CSS module |
+| Product auxiliary CTA | White square control, fine warm border, dark text; WhatsApp green icon | product CSS module |
+| Collection/contact choice controls | White surface, warm border, 36–38px height; selected state is coral or wine depending on control; square corners | collection/contact CSS modules |
+| Checkout primary CTA | Coral fill, white uppercase 11px sans, 46px minimum height, square corners | `src/components/checkout-page.module.css` |
+| Newsletter CTA | Wine fill, white text, square corners | `src/app/globals.css` |
+| Review CTA | Dark-wine fill, white compact sans, 36px height, square corners | product CSS module |
 
 There is no project-wide disabled-state specification or shared button component in the audited source; specify accessible disabled states when implementing a new interactive control, and do not claim a shared treatment exists.
 

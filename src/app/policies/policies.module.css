@@ -10,16 +10,16 @@
 }
 
 .breadcrumb {
-  min-height: 62px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #61595a;
-  font: 13px/1.4 var(--sans);
+  color: #786e68;
+  font: 400 13px/1.4 var(--sans);
 }
 
-.breadcrumb a:hover { color: var(--gold); }
-.breadcrumb [aria-current="page"] { color: var(--ink); }
+.breadcrumb a:hover { color: var(--wine); }
+.breadcrumb [aria-current="page"] { color: #786e68; }
 
 .layout {
   display: grid;
@@ -162,7 +162,7 @@
 
 @media (max-width: 760px) {
   .page { padding: 0 22px; }
-  .breadcrumb { min-height: 52px; font-size: 12px; }
+  .breadcrumb { min-height: 40px; gap: 7px; font-size: 11px; }
   .layout { grid-template-columns: 1fr; gap: 38px; padding: 12px 0 56px; }
   .sidebar { position: static; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
   .sidebar > h2 { grid-column: 1 / -1; }

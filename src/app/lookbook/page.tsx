@@ -3,22 +3,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { Footer, Header } from "@/components/chrome";
 
+import { lookbookCopy } from "@/lib/lookbook-collections";
+
 export const metadata: Metadata = {
   title: "Look Book | OHIRAA",
   description: "Stories of brilliance, crafted to be worn.",
 };
 
 const stories = [
-  { name: "BLOOM", note: "A bloom of brilliance, forever.", image: 1, href: "/lookbook/bloom" },
-  { name: "AMORE", note: "Bold elegance, redefined.", image: 3, href: "/lookbook/amore" },
-  { name: "GRACE", note: "Everyday luxury, always.", image: 2, href: "/lookbook/grace" },
+  { name: lookbookCopy.bloom.title, note: lookbookCopy.bloom.tagline, image: 1, href: lookbookCopy.bloom.href },
+  { name: lookbookCopy.amore.title, note: lookbookCopy.amore.tagline, image: 3, href: lookbookCopy.amore.href },
+  { name: lookbookCopy.grace.title, note: lookbookCopy.grace.tagline, image: 2, href: lookbookCopy.grace.href },
 ];
 
 export default function LookBookPage() {
   return <>
     <Header />
     <main className="lookbook-page">
-      <div className="lookbook-breadcrumb"><Link href="/">Home</Link><span>›</span><span>Look Book</span></div>
+      <nav className="lookbook-breadcrumb site-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>›</span><span>Look Book</span></nav>
       <header className="lookbook-heading"><h1>Look Book</h1><p>Stories of brilliance, crafted to be worn.</p></header>
       <div className="lookbook-stories">
         {stories.map((story, index) => <article className={`lookbook-story ${index % 2 ? "is-reversed" : ""}`} key={story.name}>

@@ -149,9 +149,9 @@ export function CollectionsBottomSection() {
 }
 
 const galleryItems = [
-  { image: "/assets/lookbook/collection/image-1.png", text: "BLOOM", description: "A bloom of brilliance, forever.", alt: "OHIRAA Bloom fine jewellery campaign" },
-  { image: "/assets/lookbook/collection/image-3.png", text: "AMORE", description: "Bold elegance, redefined.", alt: "OHIRAA Amore fine jewellery campaign" },
-  { image: "/assets/lookbook/collection/image-2.png", text: "GRACE", description: "Everyday luxury, always.", alt: "OHIRAA Grace fine jewellery campaign" },
+  { image: "/assets/lookbook/collection/image-1.png", text: "BLOOM", description: "Where every petal tells a story.", alt: "OHIRAA Bloom fine jewellery campaign" },
+  { image: "/assets/lookbook/collection/image-3.png", text: "AMORE", description: "Where every jewel holds a little love.", alt: "OHIRAA Amore fine jewellery campaign" },
+  { image: "/assets/lookbook/collection/image-2.png", text: "GRACE", description: "Where timeless beauty meets effortless elegance.", alt: "OHIRAA Grace fine jewellery campaign" },
 ];
 
 export function CircularGallerySection() {
