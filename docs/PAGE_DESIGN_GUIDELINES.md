@@ -40,7 +40,7 @@ The cart is currently a drawer (`CartDrawer`) connected to the shared provider; 
 
 ## Blog pages
 
-`/journal` is a static editorial page with three brand-story articles sourced from approved OHIRAA material. The homepage journal leads to it. Keep article-specific heading and reading hierarchy, use original project imagery, and do not add fabricated dates, authors, or claims. This route is not connected to a CMS or an article archive.
+`/journal` is a static editorial page with three brand-story articles sourced from approved OHIRAA material. Journal detail pages restore a compact writer biography card after the article and link to `/journal/writers/blake-lapides`. The writer page pairs the supplied Blake Lapides profile and portrait with a searchable, filterable archive of the three current stories. Keep article-specific reading hierarchy and project imagery; do not add fabricated dates or claims. Journal data is static and not connected to a CMS.
 
 ## Shared requirements
 

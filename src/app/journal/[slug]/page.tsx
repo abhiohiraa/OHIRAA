@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/chrome";
 import { JournalCard } from "@/components/journal-card";
+import { JournalWriterCard } from "@/components/journal-writer-card";
 import { FadeContent } from "@/components/fade-content";
 import { StorefrontProductCard } from "@/components/storefront-product-card";
 import { allCollectionProducts } from "@/lib/collection-catalogs";
@@ -249,6 +250,8 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
               </section>
             </FadeContent>
           </div>
+
+          <JournalWriterCard />
 
           <section className={styles.relatedSection} aria-labelledby="more-stories-heading">
             <div className={styles.relatedInner}>

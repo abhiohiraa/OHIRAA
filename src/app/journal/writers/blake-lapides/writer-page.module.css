@@ -1,0 +1,144 @@
+.page {
+  min-height: 60vh;
+  background: #fcfaf5;
+  color: var(--wine);
+}
+
+.wrap {
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  padding: 0 24px 96px;
+}
+
+.breadcrumb {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted);
+  font: 400 12px/1.4 var(--sans);
+}
+
+.breadcrumb a:hover {
+  color: var(--gold);
+}
+
+.breadcrumb [aria-current="page"] {
+  color: var(--wine);
+}
+
+.intro {
+  padding: 54px 0 0;
+  text-align: center;
+}
+
+.intro h1 {
+  margin: 0;
+  color: #310b18;
+  font: 400 clamp(30px, 3.2vw, 40px)/1.18 var(--serif);
+  text-wrap: balance;
+}
+
+.intro p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font: 400 14px/1.5 var(--sans);
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 30px;
+  margin: 0;
+  padding: 0 38px 28px;
+  border-bottom: 1px solid var(--warm);
+}
+
+.portrait {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profileCopy {
+  min-width: 0;
+}
+
+.profileCopy h2 {
+  margin: 0;
+  color: #310b18;
+  font: 400 27px/1.2 var(--serif);
+}
+
+.role {
+  margin: 5px 0 14px;
+  color: var(--muted);
+  font: 400 15px/1.4 var(--sans);
+}
+
+.bio {
+  max-width: 920px;
+  margin: 0;
+  color: var(--wine);
+  font: 400 15px/1.7 var(--serif);
+}
+
+@media (max-width: 900px) {
+  .profile {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 18px 64px;
+  }
+
+  .intro {
+    padding-top: 38px;
+  }
+
+  .intro h1 {
+    font-size: 29px;
+  }
+
+  .intro p {
+    font-size: 13px;
+  }
+
+  .profile {
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: start;
+    gap: 15px;
+    padding: 0 0 23px;
+  }
+
+  .portrait {
+    width: 64px;
+    height: 64px;
+  }
+
+  .profileCopy h2 {
+    font-size: 23px;
+  }
+
+  .profileCopy {
+    display: contents;
+  }
+
+  .role {
+    grid-column: 2;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .bio {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+}

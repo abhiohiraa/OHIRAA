@@ -31,6 +31,8 @@ Inventory based on source inspection of `src/components/` and the route files un
 | `FAQSection` | same | Frequently asked questions. | Disclosure list; 60–64px minimum question rows. |
 | `JournalSection` | same | Featured brand story with related journal links. | Asymmetric image-and-copy feature; stacks on mobile. |
 | `JournalPage` | `src/app/journal/page.tsx` | Static editorial journal with three brand-story articles. | Standard storefront chrome; anchor index; alternating image and reading layouts, stacked on mobile. |
+| `JournalWriterArchive` | `src/components/journal-writer-archive.tsx` | Writer archive with category filters, article search, and the writer’s story cards. | Client-side filtering and search over the static journal dataset; category row scrolls on narrow screens. |
+| `JournalWriterCard` | `src/components/journal-writer-card.tsx` | Writer biography card at the end of journal articles, linked to the writer archive. | Uses the shared writer details and portrait; stacks cleanly on mobile. |
 | `DesignImage` (private) | same | Shared home-section image wrapper and fallback styling. | Next Image; cover/contain option. |
 | `BloomHero` | `src/components/bloom-hero.tsx` | Look Book editorial hero supporting `BLOOM`, `AMORE`, and `GRACE` collections with PDF-sourced taglines, opening verses, and slide controls. | Client slide controls, campaign image and copy; responsive layout in global stylesheet. |
 | `LookbookStorySection` | `src/components/lookbook-story-section.tsx` | Displays each Look Book collection's complete poem verbatim from `src/lib/lookbook-collections.ts` with centered stanzas, wine/gold hairline heading, and closing couplet. | 2/3 columns desktop, single column `<=900px`. Styles in `lookbook-story.module.css`. |
@@ -74,6 +76,6 @@ Inventory based on source inspection of `src/components/` and the route files un
 
 ## Route files
 
-There are dedicated route files for `/`, `/about-us`, `/account`, `/cart`, `/checkout`, `/contact`, `/journal`, `/journal/[slug]`, `/lookbook`, `/lookbook/bloom`, `/policies`, `/products/eternal-solis-ring`, `/search`, `/wishlist`, `/[slug]`, and `/[...path]`. The dynamic `[slug]` route renders implemented collection listings for `/rings`, `/necklaces`, `/bracelets`, `/earrings`, and `/for-him` (with `?category=` pre-selection); other slugs render placeholder UI. All five collection catalogs are centralized in `src/lib/collection-catalogs.ts`.
+There are dedicated route files for `/`, `/about-us`, `/account`, `/cart`, `/checkout`, `/contact`, `/journal`, `/journal/[slug]`, `/journal/writers/blake-lapides`, `/lookbook`, `/lookbook/bloom`, `/policies`, `/products/eternal-solis-ring`, `/search`, `/wishlist`, `/[slug]`, and `/[...path]`. The dynamic `[slug]` route renders implemented collection listings for `/rings`, `/necklaces`, `/bracelets`, `/earrings`, and `/for-him` (with `?category=` pre-selection); other slugs render placeholder UI. All five collection catalogs are centralized in `src/lib/collection-catalogs.ts`.
 
 The prompt describes Supabase as part of the stack, and `.env.example` contains empty future-use Supabase variable names. No Supabase client, integration, or dependency was found in the audited app source/package manifest, so do not treat database or authentication functionality as currently implemented.

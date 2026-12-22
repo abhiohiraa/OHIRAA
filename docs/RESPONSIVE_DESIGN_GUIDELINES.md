@@ -24,6 +24,7 @@ The root storefront generally treats widths above 900px as desktop, 641–900px 
 - Mega-menu content is designed for desktop category browsing; preserve keyboard focus, Escape closing, and mobile menu controls.
 - Lookbook header is separate and has its own responsive rules. Do not assume standard header styles apply.
 - Checkout uses a minimal standalone header and adds/reflows its steps on small screens.
+- Journal writer archive keeps its profile readable above a responsive article grid: three columns desktop, two tablet, one mobile. Its filter row can scroll horizontally on narrow screens, while the article search stays keyboard accessible.
 
 ## Layout and grids
 
