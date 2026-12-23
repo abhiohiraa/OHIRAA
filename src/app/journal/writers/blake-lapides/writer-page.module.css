@@ -59,15 +59,18 @@
 .portrait {
   width: 112px;
   height: 112px;
+  padding: 20px;
+  border: 1px solid #e2d6c8;
   border-radius: 50%;
-  object-fit: cover;
+  background: #fffdfa;
+  object-fit: contain;
 }
 
 .profileCopy {
   min-width: 0;
 }
 
-.profileCopy h2 {
+.profileCopy h1 {
   margin: 0;
   color: #310b18;
   font: 400 27px/1.2 var(--serif);

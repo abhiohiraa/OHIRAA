@@ -37,7 +37,9 @@ Inventory based on source inspection of `src/components/` and the route files un
 | `BloomHero` | `src/components/bloom-hero.tsx` | Look Book editorial hero supporting `BLOOM`, `AMORE`, and `GRACE` collections with PDF-sourced taglines, opening verses, and slide controls. | Client slide controls, campaign image and copy; responsive layout in global stylesheet. |
 | `LookbookStorySection` | `src/components/lookbook-story-section.tsx` | Displays each Look Book collection's complete poem verbatim from `src/lib/lookbook-collections.ts` with centered stanzas, wine/gold hairline heading, and closing couplet. | 2/3 columns desktop, single column `<=900px`. Styles in `lookbook-story.module.css`. |
 | `BloomProductCarousel` | `src/components/bloom-product-carousel.tsx` | Bloom Collection showcase with OHIRAA-themed framed product cards, wishlist toggle, responsive tablet carousel arrows, and wine pill CTA. | 4-column grid desktop, horizontal scroll-snap carousel tablet (`<=900px`), 2-column grid mobile (`<=640px`). Styles in `bloom-product-carousel.module.css`. |
-| `AboutJourney` | `src/components/about-journey.tsx` | About page diamond journey timeline/content. | Used inside the About page journey section. |
+| `AboutOfferings` | `src/components/about-offerings.tsx` | About page primary-wine "The Journey Beyond Brilliance" scroll-reveal section sourced strictly from `ABOUT US.pdf`. | Image-free left label + stacked right display list with scroll-linked progressive line reveal and reduced-motion support; styles in `src/app/about-us/about-us.module.css`. |
+| `AboutHouseFacts` | `src/components/about-house-facts.tsx` | About page split dark photographic banner and warm ivory metrics strip (`19+`, `12+`, `8+`). | Animated count-up on scroll with reduced-motion fallback; styles in `src/app/about-us/about-us.module.css`. |
+| `AboutJourney` | `src/components/about-journey.tsx` | Legacy interactive diamond journey tabs component (retained in repo, no longer rendered on `/about-us`). | Previously used inside the About page journey section. |
 
 ## Product and collection components
 

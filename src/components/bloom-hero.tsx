@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { lookbookCopy } from "@/lib/lookbook-collections";
+import { CarouselArrow } from "@/components/carousel-arrow";
 
 export type LookbookHeroFrame = { src: string; alt: string };
 
@@ -41,8 +42,8 @@ export function BloomHero({
             {String(active + 1).padStart(2, "0")} <i>/</i> {String(frames.length).padStart(2, "0")}
           </span>
           <div>
-            <button type="button" onClick={() => move(-1)} aria-label={`Previous ${title} photograph`}>‹</button>
-            <button type="button" onClick={() => move(1)} aria-label={`Next ${title} photograph`}>›</button>
+            <CarouselArrow direction="previous" onClick={() => move(-1)} aria-label={`Previous ${title} photograph`} />
+            <CarouselArrow direction="next" onClick={() => move(1)} aria-label={`Next ${title} photograph`} />
           </div>
         </div>
       </div>

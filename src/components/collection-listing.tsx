@@ -23,7 +23,7 @@ const sortOptions: SelectOption[] = [
   { value: "name", label: "Name: A to Z" },
 ];
 
-type AttributeGroup = { title: string; options: string[] };
+type AttributeGroup = { title: string; options: string[]; inputType?: "checkbox" | "radio" };
 
 export type CollectionListingProps = {
   collectionSlug: CollectionSlug;
@@ -131,7 +131,9 @@ export function CollectionListing({
       </div>
 
       <nav className={styles.categoryPills} aria-label={`Filter ${collectionName.toLowerCase()} by category`}>
-        {categories.map((item) => {
+        {categories
+          .filter((item) => category === "All" || item !== category)
+          .map((item) => {
           const subcategorySlug = Object.entries(subcategoryRouteOverrides[collectionSlug] ?? {}).find(([, label]) => label === item)?.[0]
             ?? item.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
           return item === "All" ? (

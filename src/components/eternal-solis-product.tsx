@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCart } from "./cart-context";
 import { formatUsd } from "@/lib/currency";
+import { CarouselArrow } from "@/components/carousel-arrow";
 import PeekRating from "./peek-rating";
 import { collectionCatalogs, collectionLabels, findProductBySlug } from "@/lib/collection-catalogs";
 import styles from "./product-pages.module.css";
@@ -959,28 +960,22 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
               ))}
             </div>
             {canScrollPrev && (
-              <button
+              <CarouselArrow
                 type="button"
                 className={`${styles.photoRailArrow} ${styles.photoRailPrev}`}
+                direction="previous"
                 aria-label="Previous customer photos"
                 onClick={() => scrollPhotoRail(-1)}
-              >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M15 18l-6-6 6-6" />
-                </svg>
-              </button>
+              />
             )}
             {canScrollNext && (
-              <button
+              <CarouselArrow
                 type="button"
                 className={`${styles.photoRailArrow} ${styles.photoRailNext}`}
+                direction="next"
                 aria-label="Next customer photos"
                 onClick={() => scrollPhotoRail(1)}
-              >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
+              />
             )}
           </div>
         </div>
@@ -1072,16 +1067,14 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
           }}
         >
           <div className={styles.reviewModalShell}>
-            <button
+            <CarouselArrow
               type="button"
               className={`${styles.reviewModalNav} ${styles.reviewModalPrev}`}
+              direction="previous"
+              appearance="on-image"
               aria-label="Previous customer review photo"
               onClick={() => stepReviewModal(-1)}
-            >
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
+            />
 
             <div
               className={styles.reviewModalCard}
@@ -1121,16 +1114,14 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
               </div>
             </div>
 
-            <button
+            <CarouselArrow
               type="button"
               className={`${styles.reviewModalNav} ${styles.reviewModalNext}`}
+              direction="next"
+              appearance="on-image"
               aria-label="Next customer review photo"
               onClick={() => stepReviewModal(1)}
-            >
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
+            />
           </div>
         </div>
       )}
@@ -1433,28 +1424,22 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
             ))}
           </div>
           {canScrollRecPrev && (
-            <button
+            <CarouselArrow
               type="button"
               className={`${styles.recArrow} ${styles.recArrowPrev}`}
+              direction="previous"
               aria-label="Previous recommended rings"
               onClick={() => scrollRecommendations(-1)}
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
+            />
           )}
           {canScrollRecNext && (
-            <button
+            <CarouselArrow
               type="button"
               className={`${styles.recArrow} ${styles.recArrowNext}`}
+              direction="next"
               aria-label="Next recommended rings"
               onClick={() => scrollRecommendations(1)}
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
+            />
           )}
         </div>
       </section>

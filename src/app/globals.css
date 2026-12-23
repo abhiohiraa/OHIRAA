@@ -990,3 +990,13 @@ main .site-breadcrumb [aria-current="page"]{color:#786e68!important}
 }
 @media(max-width:640px){.sticky-header-bar{display:none}}
 @media(prefers-reduced-motion:reduce){.sticky-header-bar,.sticky-header-link:after{transition:none}}
+
+/* Shared understated chevrons for carousel navigation across the storefront. */
+button.carousel-arrow{width:36px!important;height:36px!important;min-width:36px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#806f71!important;display:grid!important;place-items:center!important;font:inherit!important;line-height:1!important;box-shadow:none!important;cursor:pointer;transition:color .18s ease,background-color .18s ease,opacity .18s ease!important}
+button.carousel-arrow:hover:not(:disabled){background:#f2eee8!important;color:var(--wine)!important}
+button.carousel-arrow:focus-visible{outline:2px solid var(--gold)!important;outline-offset:2px!important}
+button.carousel-arrow:disabled{opacity:.35;cursor:default}
+button.carousel-arrow.carousel-arrow-on-image{color:#fff!important;background:rgba(24,18,16,.34)!important}
+button.carousel-arrow.carousel-arrow-on-image:hover:not(:disabled){background:rgba(24,18,16,.62)!important;color:#fff!important}
+@media(max-width:640px){button.carousel-arrow{width:32px!important;height:32px!important;min-width:32px}}
+@media(prefers-reduced-motion:reduce){button.carousel-arrow{transition:none!important}}

@@ -12,8 +12,11 @@
 .portrait {
   width: 104px;
   height: 104px;
+  padding: 18px;
+  border: 1px solid #e2d6c8;
   border-radius: 50%;
-  object-fit: cover;
+  background: #fffdfa;
+  object-fit: contain;
 }
 
 .content {

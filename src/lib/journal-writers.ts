@@ -1,10 +1,10 @@
 export const blakeLapides = {
   slug: "blake-lapides",
-  name: "Blake Lapides",
-  role: "Senior Director, Marketing",
-  image: "/assets/journal/blake-lapides.png",
-  imageAlt: "Blake Lapides, OHIRAA Journal writer",
-  bio: "Blake Lapides is a GIA AJP (Applied Jewelry Professional) with 6+ years of experience in the fine jewelry and engagement business. He is a diamond enthusiast with a strong foundation in the 4Cs and a deep appreciation for how craftsmanship, cut quality, and design come together to create meaningful jewelry. Blake brings a thoughtful, detail-driven perspective to fine jewelry and a genuine passion for jewelry design, history, and modern trends.",
+  name: "OHIRAA",
+  role: "Editorial & Jewellery Journal",
+  image: "/assets/logo-icons/ohiraa-swan-mark.png",
+  imageAlt: "OHIRAA crowned swan logo",
+  bio: "Stories, diamond knowledge, and design perspectives curated by the OHIRAA editorial team — exploring craftsmanship, cut quality, and the timeless details behind fine jewellery.",
 } as const;
 
 export const journalWriterCategories: Record<string, string> = {

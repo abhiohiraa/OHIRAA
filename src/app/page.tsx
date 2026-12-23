@@ -5,7 +5,6 @@ import {
   AppointmentSection,
   BenefitsSection,
   CategorySection,
-  CircularGallerySection,
   CollectionsBottomSection,
   CollectionsTopSection,
   FAQSection,
@@ -29,7 +28,6 @@ export default function HomePage() {
       <CollectionsTopSection />
       <BestSellersSection />
       <CollectionsBottomSection />
-      <CircularGallerySection />
       <AppointmentSection />
       <FAQSection />
       <JournalSection />

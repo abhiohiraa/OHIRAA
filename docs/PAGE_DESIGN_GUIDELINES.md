@@ -24,7 +24,7 @@ Use the existing lookbook and journal modules for campaign and long-form storyte
 
 ## About pages
 
-`/about-us` uses standard chrome around a dedicated editorial narrative: typographic hero, diamond journey, cut story, house facts and closing image. It is intentionally not the homepage founder split. Preserve its dedicated structure and asset choices.
+`/about-us` uses standard chrome around a dedicated editorial layout styled in `src/app/about-us/about-us.module.css`, sourced strictly from `e:\OHIRA others\ABOUT US.pdf`: split diagonal hero (`About OHIRAA` / `Where Heritage Finds Its Horizon.`), image-free primary-wine (`--wine`) scroll-reveal section (`AboutOfferings`: `The Journey Beyond Brilliance`), asymmetric `Vision Beyond Boundaries` narrative and wide photo, split dark photographic banner (`Driven By Purpose`) + warm ivory 3-metric strip (`AboutHouseFacts`: `19+`, `12+`, `8+` in `Bodoni Moda`), and the full-bleed monochrome closing OHIRAA banner. It is intentionally not the homepage founder split.
 
 ## Contact pages
 

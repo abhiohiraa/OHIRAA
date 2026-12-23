@@ -1,0 +1,557 @@
+.page {
+  --about-cream: #f6f0e8;
+  --about-strip: #f1ece4;
+  --about-ivory: #fff8ed;
+  --about-ivory-soft: rgba(255, 248, 237, 0.72);
+  --about-ivory-muted: rgba(255, 248, 237, 0.56);
+  --about-gold-light: #e8cfa6;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow-x: clip;
+}
+
+.page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  width: 100%;
+  max-width: 1220px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 48px);
+}
+
+/* ── 1. Hero ── */
+.hero {
+  position: relative;
+  isolation: isolate;
+  height: calc(100svh - 121px);
+  min-height: 680px;
+  max-height: 860px;
+  overflow: hidden;
+  background: var(--about-cream);
+}
+
+.heroMedia {
+  position: absolute;
+  z-index: 1;
+  left: -14vw;
+  top: -20%;
+  width: 79vw;
+  height: 146%;
+  transform: rotate(-10deg);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.heroImage {
+  object-fit: cover;
+  object-position: center 49%;
+}
+
+.heroInner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: 0 clamp(24px, 5.5vw, 72px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.heroCopy {
+  width: min(50%, 620px);
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.heroTitle {
+  margin: 0 0 28px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(82px, 9.6vw, 144px);
+  line-height: 0.82;
+  letter-spacing: -0.07em;
+  color: var(--wine);
+  text-transform: uppercase;
+}
+
+.heroTitle span {
+  display: block;
+}
+
+.heroTagline {
+  margin: 0 0 26px;
+  font-family: var(--serif);
+  font-size: clamp(20px, 1.9vw, 25px);
+  line-height: 1.3;
+  color: #4b3d3f;
+  max-width: 440px;
+}
+
+.heroButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 46px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--wine);
+  color: var(--about-ivory) !important;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.heroButton:hover {
+  background: var(--wine-dark);
+  transform: translateY(-1px);
+}
+
+.heroButton:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+.heroButtonArrow {
+  font-size: 15px;
+  line-height: 1;
+  transition: transform 200ms ease;
+}
+
+.heroButton:hover .heroButtonArrow {
+  transform: translateX(3px);
+}
+
+/* ── 2. The Journey Beyond Brilliance (Primary Wine Scroll-Reveal Band) ── */
+.offerSection {
+  background: var(--wine);
+  color: var(--about-ivory);
+  padding-block: clamp(78px, 8.5vw, 128px);
+}
+
+.offerGrid {
+  display: grid;
+  grid-template-columns: minmax(190px, 24%) 1fr;
+  column-gap: clamp(32px, 5vw, 72px);
+  row-gap: 28px;
+  align-items: start;
+}
+
+.offerLabel {
+  margin: 8px 0 0;
+  max-width: 22ch;
+  font-family: var(--sans);
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: 0.01em;
+  color: var(--about-ivory);
+}
+
+.offerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2px, 0.35vw, 6px);
+}
+
+.offerLine {
+  --line-opacity: 1;
+  --line-shift: 0px;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: clamp(32px, 5vw, 68px);
+  line-height: 1.07;
+  letter-spacing: -0.028em;
+  color: var(--about-ivory);
+  opacity: var(--line-opacity);
+  transform: translate3d(0, var(--line-shift), 0);
+  will-change: opacity, transform;
+}
+
+/* ── 3. Our Story ── */
+.storySection {
+  background: var(--cream);
+  color: var(--ink);
+  padding-block: clamp(68px, 7.5vw, 108px);
+}
+
+.storyGrid {
+  display: grid;
+  grid-template-columns: minmax(160px, 24%) 1fr;
+  column-gap: clamp(28px, 4vw, 56px);
+  row-gap: 24px;
+  align-items: start;
+}
+
+.storyLabel {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(16px, 1.35vw, 19px);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.storyContent {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.storyParagraph {
+  margin: 0;
+  max-width: 64ch;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.68;
+  color: var(--ink);
+}
+
+.storyMedia {
+  position: relative;
+  margin: 28px 0 0;
+  width: 100%;
+  aspect-ratio: 16 / 8.8;
+  overflow: hidden;
+  background: var(--about-cream);
+}
+
+.storyImage {
+  object-fit: cover;
+  object-position: center 22%;
+  transition: transform 700ms cubic-bezier(0.22, 0.72, 0.2, 1);
+}
+
+.storyMedia:hover .storyImage {
+  transform: scale(1.02);
+}
+
+/* ── 4. Stats Banner (Dark Photo Top + Warm Ivory Metrics Strip) ── */
+.statsSection {
+  background: var(--about-strip);
+}
+
+.statsBanner {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(280px, 29vw, 360px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #1d0910;
+}
+
+.statsBannerImage {
+  object-fit: cover;
+  object-position: center 48%;
+  z-index: -2;
+}
+
+.statsBannerScrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(14, 14, 14, 0.84) 0%,
+    rgba(14, 14, 14, 0.64) 56%,
+    rgba(14, 14, 14, 0.16) 100%
+  );
+}
+
+.statsBannerCopy {
+  max-width: 650px;
+  padding-block: 52px;
+}
+
+.statsHeading {
+  margin: 0 0 18px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(26px, 2.5vw, 34px);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--about-ivory);
+}
+
+.statsIntro {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: clamp(16px, 1.35vw, 18px);
+  line-height: 1.56;
+  color: rgba(255, 248, 237, 0.92);
+}
+
+.statsStrip {
+  background: var(--about-strip);
+  padding-block: clamp(52px, 6vw, 76px);
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.statValue {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(59px, 7vw, 92px);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: var(--wine);
+}
+
+.statLabel {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: clamp(14px, 1.2vw, 16px);
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 24ch;
+}
+
+/* ── 5. Closing Full-Bleed Monochrome Banner ── */
+.closing {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+  background: #171514;
+  overflow: hidden;
+}
+
+.closingImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.closingScrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46%;
+  background: linear-gradient(to top, rgba(16, 14, 13, 0.52), transparent);
+  pointer-events: none;
+}
+
+.closingWordmark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14.5%;
+  z-index: 1;
+  padding-inline: 2%;
+  text-align: center;
+  color: #fff9f0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(52px, 15.8vw, 232px);
+  line-height: 0.8;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── Tablet (<= 900px) ── */
+@media (max-width: 900px) {
+  .hero {
+    height: 700px;
+    min-height: 620px;
+  }
+
+  .heroMedia {
+    left: -28vw;
+    width: 86vw;
+  }
+
+  .heroCopy {
+    width: 56%;
+  }
+
+  .heroTitle {
+    font-size: clamp(72px, 12vw, 118px);
+  }
+
+  .heroTagline {
+    font-size: 21px;
+  }
+
+  .offerGrid {
+    grid-template-columns: minmax(170px, 28%) 1fr;
+    column-gap: 32px;
+  }
+
+  .offerLine {
+    font-size: clamp(28px, 4.8vw, 44px);
+  }
+
+  .storyGrid {
+    grid-template-columns: 1fr;
+    row-gap: 20px;
+  }
+
+  .storyMedia {
+    margin-top: 18px;
+  }
+
+  .statsBannerScrim {
+    background: linear-gradient(
+      90deg,
+      rgba(14, 14, 14, 0.86) 0%,
+      rgba(14, 14, 14, 0.72) 68%,
+      rgba(14, 14, 14, 0.34) 100%
+    );
+  }
+}
+
+/* ── Mobile (<= 640px) ── */
+@media (max-width: 640px) {
+  .hero {
+    height: 740px;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .heroMedia {
+    left: -42vw;
+    top: -5%;
+    width: 118vw;
+    height: 86%;
+    transform: rotate(-10deg);
+  }
+
+  .heroInner {
+    padding: 0 22px 48px;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .heroCopy {
+    width: 90%;
+    max-width: none;
+  }
+
+  .heroTitle {
+    font-size: clamp(68px, 18.5vw, 108px);
+    margin: 0 0 16px;
+  }
+
+  .heroTagline {
+    font-size: 19px;
+    max-width: 320px;
+    margin: 0 0 18px;
+  }
+
+  .heroButton {
+    height: 44px;
+    padding: 0 22px;
+    font-size: 12px;
+  }
+
+  .offerSection {
+    padding-block: 56px 64px;
+  }
+
+  .offerGrid {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+  }
+
+  .offerLabel {
+    max-width: none;
+  }
+
+  .offerLine {
+    font-size: clamp(28px, 8.2vw, 38px);
+    line-height: 1.12;
+  }
+
+  .storySection {
+    padding-block: 52px 58px;
+  }
+
+  .storyParagraph {
+    font-size: 15px;
+    line-height: 1.62;
+  }
+
+  .storyMedia {
+    aspect-ratio: 4 / 3;
+    margin-top: 14px;
+  }
+
+  .statsBanner {
+    min-height: 220px;
+  }
+
+  .statsBannerScrim {
+    background: linear-gradient(
+      90deg,
+      rgba(14, 14, 14, 0.82) 0%,
+      rgba(14, 14, 14, 0.62) 65%,
+      rgba(14, 14, 14, 0.34) 100%
+    );
+  }
+
+  .statsBannerCopy {
+    padding-block: 38px;
+  }
+
+  .statsStrip {
+    padding-block: 42px 48px;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .statValue {
+    font-size: 68px;
+  }
+
+  .closingWordmark {
+    bottom: 17%;
+    font-size: clamp(46px, 16.5vw, 88px);
+  }
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .heroImage,
+  .heroButton,
+  .heroButtonArrow,
+  .offerLine,
+  .storyImage {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto !important;
+  }
+}

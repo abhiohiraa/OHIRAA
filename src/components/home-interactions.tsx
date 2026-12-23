@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CarouselArrow } from "@/components/carousel-arrow";
 import lookbookStyles from "./lookbook-showcase.module.css";
 
 const HERO_SLIDE_INTERVAL_MS = 4500;
@@ -336,14 +337,13 @@ export function FeaturedCarousel() {
 
       <div className={lookbookStyles.metaBlock}>
         <div className={lookbookStyles.indicatorRow}>
-          <button
+          <CarouselArrow
             type="button"
             className={lookbookStyles.arrowBtn}
+            direction="previous"
             aria-label="Previous look book collection"
             onClick={() => stepBy(-1)}
-          >
-            ‹
-          </button>
+          />
 
           <div
             className={lookbookStyles.track}
@@ -367,14 +367,13 @@ export function FeaturedCarousel() {
             </div>
           </div>
 
-          <button
+          <CarouselArrow
             type="button"
             className={lookbookStyles.arrowBtn}
+            direction="next"
             aria-label="Next look book collection"
             onClick={() => stepBy(1)}
-          >
-            ›
-          </button>
+          />
 
           <span className={lookbookStyles.counter} aria-live="polite">
             {activeIndex + 1}/{total}
@@ -587,26 +586,20 @@ export function BestSellersSection() {
             )}
           </div>
 
-          <button
+          <CarouselArrow
             type="button"
             className="best-sellers-arrow best-sellers-arrow-prev"
+            direction="previous"
             aria-label="Previous best sellers"
             onClick={() => stepCarousel(-1)}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-          </button>
-          <button
+          />
+          <CarouselArrow
             type="button"
             className="best-sellers-arrow best-sellers-arrow-next"
+            direction="next"
             aria-label="Next best sellers"
             onClick={() => stepCarousel(1)}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9 18l6-6-6-6" />
-            </svg>
-          </button>
+          />
         </div>
       </div>
     </section>

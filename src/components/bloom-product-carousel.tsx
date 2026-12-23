@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readWishlist, saveWishlist } from "@/components/saved-items-page";
 import { formatUsd } from "@/lib/currency";
+import { CarouselArrow } from "@/components/carousel-arrow";
 import styles from "./bloom-product-carousel.module.css";
 
 type BloomProduct = {
@@ -118,17 +119,13 @@ export function BloomProductCarousel() {
       </header>
 
       <div className={styles.trackWrap}>
-        <button
+        <CarouselArrow
           className={`${styles.arrow} ${styles.arrowPrev}`}
-          type="button"
+          direction="previous"
           aria-label="Previous Bloom pieces"
           disabled={!canPrev}
           onClick={() => move(-1)}
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
+        />
 
         <div className={styles.grid} ref={trackRef} onScroll={updateScrollState}>
           {products.map((product) => {
@@ -179,17 +176,13 @@ export function BloomProductCarousel() {
           })}
         </div>
 
-        <button
+        <CarouselArrow
           className={`${styles.arrow} ${styles.arrowNext}`}
-          type="button"
+          direction="next"
           aria-label="Next Bloom pieces"
           disabled={!canNext}
           onClick={() => move(1)}
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 18l6-6-6-6" />
-          </svg>
-        </button>
+        />
       </div>
 
       <div className={styles.ctaWrap}>

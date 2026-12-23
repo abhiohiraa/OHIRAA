@@ -57,7 +57,8 @@
   left: 14px;
   z-index: 1;
   max-width: calc(100% - 28px);
-  padding: 7px 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
   background: #310b18;
   color: #fff;
   font: 500 9px/1.2 var(--sans);

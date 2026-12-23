@@ -27,16 +27,11 @@ export default function BlakeLapidesWriterPage() {
         <div className={styles.wrap}>
           <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
             <Link href="/">Home</Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">›</span>
             <Link href="/journal">Journal</Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">›</span>
             <span aria-current="page">{blakeLapides.name}</span>
           </nav>
-
-          <header className={styles.intro}>
-            <h1>Jewellery Education, Craft, and Stories</h1>
-            <p>The people and ideas behind the OHIRAA Journal</p>
-          </header>
 
           <JournalWriterArchive
             articles={writerArticles}
@@ -51,7 +46,7 @@ export default function BlakeLapidesWriterPage() {
                   priority
                 />
                 <div className={styles.profileCopy}>
-                  <h2 id="writer-name">{blakeLapides.name}</h2>
+                  <h1 id="writer-name">{blakeLapides.name}</h1>
                   <p className={styles.role}>{blakeLapides.role}</p>
                   <p className={styles.bio}>{blakeLapides.bio}</p>
                 </div>

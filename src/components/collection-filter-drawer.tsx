@@ -4,7 +4,7 @@ import { type KeyboardEvent, useEffect, useRef } from "react";
 import styles from "./product-pages.module.css";
 
 type FilterOption = { label: string; value: string };
-type FilterAttributeGroup = { title: string; options: string[] };
+type FilterAttributeGroup = { title: string; options: string[]; inputType?: "checkbox" | "radio" };
 
 type CollectionFilterDrawerProps = {
   open: boolean;
@@ -101,7 +101,7 @@ export function CollectionFilterDrawer({
 
         <div className={styles.filterBody}>
           <fieldset className={styles.filterGroup}>
-            <legend>Category</legend>
+            <legend>Sub Category</legend>
             {categories.map((item) => (
               <label className={styles.filterOption} key={item}>
                 <input type="radio" name="collection-category" value={item} checked={category === item} onChange={() => onCategoryChange(item)} />
@@ -122,17 +122,21 @@ export function CollectionFilterDrawer({
 
           {attributeGroups.length > 0 && <>
             <p className={styles.filterAvailabilityNote}>More product details are needed to make these filters available.</p>
-            {attributeGroups.map((group) => (
-              <fieldset className={`${styles.filterGroup} ${styles.filterGroupUnavailable}`} key={group.title} disabled>
-                <legend>{group.title}</legend>
-                {group.options.map((item) => (
-                  <label className={styles.filterOption} key={item}>
-                    <input type="checkbox" value={item} />
-                    <span>{item}</span>
-                  </label>
-                ))}
-              </fieldset>
-            ))}
+            {attributeGroups.map((group) => {
+              const inputType = group.inputType ?? "checkbox";
+              const fieldName = inputType === "radio" ? `collection-attr-${group.title.toLowerCase().replace(/\s+/g, "-")}` : undefined;
+              return (
+                <fieldset className={`${styles.filterGroup} ${styles.filterGroupUnavailable}`} key={group.title} disabled>
+                  <legend>{group.title}</legend>
+                  {group.options.map((item) => (
+                    <label className={styles.filterOption} key={item}>
+                      <input type={inputType} name={fieldName} value={item} />
+                      <span>{item}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              );
+            })}
           </>}
         </div>
 
