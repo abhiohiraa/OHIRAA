@@ -73,7 +73,7 @@ export function AboutHouseFacts() {
     >
       <div className={styles.statsBanner}>
         <Image
-          src="/assets/collections/rings-hero-poster.jpg"
+          src="/assets/about/Luxurious%20Jewellery%20Studio%20Display.png"
           alt=""
           fill
           sizes="100vw"

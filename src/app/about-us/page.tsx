@@ -57,15 +57,6 @@ export default function AboutUsPage() {
             </h2>
             <div className={styles.storyContent}>
               <p className={styles.storyParagraph}>
-                With over 19 years of diamond industry experience, our foundation lies
-                in understanding every stage of a diamond’s journey. From sourcing and
-                precision manufacturing to expert cutting, polishing and fine jewellery
-                creation, we bring together technical knowledge and refined
-                craftsmanship. With expertise spanning 12+ distinctive diamond shapes,
-                OHIRAA represents a new expression of luxury, built upon years of
-                industry experience.
-              </p>
-              <p className={styles.storyParagraph}>
                 OHIRAA envisions a distinguished presence in the global fine-jewellery
                 industry, bringing together diamond expertise and contemporary luxury.
                 With an international outlook across 8+ markets, we aspire to build
@@ -74,10 +65,10 @@ export default function AboutUsPage() {
               </p>
               <figure className={styles.storyMedia}>
                 <Image
-                  src="/assets/hero/banner-modern-elegance.jpg"
-                  alt="Model wearing sculptural gold earrings and stacked bangles in sunlit stone architecture"
+                  src="/assets/about/Crafting Gold in a Sunlit Atelier.png"
+                  alt="A jeweller carefully setting a gold ring at a sunlit atelier workbench"
                   fill
-                  sizes="(max-width: 900px) 92vw, 72vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 900px) 92vw, 82vw"
                   className={styles.storyImage}
                 />
               </figure>

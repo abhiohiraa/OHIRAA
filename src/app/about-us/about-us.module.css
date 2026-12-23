@@ -17,10 +17,11 @@
 }
 
 .container {
+  --page-gutter: clamp(20px, 5vw, 48px);
   width: 100%;
   max-width: 1220px;
   margin-inline: auto;
-  padding-inline: clamp(20px, 5vw, 48px);
+  padding-inline: var(--page-gutter);
 }
 
 /* ── 1. Hero ── */
@@ -134,111 +135,152 @@
 
 /* ── 2. The Journey Beyond Brilliance (Primary Wine Scroll-Reveal Band) ── */
 .offerSection {
+  --offer-reveal: 0;
   background: var(--wine);
   color: var(--about-ivory);
-  padding-block: clamp(78px, 8.5vw, 128px);
+  padding-block: clamp(64px, 6.5vw, 96px);
+}
+
+.offerContainer {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4.5vw, 56px);
 }
 
 .offerGrid {
   display: grid;
-  grid-template-columns: minmax(190px, 24%) 1fr;
+  grid-template-columns: minmax(220px, 28%) minmax(0, 1fr);
   column-gap: clamp(32px, 5vw, 72px);
   row-gap: 28px;
   align-items: start;
 }
 
+.offerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(42px, 5vw, 68px);
+}
+
 .offerLabel {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   max-width: 22ch;
   font-family: var(--sans);
-  font-size: clamp(16px, 1.3vw, 18px);
+  font-size: clamp(17px, 1.45vw, 20px);
   font-weight: 400;
-  line-height: 1.38;
+  line-height: 1.35;
   letter-spacing: 0.01em;
   color: var(--about-ivory);
 }
 
-.offerList {
-  list-style: none;
+.offerMedia {
+  position: relative;
   margin: 0;
-  padding: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(2px, 0.35vw, 6px);
+  width: min(100%, 320px);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--wine-dark);
 }
 
-.offerLine {
-  --line-opacity: 1;
-  --line-shift: 0px;
-  font-family: var(--sans);
+.offerImage {
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.offerCopy {
+  margin: 0;
+  width: 100%;
+  font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(32px, 5vw, 68px);
-  line-height: 1.07;
-  letter-spacing: -0.028em;
+  font-size: clamp(30px, 3.15vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   color: var(--about-ivory);
-  opacity: var(--line-opacity);
-  transform: translate3d(0, var(--line-shift), 0);
-  will-change: opacity, transform;
+  text-wrap: pretty;
+}
+
+.offerWord {
+  color: var(--about-ivory);
+  opacity: 1;
+  transition: opacity 180ms linear, color 180ms linear;
+}
+
+.offerReady .offerWord {
+  color: var(--about-ivory);
+  opacity: 0.3;
+}
+
+.offerReady .offerLabel,
+.offerReady .offerMedia {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 0.72, 0.2, 1);
+}
+
+.offerEntered .offerLabel,
+.offerEntered .offerMedia {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.offerEntered .offerMedia {
+  transition-delay: 120ms;
 }
 
 /* ── 3. Our Story ── */
 .storySection {
   background: var(--cream);
   color: var(--ink);
-  padding-block: clamp(68px, 7.5vw, 108px);
+  padding-top: clamp(64px, 7vw, 100px);
+  padding-bottom: clamp(18px, 2.2vw, 28px);
 }
 
 .storyGrid {
   display: grid;
-  grid-template-columns: minmax(160px, 24%) 1fr;
-  column-gap: clamp(28px, 4vw, 56px);
+  grid-template-columns: minmax(160px, 20%) minmax(0, 1fr);
+  column-gap: clamp(36px, 5vw, 72px);
   row-gap: 24px;
   align-items: start;
 }
 
 .storyLabel {
   margin: 0;
-  font-family: var(--sans);
-  font-size: clamp(16px, 1.35vw, 19px);
+  max-width: 15ch;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2vw, 28px);
   font-weight: 400;
-  line-height: 1.3;
-  color: var(--muted);
+  line-height: 1.16;
+  color: var(--wine);
 }
 
 .storyContent {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 0;
 }
 
 .storyParagraph {
   margin: 0;
-  max-width: 64ch;
+  max-width: 66ch;
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: clamp(17px, 1.35vw, 19px);
   font-weight: 400;
-  line-height: 1.68;
+  line-height: 1.62;
   color: var(--ink);
 }
 
 .storyMedia {
   position: relative;
-  margin: 28px 0 0;
-  width: 100%;
-  aspect-ratio: 16 / 8.8;
+  margin: clamp(60px, 6vw, 90px) 0 0;
+  width: calc(100% + max(0px, calc(50vw - 610px)) + var(--page-gutter));
+  aspect-ratio: 2.4 / 1;
   overflow: hidden;
-  background: var(--about-cream);
+  background: #1d1410;
 }
 
 .storyImage {
   object-fit: cover;
-  object-position: center 22%;
-  transition: transform 700ms cubic-bezier(0.22, 0.72, 0.2, 1);
-}
-
-.storyMedia:hover .storyImage {
-  transform: scale(1.02);
+  object-position: center 54%;
 }
 
 /* ── 4. Stats Banner (Dark Photo Top + Warm Ivory Metrics Strip) ── */
@@ -249,16 +291,16 @@
 .statsBanner {
   position: relative;
   isolation: isolate;
-  min-height: clamp(280px, 29vw, 360px);
+  min-height: clamp(300px, 34vw, 480px);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   overflow: hidden;
   background: #1d0910;
 }
 
 .statsBannerImage {
   object-fit: cover;
-  object-position: center 48%;
+  object-position: center 52%;
   z-index: -2;
 }
 
@@ -268,22 +310,24 @@
   z-index: -1;
   background: linear-gradient(
     90deg,
-    rgba(14, 14, 14, 0.84) 0%,
-    rgba(14, 14, 14, 0.64) 56%,
-    rgba(14, 14, 14, 0.16) 100%
+    rgba(24, 8, 13, 0.84) 0%,
+    rgba(24, 8, 13, 0.68) 38%,
+    rgba(24, 8, 13, 0.3) 68%,
+    rgba(24, 8, 13, 0.08) 100%
   );
 }
 
 .statsBannerCopy {
-  max-width: 650px;
-  padding-block: 52px;
+  width: min(47%, 570px);
+  max-width: 570px;
+  padding-block: 0 clamp(42px, 5vw, 68px);
 }
 
 .statsHeading {
   margin: 0 0 18px;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(26px, 2.5vw, 34px);
+  font-size: clamp(30px, 3vw, 42px);
   line-height: 1.18;
   letter-spacing: -0.01em;
   color: var(--about-ivory);
@@ -294,14 +338,14 @@
   max-width: 60ch;
   font-family: var(--sans);
   font-weight: 400;
-  font-size: clamp(16px, 1.35vw, 18px);
+  font-size: clamp(16px, 1.4vw, 19px);
   line-height: 1.56;
   color: rgba(255, 248, 237, 0.92);
 }
 
 .statsStrip {
   background: var(--about-strip);
-  padding-block: clamp(52px, 6vw, 76px);
+  padding-block: clamp(48px, 5.4vw, 68px);
 }
 
 .statsGrid {
@@ -403,12 +447,17 @@
   }
 
   .offerGrid {
-    grid-template-columns: minmax(170px, 28%) 1fr;
-    column-gap: 32px;
+    grid-template-columns: minmax(168px, 26%) 1fr;
+    column-gap: 28px;
   }
 
-  .offerLine {
-    font-size: clamp(28px, 4.8vw, 44px);
+  .offerLeft {
+    gap: 44px;
+  }
+
+  .offerCopy {
+    font-size: clamp(25px, 3.6vw, 32px);
+    line-height: 1.16;
   }
 
   .storyGrid {
@@ -416,17 +465,26 @@
     row-gap: 20px;
   }
 
+  .storyContent {
+    gap: 0;
+  }
+
   .storyMedia {
-    margin-top: 18px;
+    margin-top: clamp(44px, 6vw, 64px);
   }
 
   .statsBannerScrim {
     background: linear-gradient(
       90deg,
-      rgba(14, 14, 14, 0.86) 0%,
-      rgba(14, 14, 14, 0.72) 68%,
-      rgba(14, 14, 14, 0.34) 100%
+      rgba(24, 8, 13, 0.88) 0%,
+      rgba(24, 8, 13, 0.74) 55%,
+      rgba(24, 8, 13, 0.36) 100%
     );
+  }
+
+  .statsBannerCopy {
+    width: min(54%, 500px);
+    padding-bottom: clamp(38px, 5vw, 56px);
   }
 }
 
@@ -475,21 +533,29 @@
   }
 
   .offerSection {
-    padding-block: 56px 64px;
+    padding-block: 52px 58px;
   }
 
   .offerGrid {
     grid-template-columns: 1fr;
-    row-gap: 24px;
+    row-gap: 30px;
+  }
+
+  .offerLeft {
+    gap: 24px;
+  }
+
+  .offerMedia {
+    width: min(210px, 62%);
   }
 
   .offerLabel {
     max-width: none;
   }
 
-  .offerLine {
-    font-size: clamp(28px, 8.2vw, 38px);
-    line-height: 1.12;
+  .offerCopy {
+    font-size: clamp(23px, 6.4vw, 29px);
+    line-height: 1.2;
   }
 
   .storySection {
@@ -502,25 +568,37 @@
   }
 
   .storyMedia {
-    aspect-ratio: 4 / 3;
-    margin-top: 14px;
+    width: calc(100% + var(--page-gutter) + var(--page-gutter));
+    margin: 34px 0 0 calc(0px - var(--page-gutter));
+    aspect-ratio: 1.42 / 1;
+  }
+
+  .storyImage {
+    object-position: 65% center;
   }
 
   .statsBanner {
-    min-height: 220px;
+    min-height: clamp(320px, 84vw, 420px);
+    align-items: flex-end;
+  }
+
+  .statsBannerImage {
+    object-position: 66% center;
   }
 
   .statsBannerScrim {
     background: linear-gradient(
       90deg,
-      rgba(14, 14, 14, 0.82) 0%,
-      rgba(14, 14, 14, 0.62) 65%,
-      rgba(14, 14, 14, 0.34) 100%
+      rgba(24, 8, 13, 0.91) 0%,
+      rgba(24, 8, 13, 0.82) 55%,
+      rgba(24, 8, 13, 0.5) 100%
     );
   }
 
   .statsBannerCopy {
-    padding-block: 38px;
+    width: 100%;
+    max-width: 440px;
+    padding-bottom: 38px;
   }
 
   .statsStrip {
@@ -528,12 +606,25 @@
   }
 
   .statsGrid {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
   }
 
   .statValue {
-    font-size: 68px;
+    font-size: clamp(44px, 12vw, 60px);
+    letter-spacing: -0.07em;
+  }
+
+  .statItem {
+    gap: 8px;
+  }
+
+  .statLabel {
+    font-size: 12px;
+  }
+
+  .statsStrip {
+    padding-block: 38px 42px;
   }
 
   .closingWordmark {
@@ -543,15 +634,87 @@
 }
 
 /* ── Reduced Motion ── */
+@keyframes stats-copy-rise {
+  from {
+    opacity: 0.78;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes story-rise {
+  from {
+    opacity: 0.72;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes story-image-wipe {
+  from { clip-path: inset(100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@supports (animation-timeline: view()) {
+  .statsHeading,
+  .statsIntro {
+    animation: stats-copy-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 48%;
+  }
+
+  .storyLabel,
+  .storyParagraph {
+    animation: story-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+
+  .storyImage {
+    animation: story-image-wipe linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 58%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .heroImage,
   .heroButton,
   .heroButtonArrow,
-  .offerLine,
-  .storyImage {
+  .storyImage,
+  .storyLabel,
+  .storyParagraph {
     transition: none !important;
     transform: none !important;
     opacity: 1 !important;
     will-change: auto !important;
+  }
+
+  .offerLabel,
+  .offerMedia {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .offerWord {
+    transition: none !important;
+    color: var(--about-ivory) !important;
+    opacity: 1 !important;
+  }
+
+  .storyLabel,
+  .storyParagraph,
+  .storyImage,
+  .statsHeading,
+  .statsIntro {
+    animation: none !important;
+    clip-path: none !important;
   }
 }
