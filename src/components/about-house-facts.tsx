@@ -73,14 +73,14 @@ export function AboutHouseFacts() {
     >
       <div className={styles.statsBanner}>
         <Image
-          src="/assets/about/Luxurious%20Jewellery%20Studio%20Display.png"
+          src="/assets/about/Gold%20Floral%20Diamond%20Bangle%20on%20Burgundy%20Silk.png"
           alt=""
           fill
           sizes="100vw"
           className={styles.statsBannerImage}
         />
         <span className={styles.statsBannerScrim} aria-hidden="true" />
-        <div className={styles.container}>
+        <div className={styles.statsBannerInner}>
           <div className={styles.statsBannerCopy}>
             <h2 id="house-facts-title" className={styles.statsHeading}>
               Driven By Purpose
