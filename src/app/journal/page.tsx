@@ -177,13 +177,13 @@ export default function JournalPage() {
                   Timeless Elegance. Forever Yours.
                 </h2>
                 <div className={styles.atelierStrip}>
-                  <Link className={styles.atelierCard} href="/collections/rings">
+                  <Link className={styles.atelierCard} href="/rings">
                     <span className={styles.atelierThumb}>
                       <Image src="/assets/categories/rings-poster.png" alt="" fill sizes="120px" />
                     </span>
                     <span>Fine Diamond &amp; 18K Gold Rings</span>
                   </Link>
-                  <Link className={styles.atelierCard} href="/collections/earrings">
+                  <Link className={styles.atelierCard} href="/earrings">
                     <span className={styles.atelierThumb}>
                       <Image src="/assets/categories/earrings-poster.png" alt="" fill sizes="120px" />
                     </span>

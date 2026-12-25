@@ -10,6 +10,7 @@ import {
   ringCatalog,
   type CollectionSlug,
 } from "@/lib/collection-catalogs";
+import { getProductHref } from "@/lib/subcategory-routes";
 import { readWishlist, saveWishlist, type SavedItem } from "@/components/saved-items-page";
 import { formatUsd } from "@/lib/currency";
 import styles from "@/components/commerce-pages.module.css";
@@ -22,7 +23,7 @@ const catalog: Product[] = [
     name: item.name,
     price: item.price,
     image: `/assets/${item.image}`,
-    href: item.slug === "eternal-solis-ring" ? "/products/eternal-solis-ring" : `/products/eternal-solis-ring?item=${item.slug}`,
+    href: getProductHref(item.slug),
     category: item.category,
     type: "rings" as const,
   })),
@@ -31,7 +32,7 @@ const catalog: Product[] = [
     name: item.name,
     price: item.price,
     image: `/assets/${item.image}`,
-    href: `/products/eternal-solis-ring?item=${item.slug}`,
+    href: getProductHref(item.slug),
     category: item.category,
     type: "necklaces" as const,
   })),
@@ -40,7 +41,7 @@ const catalog: Product[] = [
     name: item.name,
     price: item.price,
     image: `/assets/${item.image}`,
-    href: `/products/eternal-solis-ring?item=${item.slug}`,
+    href: getProductHref(item.slug),
     category: item.category,
     type: "bracelets" as const,
   })),
@@ -49,7 +50,7 @@ const catalog: Product[] = [
     name: item.name,
     price: item.price,
     image: `/assets/${item.image}`,
-    href: `/products/eternal-solis-ring?item=${item.slug}`,
+    href: getProductHref(item.slug),
     category: item.category,
     type: "earrings" as const,
   })),
@@ -58,7 +59,7 @@ const catalog: Product[] = [
     name: item.name,
     price: item.price,
     image: `/assets/${item.image}`,
-    href: `/products/eternal-solis-ring?item=${item.slug}`,
+    href: getProductHref(item.slug),
     category: item.category,
     type: "for-him" as const,
   })),

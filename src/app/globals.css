@@ -16,10 +16,10 @@
 @media(max-width:640px){.faq-question{font-size:15px;min-height:60px}}
 
 /* Let the paired collection images settle into view as the section enters. */
-.collection-reveal .collection-tile{opacity:0;transform:translate3d(0,26px,0) scale(.985);transition:opacity 760ms cubic-bezier(.22,1,.36,1),transform 900ms cubic-bezier(.22,1,.36,1)}
-.collection-reveal.is-visible .collection-tile{opacity:1;transform:translate3d(0,0,0) scale(1)}
+.collection-reveal .collection-tile,.collection-reveal .appointment-image{opacity:0;transform:translate3d(0,26px,0) scale(.985);transition:opacity 760ms cubic-bezier(.22,1,.36,1),transform 900ms cubic-bezier(.22,1,.36,1)}
+.collection-reveal.is-visible .collection-tile,.collection-reveal.is-visible .appointment-image{opacity:1;transform:translate3d(0,0,0) scale(1)}
 .collection-reveal.is-visible .collection-tile:nth-child(2){transition-delay:140ms}
-@media(prefers-reduced-motion:reduce){.faq-answer,.faq-question span,.collection-reveal .collection-tile{transition:none}.collection-reveal .collection-tile{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.faq-answer,.faq-question span,.collection-reveal .collection-tile,.collection-reveal .appointment-image{transition:none}.collection-reveal .collection-tile,.collection-reveal .appointment-image{opacity:1;transform:none}}
 
 .placeholder-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px}.placeholder-page h1{font:46px var(--serif);font-weight:400;margin:10px 0}.placeholder-page p:not(.eyebrow){max-width:520px;color:var(--muted);line-height:1.6;margin:0 0 26px}
 

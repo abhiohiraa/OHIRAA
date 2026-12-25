@@ -7,13 +7,6 @@ export { braceletCatalog };
 
 const categories = ["All", "Tennis Bracelets", "Cuff Bracelet / Bangles", "Chain Bracelets", "Charm Bracelets"];
 
-const priceFilters = [
-  { label: "All Prices", value: "all" },
-  { label: "Under $650", value: "under-650", max: 649.99 },
-  { label: "$650 – $1,000", value: "650-1000", min: 650, max: 1000 },
-  { label: "Above $1,000", value: "above-1000", min: 1000.01 },
-];
-
 export function BraceletsListing({ initialCategory }: { initialCategory?: string }) {
   return (
     <CollectionListing
@@ -29,7 +22,6 @@ export function BraceletsListing({ initialCategory }: { initialCategory?: string
         imageAlt: "18K yellow gold diamond tennis bracelet and twisted open cuff bangle resting on deep burgundy velvet",
       }}
       categories={categories}
-      priceFilters={priceFilters}
       products={braceletCatalog}
       searchPlaceholder="Search bracelets..."
       emptyNoun="bracelets"

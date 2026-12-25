@@ -5,6 +5,12 @@ import Link from "next/link";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useCart } from "./cart-context";
 import { FlowingMenu } from "./flowing-menu";
+import {
+  getCategoryHref,
+  getCategoryOrSubcategoryHref,
+  isCollectionSlug,
+} from "@/lib/subcategory-routes";
+import { policySlugByTitle } from "@/lib/policies";
 
 const links = ["Rings", "Necklaces", "Bracelets", "Earrings", "For Him", "Look Book"];
 const announcements = [
@@ -169,7 +175,9 @@ export function Header() {
     if (selectedPrice) query.set("price", selectedPrice);
     if (selectedMetal) query.set("metalTone", selectedMetal);
     const search = query.toString();
-    return `/${slugify(activeMenu ?? "rings")}${search ? `?${search}` : ""}`;
+    const baseSlug = slugify(activeMenu ?? "rings");
+    const basePath = isCollectionSlug(baseSlug) ? getCategoryHref(baseSlug) : `/${baseSlug}`;
+    return `${basePath}${search ? `?${search}` : ""}`;
   }
 
   function renderMegaMenu() {
@@ -178,16 +186,26 @@ export function Header() {
     }
     if (!activeMenu) return null;
 
-    return <div className="mega-menu" id={`mega-menu-${slugify(activeMenu)}`} role="region" aria-label={`${activeMenu} menu`}>
+    const activeMenuSlug = slugify(activeMenu);
+    const activeCollectionHref = isCollectionSlug(activeMenuSlug)
+      ? getCategoryHref(activeMenuSlug)
+      : `/${activeMenuSlug}`;
+
+    return <div className="mega-menu" id={`mega-menu-${activeMenuSlug}`} role="region" aria-label={`${activeMenu} menu`}>
       <div className="mega-menu-browse" aria-label="Browse jewellery">
         {(["Category", "Price", "Metal Tone"] as const).map((section) => <button className={browseSection === section ? "mega-menu-browse-active" : ""} type="button" key={section} aria-pressed={browseSection === section} onClick={() => setBrowseSection(section)}>{section}</button>)}
       </div>
       <div className="mega-menu-content">
         {browseSection === "Category" && <div className="mega-menu-categories">
-          {megaMenus[activeMenu].categories.map((category) => <Link className="mega-menu-category" href={`/${slugify(activeMenu)}?category=${slugify(category.title)}`} key={category.title} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>
-            {category.image && <span className="mega-menu-image"><Image src={`/assets/${category.image}`} alt={category.alt ?? ""} width={260} height={260} sizes="(max-width: 900px) 34vw, 13vw" /></span>}
-            <span>{category.title}</span>
-          </Link>)}
+          {megaMenus[activeMenu].categories.map((category) => {
+            const categoryHref = isCollectionSlug(activeMenuSlug)
+              ? getCategoryOrSubcategoryHref(activeMenuSlug, category.title)
+              : `/${activeMenuSlug}`;
+            return <Link className="mega-menu-category" href={categoryHref} key={category.title} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>
+              {category.image && <span className="mega-menu-image"><Image src={`/assets/${category.image}`} alt={category.alt ?? ""} width={260} height={260} sizes="(max-width: 900px) 34vw, 13vw" /></span>}
+              <span>{category.title}</span>
+            </Link>;
+          })}
         </div>}
         {browseSection === "Price" && <div className="mega-menu-choices" aria-label="Select a price range">
           <div className="mega-menu-price-tiles">{priceRanges.map((range) => <button className={selectedPrice === range.value ? "is-selected" : ""} type="button" key={range.value} aria-pressed={selectedPrice === range.value} onClick={() => setSelectedPrice(selectedPrice === range.value ? null : range.value)}><span className="mega-menu-price-emblem" aria-hidden="true">$</span>{range.label}</button>)}</div>
@@ -201,7 +219,7 @@ export function Header() {
       <aside className="mega-menu-feature">
         <div className="mega-menu-feature-image"><Image src={`/assets/${megaMenus[activeMenu].featureImage}`} alt={megaMenus[activeMenu].featureAlt} fill sizes="(max-width: 900px) 30vw, 18vw" /></div>
         <h2>{megaMenus[activeMenu].featureTitle}</h2>
-        <Link href={`/${slugify(activeMenu)}`} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>Explore now <span aria-hidden="true">→</span></Link>
+        <Link href={activeCollectionHref} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>Explore now <span aria-hidden="true">→</span></Link>
       </aside>
     </div>;
   }
@@ -367,7 +385,7 @@ export function Footer() {
         </div>
       </div>
       <FooterColumn title="Policies" links={["Terms & Conditions", "Privacy Policy", "Terms of Use", "Free & Secure Shipping", "Return Policy", "Lifetime Exchange", "Authenticity & Warranty", "Cancellation Policy", "Refund & Return"]} />
-      <FooterColumn title="Customer Services" links={["About Our Company", "Contact Us", "FAQ", "Jewellery Education"]} />
+      <FooterColumn title="Customer Services" links={["About Our Company", "Contact Us", "FAQ"]} />
       <div className="footer-column">
         <h2>Contact Us</h2>
         <a href="tel:+9198725686910"><Image src="/assets/footer/phone-icon.svg" alt="" width={24} height={24} unoptimized />+91 98725686910</a>
@@ -422,20 +440,8 @@ export function Footer() {
 }
 
 function FooterColumn({ title, links }: { title: string; links: string[] }) {
-  const policySlugs: Record<string, string> = {
-    "Terms & Conditions": "terms-and-conditions",
-    "Privacy Policy": "privacy-policy",
-    "Terms of Use": "terms-of-use",
-    "Free & Secure Shipping": "free-and-secure-shipping",
-    "Return Policy": "return-policy",
-    "Lifetime Exchange": "lifetime-exchange",
-    "Authenticity & Warranty": "authenticity-and-warranty",
-    "Cancellation Policy": "cancellation-policy",
-    "Refund & Return": "refund-and-return",
-  };
-
   return <nav className="footer-column" aria-label={title}>
     <h2>{title}</h2>
-    {links.map((item) => <Link key={item} href={item === "FAQ" ? "/#faq" : item === "About Our Company" ? "/about-us" : item === "Contact Us" ? "/contact" : policySlugs[item] ? `/policies#${policySlugs[item]}` : "/policies"}><span aria-hidden="true">›</span>{item}</Link>)}
+    {links.map((item) => <Link key={item} href={item === "FAQ" ? "/#faq" : item === "About Our Company" ? "/about-us" : item === "Contact Us" ? "/contact" : policySlugByTitle[item] ? `/policies#${policySlugByTitle[item]}` : "/policies"}><span aria-hidden="true">›</span>{item}</Link>)}
   </nav>;
 }

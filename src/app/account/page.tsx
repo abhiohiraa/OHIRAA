@@ -1,9 +1,48 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Footer, Header } from "@/components/chrome";
-import styles from "@/components/commerce-pages.module.css";
+import { redirect } from "next/navigation";
+import { AccountOverviewView } from "@/components/account/account-overview-view";
+import { AccountShell } from "@/components/account/account-shell";
+import { getAccountSession, getCustomerAddresses, getCustomerOrders } from "@/lib/account/server";
 
-export const metadata: Metadata = { title: "Your Account | OHIRAA", description: "Find help with OHIRAA orders and get in touch with our jewellery care team." };
-export default function AccountPage() {
-  return <><Header /><main className={styles.page}><div className={styles.wrap}><nav className={`${styles.crumb} site-breadcrumb`} aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">›</span><span>My account</span></nav><header className={styles.intro}><p className={styles.eyebrow}>A PERSONAL OHIRAA EXPERIENCE</p><h1 className={styles.title}>Your account</h1><p className={styles.description}>A little more care at every step. Our team is here to help with your order, your piece, and everything in between.</p></header><section className={styles.layout}><article className={styles.panel}><p className={styles.eyebrow}>WELCOME TO OHIRAA</p><h2>How may we help you?</h2><p>Account sign-in and order history are not available yet. For help with an existing order or a jewellery enquiry, our customer care team will be glad to assist.</p><div className={styles.links}><Link className={styles.button} href="/contact">Contact our team</Link><Link className={styles.outlineButton} href="/policies">Delivery & returns</Link></div></article><aside className={styles.panel}><h2>Continue exploring</h2><p>Discover a piece to mark a moment or browse the collection again.</p><div className={styles.links}><Link className={styles.outlineButton} href="/rings">Explore collections</Link><Link className={styles.outlineButton} href="/cart">View your bag</Link></div></aside></section></div></main><Footer /></>;
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "My Account | OHIRAA",
+  description: "Manage your OHIRAA orders, saved jewellery, addresses, certificates and care services.",
+};
+
+export default async function AccountOverviewPage() {
+  const session = await getAccountSession();
+
+  if (session.configured && !session.user) {
+    redirect("/account/login?next=/account");
+  }
+
+  const [orders, addresses] = session.user
+    ? await Promise.all([
+        getCustomerOrders(session.user.id),
+        getCustomerAddresses(session.user.id),
+      ])
+    : [[], []];
+
+  const customerName = [session.profile?.first_name, session.profile?.last_name]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+
+  return (
+    <AccountShell
+      activeKey="overview"
+      customerName={customerName || undefined}
+      isAuthenticated={Boolean(session.user)}
+      isConfigured={session.configured}
+    >
+      <AccountOverviewView
+        firstName={session.profile?.first_name || undefined}
+        isAuthenticated={Boolean(session.user)}
+        orders={orders}
+        addressCount={addresses.length}
+      />
+    </AccountShell>
+  );
 }

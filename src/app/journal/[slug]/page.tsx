@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/chrome";
 import { JournalCard } from "@/components/journal-card";
 import { JournalWriterCard } from "@/components/journal-writer-card";
-import { FadeContent } from "@/components/fade-content";
+import FadeContent from "@/components/react-bits/fade-content";
 import { StorefrontProductCard } from "@/components/storefront-product-card";
 import { allCollectionProducts } from "@/lib/collection-catalogs";
 import { getJournalArticle, journalArticles, type JournalProductPick, type JournalSectionBlock } from "@/lib/journal-articles";
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 function EditorialSection({ block }: { block: JournalSectionBlock }) {
   return (
-    <section className={styles.sectionBlock} id={`section-${block.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}>
+    <FadeContent as="section" effect="mist" duration={1.2} className={styles.sectionBlock} id={`section-${block.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}>
       <h2>{block.heading}</h2>
       {block.body.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
@@ -44,7 +44,7 @@ function EditorialSection({ block }: { block: JournalSectionBlock }) {
           ))}
         </ul>
       )}
-    </section>
+    </FadeContent>
   );
 }
 
@@ -116,12 +116,12 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
             <span aria-current="page">{article.title}</span>
           </nav>
 
-          <FadeContent as="header" className={`${styles.articleHeader} ${styles.fadeReveal}`} duration={900}>
+          <FadeContent as="header" className={styles.articleHeader} effect="mist" duration={1.8} trigger="mount">
             <p className={styles.eyebrow}>THE OHIRAA JOURNAL</p>
             <h1>{article.title}</h1>
           </FadeContent>
 
-          <FadeContent as="figure" className={`${styles.heroFigure} ${styles.fadeReveal}`} delay={100} duration={1100}>
+          <FadeContent as="figure" className={styles.heroFigure} effect="mist" delay={0.1} duration={1.8} trigger="mount">
             <div className={styles.heroMedia}>
               <Image
                 src={article.heroImage}
@@ -138,7 +138,7 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
               <JournalContents items={contentsItems} />
             </aside>
 
-            <FadeContent as="article" className={`${styles.articleBody} ${styles.fadeReveal}`} stagger={80} duration={850}>
+            <article className={styles.articleBody}>
               <section className={styles.summaryBox} aria-labelledby="article-summary-title">
                 <h2 id="article-summary-title">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
@@ -248,7 +248,7 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
                   </li>
                 </ul>
               </section>
-            </FadeContent>
+            </article>
           </div>
 
           <JournalWriterCard />

@@ -2,12 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCart } from "./cart-context";
 import { formatUsd } from "@/lib/currency";
 import { CarouselArrow } from "@/components/carousel-arrow";
 import PeekRating from "./peek-rating";
-import { collectionCatalogs, collectionLabels, findProductBySlug } from "@/lib/collection-catalogs";
+import {
+  collectionCatalogs,
+  findProductBySlug,
+  getProductBreadcrumbItems,
+  getProductPrimaryHierarchy,
+  resolveProductJewelleryType,
+} from "@/lib/collection-catalogs";
+import {
+  buildProductDetailRows,
+  getProductSizeSelectorConfig,
+  getSizingGuideText,
+} from "@/lib/product-attributes";
+import { getProductHref } from "@/lib/subcategory-routes";
 import styles from "./product-pages.module.css";
 
 const eternalSolisGalleries: Record<string, { src: string; alt: string }[]> = {
@@ -39,7 +51,6 @@ const metals = [
   { name: "Rose Gold", filter: "hue-rotate(-18deg) saturate(1.12)" },
 ];
 
-const sizes = ["5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5"];
 const purities = ["9KT", "12KT", "14KT", "18KT"];
 const clarities = ["VVS", "VS"];
 
@@ -358,11 +369,6 @@ function ThemedSelect({
   );
 }
 
-const sizeOptions: SelectOption[] = sizes.map((item) => ({
-  value: item,
-  label: `US ${item}`,
-}));
-
 const reviewSortOptions: SelectOption[] = [
   { value: "highest", label: "Highest Rating" },
   { value: "lowest", label: "Lowest Rating" },
@@ -372,9 +378,27 @@ const reviewSortOptions: SelectOption[] = [
 
 export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string }) {
   const activeProduct = findProductBySlug(selectedSlug);
-  const activeCollectionSlug = activeProduct.collectionSlug ?? "rings";
-  const activeCollectionLabel = collectionLabels[activeCollectionSlug];
+  const { categorySlug } = getProductPrimaryHierarchy(activeProduct);
+  const activeCollectionSlug = categorySlug ?? "rings";
   const activeCollectionCatalog = collectionCatalogs[activeCollectionSlug];
+  const jewelleryType = resolveProductJewelleryType(activeProduct);
+  const sizeSelector = getProductSizeSelectorConfig(jewelleryType, activeProduct.variantOptions);
+  const supportsDiamondClarity =
+    jewelleryType === "ring" ||
+    jewelleryType === "necklace" ||
+    jewelleryType === "bracelet" ||
+    jewelleryType === "earring";
+  const availableMetals = activeProduct.variantOptions?.metalColors?.length
+    ? metals.filter((item) => activeProduct.variantOptions!.metalColors!.includes(item.name))
+    : metals;
+  const displayMetals = availableMetals.length ? availableMetals : metals;
+  const availablePurities = activeProduct.variantOptions?.metalPurities?.length
+    ? activeProduct.variantOptions.metalPurities
+    : purities;
+  const availableClarities = activeProduct.variantOptions?.diamondClarities?.length
+    ? activeProduct.variantOptions.diamondClarities
+    : clarities;
+  const breadcrumbItems = getProductBreadcrumbItems(activeProduct);
   const isEternalSolis = activeProduct.slug === "eternal-solis-ring";
   const recommendedProducts = activeCollectionCatalog.filter((item) => item.slug !== activeProduct.slug).slice(0, 8);
 
@@ -582,20 +606,14 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
     };
   }, [activeReviewIndex, closeReviewModal, stepReviewModal]);
 
-  const gallery = useMemo(() => {
-    if (isEternalSolis) {
-      return eternalSolisGalleries[metal] ?? eternalSolisGalleries.Gold;
-    }
-    if (activeCollectionSlug === "rings") {
-      return [
-        { src: `/assets/${activeProduct.image}`, alt: `${activeProduct.name}, front view` },
-        ...defaultGallery.filter((item) => item.src !== `/assets/${activeProduct.image}`).slice(0, 3),
-      ];
-    }
-    return [
-      { src: `/assets/${activeProduct.image}`, alt: `${activeProduct.name}, front view` },
-    ];
-  }, [activeCollectionSlug, activeProduct.image, activeProduct.name, isEternalSolis, metal]);
+  const gallery = isEternalSolis
+    ? (eternalSolisGalleries[metal] ?? eternalSolisGalleries.Gold)
+    : activeCollectionSlug === "rings"
+      ? [
+          { src: `/assets/${activeProduct.image}`, alt: `${activeProduct.name}, front view` },
+          ...defaultGallery.filter((item) => item.src !== `/assets/${activeProduct.image}`).slice(0, 3),
+        ]
+      : [{ src: `/assets/${activeProduct.image}`, alt: `${activeProduct.name}, front view` }];
 
   const selectGalleryImage = useCallback((nextIndex: number) => {
     setActiveImage(Math.max(0, Math.min(gallery.length - 1, nextIndex)));
@@ -659,15 +677,58 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
   };
 
   const activeFilter = isEternalSolis ? "none" : (metals.find((item) => item.name === metal)?.filter ?? "none");
+  const effectiveSize = sizeSelector
+    ? (sizeSelector.options.includes(size) ? size : sizeSelector.options[0])
+    : undefined;
+  const sizeSelectOptions: SelectOption[] = sizeSelector
+    ? sizeSelector.options.map((value) => ({
+        value,
+        label: `${sizeSelector.prefix}${value}${sizeSelector.suffix}`,
+      }))
+    : [];
+  const selectedVariantSummary = [
+    metal,
+    purity,
+    supportsDiamondClarity ? clarity : null,
+    sizeSelector && effectiveSize ? `${sizeSelector.prefix}${effectiveSize}${sizeSelector.suffix}` : null,
+  ].filter(Boolean) as string[];
+  const productDetailRows = buildProductDetailRows(
+    jewelleryType,
+    activeProduct.specifications,
+    {
+      metal_color: metal,
+      metal_purity: purity,
+      diamond_clarity: supportsDiamondClarity ? clarity : undefined,
+      ...(sizeSelector && effectiveSize ? { [sizeSelector.key]: effectiveSize } : {}),
+    },
+  );
+  const sizingGuideCopy = getSizingGuideText(jewelleryType);
+  const sizeVariantIdSegment = sizeSelector && effectiveSize
+    ? `-${sizeSelector.key}-${effectiveSize.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+    : "";
+  const cartVariantId = [
+    activeProduct.slug,
+    metal.toLowerCase().replaceAll(" ", "-"),
+    purity.toLowerCase(),
+    supportsDiamondClarity ? clarity.toLowerCase() : null,
+  ].filter(Boolean).join("-") + sizeVariantIdSegment;
 
   return (
     <main className={`${styles.page} ${styles.productPage}`}>
       <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span>›</span>
-        <Link href={`/${activeCollectionSlug}`}>{activeCollectionLabel}</Link>
-        <span>›</span>
-        <span aria-current="page">{activeProduct.name}</span>
+        {breadcrumbItems.map((item, index) => {
+          const isLast = index === breadcrumbItems.length - 1;
+          return (
+            <Fragment key={`${item.path}-${index}`}>
+              {index > 0 && <span>›</span>}
+              {isLast ? (
+                <span aria-current="page">{item.name}</span>
+              ) : (
+                <Link href={item.path}>{item.name}</Link>
+              )}
+            </Fragment>
+          );
+        })}
       </nav>
 
       <section className={styles.productDetail}>
@@ -764,11 +825,12 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
           <p className={styles.productDescription}>
             The {activeProduct.name} embodies timeless elegance with its smooth, radiant curves and delicate silhouette. Designed to complement any style, this refined piece is perfect for both everyday wear and special moments, making it a versatile addition to your jewelry collection.
           </p>
+          <p className={styles.detailPrice}>{formatUsd(activeProduct.price)}</p>
 
           <fieldset className={styles.optionGroup}>
-            <legend>Metal: <strong>{metal}</strong></legend>
+            <legend>Metal Color: <strong>{metal}</strong></legend>
             <div className={styles.metalOptions}>
-              {metals.map((item) => {
+              {displayMetals.map((item) => {
                 const swatchSrc = isEternalSolis
                   ? (eternalSolisGalleries[item.name]?.[0]?.src ?? `/assets/${activeProduct.image}`)
                   : `/assets/${activeProduct.image}`;
@@ -795,24 +857,26 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
             </div>
           </fieldset>
 
-          <div className={styles.optionGroup}>
-            <label id="ring-size-label" htmlFor="ring-size-select" className={styles.optionLabel}>
-              Size: <strong>US {size}</strong>
-            </label>
-            <ThemedSelect
-              id="ring-size-select"
-              labelId="ring-size-label"
-              options={sizeOptions}
-              value={size}
-              onChange={setSize}
-              variant="field"
-            />
-          </div>
+          {sizeSelector && effectiveSize && (
+            <div className={styles.optionGroup}>
+              <label id={`${sizeSelector.key}-label`} htmlFor={`${sizeSelector.key}-select`} className={styles.optionLabel}>
+                {sizeSelector.label}: <strong>{sizeSelector.prefix}{effectiveSize}{sizeSelector.suffix}</strong>
+              </label>
+              <ThemedSelect
+                id={`${sizeSelector.key}-select`}
+                labelId={`${sizeSelector.key}-label`}
+                options={sizeSelectOptions}
+                value={effectiveSize}
+                onChange={setSize}
+                variant="field"
+              />
+            </div>
+          )}
 
           <fieldset className={styles.optionGroup}>
             <legend>Metal Purity: <strong>{purity}</strong></legend>
             <div className={styles.sizeOptions}>
-              {purities.map((item) => (
+              {availablePurities.map((item) => (
                 <button
                   type="button"
                   key={item}
@@ -826,24 +890,24 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
             </div>
           </fieldset>
 
-          <fieldset className={styles.optionGroup}>
-            <legend>Diamond Clarity: <strong>{clarity}</strong></legend>
-            <div className={styles.sizeOptions}>
-              {clarities.map((item) => (
-                <button
-                  type="button"
-                  key={item}
-                  className={clarity === item ? styles.selectedSize : ""}
-                  aria-pressed={clarity === item}
-                  onClick={() => setClarity(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <p className={styles.detailPrice}>{formatUsd(activeProduct.price)}</p>
+          {supportsDiamondClarity && (
+            <fieldset className={styles.optionGroup}>
+              <legend>Diamond Clarity: <strong>{clarity}</strong></legend>
+              <div className={styles.sizeOptions}>
+                {availableClarities.map((item) => (
+                  <button
+                    type="button"
+                    key={item}
+                    className={clarity === item ? styles.selectedSize : ""}
+                    aria-pressed={clarity === item}
+                    onClick={() => setClarity(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           <div className={styles.purchaseRow}>
             <div className={styles.quantity} aria-label="Quantity">
@@ -857,11 +921,11 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
               onClick={() => {
                 addItem(
                   {
-                    id: `${activeProduct.slug}-${metal.toLowerCase().replaceAll(" ", "-")}-${purity.toLowerCase()}-${clarity.toLowerCase()}-size-${size}`,
+                    id: cartVariantId,
                     name: activeProduct.name,
                     price: activeProduct.price,
                     image: gallery[0].src,
-                    variant: `${metal} · ${purity} · ${clarity} · US ${size}`,
+                    variant: selectedVariantSummary.join(" · "),
                     filter: activeFilter,
                   },
                   quantity,
@@ -879,25 +943,16 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
               <span>WhatsApp</span>
             </a>
           </div>
-          {added && <p className={styles.cartNotice} role="status">{activeProduct.name} ({metal}, {purity}, {clarity}, US {size}) has been added to your cart.</p>}
+          {added && <p className={styles.cartNotice} role="status">{activeProduct.name} ({selectedVariantSummary.join(", ")}) has been added to your cart.</p>}
 
           <p className={styles.detailsHeading}>Description &amp; Details</p>
           <div className={styles.accordions}>
             <details>
               <summary>PRODUCT DETAILS</summary>
               <dl>
-                <div><dt>Metal</dt><dd>{metal}</dd></div>
-                <div><dt>Metal Purity</dt><dd>{purity}</dd></div>
-                <div><dt>Diamond Clarity</dt><dd>{clarity}</dd></div>
-                <div><dt>Stone</dt><dd>Brilliant cut diamond</dd></div>
-                <div><dt>Ring size</dt><dd>US {size}</dd></div>
-                <div><dt>Ring total weight</dt><dd>4.08 gm</dd></div>
-                <div><dt>Total diamond weight</dt><dd>5.06 ct</dd></div>
-                <div><dt>Center stone weight</dt><dd>3.00 ct</dd></div>
-                <div><dt>Total number of diamonds</dt><dd>45</dd></div>
-                <div><dt>Ring width</dt><dd>6.85 mm</dd></div>
-                <div><dt>Ring length</dt><dd>21.05 mm</dd></div>
-                <div><dt>Reference</dt><dd>OH-ESR-018</dd></div>
+                {productDetailRows.map((row) => (
+                  <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>
+                ))}
               </dl>
             </details>
             <details>
@@ -906,7 +961,7 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
             </details>
             <details id="size-guide">
               <summary>SIZING GUIDE</summary>
-              <p>Measure the inner diameter of an existing ring that fits comfortably, or book an appointment for a complimentary sizing check.</p>
+              <p>{sizingGuideCopy}</p>
             </details>
             <details>
               <summary>FREE 30-DAY RETURNS</summary>
@@ -1406,7 +1461,7 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
             {recommendedProducts.map((product) => (
               <Link
                 className={styles.productCard}
-                href={product.slug === "eternal-solis-ring" ? "/products/eternal-solis-ring" : `/products/eternal-solis-ring?item=${product.slug}`}
+                href={getProductHref(product.slug)}
                 key={product.slug}
               >
                 <div className={styles.productImage}>

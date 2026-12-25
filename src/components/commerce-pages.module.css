@@ -53,9 +53,11 @@
 .searchForm button { border:0; background:transparent; cursor:pointer; color:var(--wine,#551629); font:11px var(--sans,sans-serif); letter-spacing:.1em; text-transform:uppercase; }
 .resultsHead { display:flex; justify-content:space-between; align-items:baseline; margin:36px 0 16px; color:var(--muted,#806f71); font:12px var(--sans,sans-serif); }
 .resultsGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
-.resultCard { min-width:0; border:1px solid #eee5db; background:#fffdf9; }
-.resultPhoto { position:relative; aspect-ratio:4/5; overflow:hidden; background:#f0e8dd; }
-.resultInfo { padding:13px; }
+.resultCard { display:flex; flex-direction:column; min-width:0; border:1px solid #eee5db; background:#fffdf9; }
+.resultPhoto { display:block; position:relative; width:100%; aspect-ratio:1/1; overflow:hidden; background:#f7f3ed; }
+.resultPhoto img { object-fit:cover; transition:transform .5s ease; }
+.resultCard:hover .resultPhoto img { transform:scale(1.03); }
+.resultInfo { flex:1; display:flex; flex-direction:column; padding:13px; }
 .resultInfo h2 { font:17px/1.2 var(--serif,Georgia,serif); margin:0 0 7px; }
 .resultInfo p { color:var(--muted,#806f71); font:12px var(--sans,sans-serif); margin:0; }
 .resultActions { display:flex; gap:8px; margin-top:12px; }
@@ -63,4 +65,4 @@
 .resultActions a:hover, .resultActions button:hover { background:#f3ece4; }
 @media (max-width:900px) { .categoryGrid { grid-template-columns:repeat(3,1fr); } .layout { grid-template-columns:1fr 290px; gap:20px; } .resultsGrid { grid-template-columns:repeat(3,1fr); } }
 @media (max-width:640px) { .wrap { width:calc(100% - 32px); padding:20px 0 60px; } .intro { padding:46px 0 32px; } .categoryGrid { grid-template-columns:repeat(2,1fr); gap:12px; } .featureGrid { grid-template-columns:1fr; } .featureCard { min-height:230px; } .sectionHead { margin-top:52px; } .layout { grid-template-columns:1fr; } .summary { position:static; } .cartRow { grid-template-columns:88px minmax(0,1fr); gap:14px; } .cartRow > strong { grid-column:2; } .resultsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .resultInfo { padding:10px; } .resultInfo h2 { font-size:15px; } .resultActions { flex-direction:column; } }
-@media (prefers-reduced-motion: reduce) { .categoryImage img,.featureImage img { transition:none; } }
+@media (prefers-reduced-motion: reduce) { .categoryImage img,.featureImage img,.resultPhoto img { transition:none; } }

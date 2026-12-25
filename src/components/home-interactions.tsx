@@ -393,7 +393,7 @@ export function FeaturedCarousel() {
 }
 
 const bestSellerShowcase = {
-  href: "/rings",
+  href: "/best-selling-jewelry",
   featureImage: "/assets/products/image03-gold-ring-and-hoop-portrait.png",
   featureAlt: "Model wearing gold solitaire ring and hoop earrings",
   products: [
@@ -409,42 +409,42 @@ const bestSellerShowcase = {
       price: "From $670",
       image: "/assets/megamenu/rings-eternity.jpg",
       alt: "Full-circle diamond eternity band ring",
-      href: "/products/eternal-solis-ring?item=celeste-diamond-eternity-band",
+      href: "/products/celeste-diamond-eternity-band",
     },
     {
       name: "Emerald Ribbed Statement Ring",
       price: "From $850",
       image: "/assets/megamenu/rings-fashion.jpg",
       alt: "Sculptural gold and emerald gemstone fashion ring",
-      href: "/products/eternal-solis-ring?item=emerald-ribbed-statement-ring",
+      href: "/products/emerald-ribbed-statement-ring",
     },
     {
       name: "Toi Et Moi Duo Ring",
       price: "From $750",
       image: "/assets/megamenu/rings-toi-et-moi.jpg",
       alt: "18k gold Toi et Moi emerald and pear diamond ring",
-      href: "/products/eternal-solis-ring?item=toi-et-moi-duo-ring",
+      href: "/products/toi-et-moi-duo-ring",
     },
     {
       name: "Lumière Diamond Tennis Necklace",
       price: "From $1,570",
       image: "/assets/megamenu/necklaces-tennis.jpg",
       alt: "Diamond tennis necklace in 18k gold",
-      href: "/necklaces?category=tennis-necklaces",
+      href: "/necklaces/tennis-necklaces",
     },
     {
       name: "Solis Round Solitaire Pendant",
       price: "From $410",
       image: "/assets/megamenu/necklaces-solitaire-pendant.jpg",
       alt: "Fine gold chain with round solitaire diamond pendant",
-      href: "/necklaces?category=solitaire-pendant-necklaces",
+      href: "/necklaces/solitaire-pendant-necklaces",
     },
     {
       name: "Pavé Diamond Tennis Bracelet",
       price: "From $1,000",
       image: "/assets/megamenu/bracelets-tennis.jpg",
       alt: "18k gold round-diamond tennis bracelet",
-      href: "/bracelets?category=tennis-bracelets",
+      href: "/bracelets/tennis-bracelets",
     },
     {
       name: "Diamond Floral Stud Earrings",

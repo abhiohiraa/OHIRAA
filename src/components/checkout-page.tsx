@@ -102,7 +102,7 @@ export default function CheckoutPage() {
             </div>
             {reviewReady && <section id="checkout-review" className={styles.reviewNotice} aria-live="polite"><span className={styles.reviewIcon} aria-hidden="true">✓</span><div><h2>Details ready to review</h2><p>{notice}</p></div></section>}
           </form>
-          <footer className={styles.footerLinks}><Link href="/policies">Shipping &amp; returns</Link><Link href="/policies">Privacy</Link><a href="mailto:support@ohira.com">Need help?</a></footer>
+          <footer className={styles.footerLinks}><Link href="/policies#delivery-and-returns">Shipping &amp; returns</Link><Link href="/policies#privacy-policy">Privacy</Link><a href="mailto:support@ohira.com">Need help?</a></footer>
         </section>
 
         <aside className={styles.summary} aria-label="Order summary">

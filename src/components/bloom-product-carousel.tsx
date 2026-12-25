@@ -25,7 +25,7 @@ const products: BloomProduct[] = [
     category: "Ring",
     price: 1760,
     image: "/assets/lookbook/bloom/image-4.png",
-    href: "/products/eternal-solis-ring?item=marquise-petal-diamond-ring",
+    href: "/products/marquise-petal-diamond-ring",
     metal: "White Gold",
   },
   {
@@ -34,7 +34,7 @@ const products: BloomProduct[] = [
     category: "Earrings",
     price: 1760,
     image: "/assets/lookbook/bloom/image-13.png",
-    href: "/earrings?category=stud-earrings",
+    href: "/earrings/stud-earrings",
     metal: "White Gold",
   },
   {
@@ -43,7 +43,7 @@ const products: BloomProduct[] = [
     category: "Necklace",
     price: 1680,
     image: "/assets/lookbook/bloom/image-6.png",
-    href: "/necklaces?category=statement-necklaces",
+    href: "/necklaces/statement-necklaces",
     metal: "White Gold",
   },
   {
@@ -52,7 +52,7 @@ const products: BloomProduct[] = [
     category: "Ring",
     price: 1760,
     image: "/assets/lookbook/bloom/image-14.png",
-    href: "/products/eternal-solis-ring?item=bloom-cluster-diamond-ring",
+    href: "/products/bloom-cluster-diamond-ring",
     metal: "White Gold",
   },
 ];

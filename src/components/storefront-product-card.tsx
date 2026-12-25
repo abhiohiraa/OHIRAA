@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { formatUsd } from "@/lib/currency";
 import { CollectionWishlistButton } from "./collection-wishlist-button";
 import styles from "./product-pages.module.css";
@@ -16,32 +17,53 @@ export type StorefrontProductCardItem = {
 export function StorefrontProductCard({
   product,
   wishlistPrefix = "product",
+  wishlistItemId,
   priority = false,
+  hoverActions,
 }: {
   product: StorefrontProductCardItem;
   wishlistPrefix?: string;
+  wishlistItemId?: string;
   priority?: boolean;
+  hoverActions?: ReactNode;
 }) {
+  const resolvedWishlistId = wishlistItemId ?? `${wishlistPrefix}:${product.id}`;
+
   return (
-    <article className={`${styles.productCard} ${styles.collectionCardShell}`}>
-      <Link className={styles.collectionCardLink} href={product.href}>
-        <div className={styles.productImage}>
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            sizes="(max-width: 650px) 47vw, (max-width: 1000px) 31vw, 23vw"
-            priority={priority}
-            className={product.studio ? styles.studioImage : undefined}
-          />
-        </div>
+    <article
+      className={`${styles.productCard} ${styles.collectionCardShell} ${hoverActions ? styles.cardWithHoverActions : ""}`}
+    >
+      <div className={styles.cardMediaShell}>
+        <Link className={styles.cardImageLink} href={product.href} aria-label={product.name}>
+          <div className={styles.productImage}>
+            <Image
+              src={product.image}
+              alt={product.name}
+              fill
+              sizes="(max-width: 650px) 47vw, (max-width: 1000px) 31vw, 23vw"
+              priority={priority}
+              className={product.studio ? styles.studioImage : undefined}
+            />
+          </div>
+        </Link>
+        {hoverActions && (
+          <div className={styles.cardHoverOverlay}>
+            <div className={styles.cardHoverActions}>{hoverActions}</div>
+          </div>
+        )}
+      </div>
+
+      <Link className={styles.cardMetaLink} href={product.href}>
         <span className={styles.productName}>{product.name}</span>
         {product.price !== undefined && <span className={styles.productPrice}>{formatUsd(product.price)}</span>}
       </Link>
+
+      {hoverActions && <div className={styles.cardTouchActions}>{hoverActions}</div>}
+
       {product.price !== undefined && (
         <CollectionWishlistButton
           item={{
-            id: `${wishlistPrefix}:${product.id}`,
+            id: resolvedWishlistId,
             name: product.name,
             price: product.price,
             image: product.image,

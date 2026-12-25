@@ -142,10 +142,10 @@ export function CollectionsTopSection() {
 }
 
 export function CollectionsBottomSection() {
-  return <section className="collections-grid collections-grid-bottom" aria-label="Signature diamond collections">
+  return <CollectionReveal><section className="collections-grid collections-grid-bottom" aria-label="Signature diamond collections">
     <Link href="/customized-stud-earrings" className="collection-tile light-tile"><DesignImage alt="Customized stud earrings" src="/assets/collections/customized-stud-earrings-diamond-shape-options.png" fit="contain" /><span className="tile-caption">CUSTOMIZED STUD EARRINGS</span><span className="tile-subcaption">FIND YOUR PERFECT PAIR</span></Link>
     <Link href="/jewellery-display" className="collection-tile dark-blue-tile"><DesignImage alt="Jewellery display with blue ring tray" src="/assets/collections/jewelry-display-blue-ring-tray.png" /></Link>
-  </section>;
+  </section></CollectionReveal>;
 }
 
 const galleryItems = [
@@ -167,10 +167,10 @@ export function CircularGallerySection() {
 }
 
 export function AppointmentSection() {
-  return <section className="appointment">
+  return <CollectionReveal><section className="appointment">
     <DesignImage alt="Model wearing diamond and emerald jewellery" src="/assets/appointment/appointment-feature.png" className="appointment-image" sizes="(max-width: 640px) 100vw, 50vw" />
     <div className="appointment-copy"><h2>Book an Appointment</h2><p>Whether for a private shopping experience, custom design, or expert advice, we’re here to assist you.</p><Link className="appointment-button" href="/contact?topic=appointment">Book an Appointment <span aria-hidden="true">→</span></Link></div>
-  </section>;
+  </section></CollectionReveal>;
 }
 
 export function TestimonialsSection() {

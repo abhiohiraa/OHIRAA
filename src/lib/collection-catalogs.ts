@@ -1,14 +1,109 @@
+import {
+  resolveJewelleryTypeFromHierarchy,
+  type JewelleryType,
+  type ProductSpecifications,
+  type ProductVariantOptions,
+} from "./product-attributes";
+import {
+  getCategoryHref,
+  getProductHref,
+  getSubcategoryHref,
+  getSubcategoryLabel,
+  isCollectionSlug,
+  resolveSubcategorySlug,
+} from "./subcategory-routes";
+
 export type CollectionSlug = "rings" | "necklaces" | "bracelets" | "earrings" | "for-him";
+
+export type CollectionAttributeGroup = {
+  key: string;
+  title: string;
+  options: string[];
+  inputType?: "checkbox" | "radio";
+};
+
+export type ProductCategoryAssignment = {
+  category: CollectionSlug;
+  subcategory?: string;
+};
 
 export type CollectionProduct = {
   slug: string;
   name: string;
   price: number;
+  compareAtPrice?: number;
   category: string;
   image: string;
   studio: boolean;
   collectionSlug?: CollectionSlug;
+  primaryCategory?: CollectionSlug;
+  primarySubcategory?: string;
+  jewelleryType?: JewelleryType;
+  additionalCategories?: ProductCategoryAssignment[];
+  specifications?: ProductSpecifications;
+  variantOptions?: ProductVariantOptions;
+  attributes?: Partial<Record<string, string[]>>;
 };
+
+export const sharedCollectionAttributeGroups: CollectionAttributeGroup[] = [
+  { key: "occasion", title: "Occasion", options: ["bridal", "daily-wear", "evening", "festive", "gift", "office"] },
+  { key: "gender", title: "Gender", options: ["Men", "Women", "Unisex"], inputType: "radio" },
+  { key: "metal", title: "Metal", options: ["14kt", "18kt", "925-silver", "9kt", "gold", "silver"] },
+  { key: "stone", title: "Stone", options: ["baguette", "cushion", "emerald-cut", "heart", "marquise", "oval", "pear", "princess", "round"] },
+  { key: "metalType", title: "Metal Type", options: ["Gold", "Silver"] },
+  { key: "metalColor", title: "Metal Color", options: ["Rose", "White", "Yellow"] },
+  { key: "metalPurity", title: "Metal Purity", options: ["14KT", "18KT", "925 SILVER", "9KT"] },
+  { key: "gemstoneType", title: "Gemstone Type", options: ["Diamond", "Gemstone"] },
+  {
+    key: "gemstoneColor",
+    title: "Gemstone Color",
+    options: [
+      "Amethyst (Purple)",
+      "Aquamarine (Aqua Blue)",
+      "Citrine (Yellow)",
+      "Diamond (Blue)",
+      "Diamond (Green)",
+      "Diamond (Pink)",
+      "Diamond (White)",
+      "Diamond (Yellow)",
+      "Emerald (Green)",
+      "Onyx (Black)",
+      "Peridot (Parrot Green)",
+      "Ruby (Red)",
+      "Sapphire (Blue)",
+      "Sapphire (Pink)",
+    ],
+  },
+  { key: "gemstoneQuality", title: "Gemstone Quality", options: ["Laboratory Grown"] },
+  { key: "diamondQuality", title: "Diamond Quality", options: ["VVS-VS", "VS1", "VS2", "VVS1", "VVS2"] },
+  {
+    key: "stoneShape",
+    title: "Stone Shape",
+    options: [
+      "Asscher",
+      "Baguette",
+      "Calf",
+      "Emerald",
+      "Heart",
+      "Hexagon",
+      "Kite",
+      "Long Cushion",
+      "Long Radiant",
+      "Marquise",
+      "Octagon",
+      "Oval",
+      "Pear",
+      "Princess",
+      "Round",
+      "Shield",
+      "Square Cushion",
+      "Square Emerald",
+      "Square Radiant",
+      "Star",
+      "Trillion",
+    ],
+  },
+];
 
 export type CollectionPriceFilter = {
   label: string;
@@ -43,7 +138,30 @@ export function resolveCategoryFromParam(categories: string[], param?: string) {
 }
 
 export const ringCatalog: CollectionProduct[] = [
-  { slug: "eternal-solis-ring", name: "Eternal Solis Ring", price: 490, category: "Solitaire Rings", image: "megamenu/rings-solitaire.jpg", studio: true, collectionSlug: "rings" },
+  {
+    slug: "eternal-solis-ring",
+    name: "Eternal Solis Ring",
+    price: 490,
+    category: "Solitaire Rings",
+    image: "megamenu/rings-solitaire.jpg",
+    studio: true,
+    collectionSlug: "rings",
+    primaryCategory: "rings",
+    primarySubcategory: "solitaire-rings",
+    jewelleryType: "ring",
+    specifications: {
+      gross_weight: "4.08 gm",
+      total_diamond_weight: "5.06 ct",
+      center_stone_weight: "3.00 ct",
+      diamond_color: "D / E / F / G..Z",
+      diamond_count: 45,
+      diamond_shape: "Round / Pear / Princess / Emerald / Radiant / Heart / Marquise / Cushion / Baguette",
+      stone_setting: "Prong / Bezel / Pave / Halo / Hidden Halo / Cluster / Pressure / Micro Pave",
+      ring_width: "6.85 mm",
+      ring_length: "21.05 mm",
+      reference: "OH-ESR-018",
+    },
+  },
   { slug: "celeste-diamond-eternity-band", name: "Celeste Diamond Eternity Band", price: 670, category: "Eternity Bands", image: "megamenu/rings-eternity.jpg", studio: true, collectionSlug: "rings" },
   { slug: "emerald-ribbed-statement-ring", name: "Emerald Ribbed Statement Ring", price: 850, category: "Fashion Rings", image: "megamenu/rings-fashion.jpg", studio: true, collectionSlug: "rings" },
   { slug: "toi-et-moi-duo-ring", name: "Toi Et Moi Duo Ring", price: 750, category: "Toi Et Moi Rings", image: "megamenu/rings-toi-et-moi.jpg", studio: true, collectionSlug: "rings" },
@@ -58,7 +176,27 @@ export const ringCatalog: CollectionProduct[] = [
 ];
 
 export const necklaceCatalog: CollectionProduct[] = [
-  { slug: "aria-diamond-tennis-necklace", name: "Aria Diamond Tennis Necklace", price: 1280, category: "Tennis Necklaces", image: "megamenu/necklaces-tennis.jpg", studio: true, collectionSlug: "necklaces" },
+  {
+    slug: "aria-diamond-tennis-necklace",
+    name: "Aria Diamond Tennis Necklace",
+    price: 1280,
+    category: "Tennis Necklaces",
+    image: "megamenu/necklaces-tennis.jpg",
+    studio: true,
+    collectionSlug: "necklaces",
+    jewelleryType: "necklace",
+    specifications: {
+      gross_weight: "5.65 gm",
+      total_diamond_weight: "4.00 ct",
+      center_stone_weight: "2.50 ct",
+      diamond_color: "D / E / F / G..Z",
+      diamond_count: 30,
+      diamond_shape: "Round / Pear / Princess / Emerald / Radiant / Heart / Marquise / Cushion / Baguette",
+      stone_setting: "Prong / Bezel / Pave / Halo / Hidden Halo / Cluster / Pressure / Micro Pave",
+      necklace_length: "16 inches / 18 inches",
+      necklace_width: "15 mm",
+    },
+  },
   { slug: "solstice-triple-layered-necklace", name: "Solstice Triple-Layered Necklace", price: 760, category: "Layered Necklaces", image: "megamenu/necklaces-layered.jpg", studio: true, collectionSlug: "necklaces" },
   { slug: "celeste-solitaire-pendant-necklace", name: "Celeste Solitaire Pendant Necklace", price: 620, category: "Solitaire Pendant Necklaces", image: "megamenu/necklaces-solitaire-pendant.jpg", studio: true, collectionSlug: "necklaces" },
   { slug: "atelier-pave-initial-pendant", name: "Atelier Pavé Initial Pendant", price: 440, category: "Initial Pendant Necklaces", image: "megamenu/necklaces-initial-pendant.jpg", studio: true, collectionSlug: "necklaces" },
@@ -73,7 +211,27 @@ export const necklaceCatalog: CollectionProduct[] = [
 ];
 
 export const braceletCatalog: CollectionProduct[] = [
-  { slug: "eternal-round-diamond-tennis-bracelet", name: "Eternal Round Diamond Tennis Bracelet", price: 1150, category: "Tennis Bracelets", image: "megamenu/bracelets-tennis.jpg", studio: true, collectionSlug: "bracelets" },
+  {
+    slug: "eternal-round-diamond-tennis-bracelet",
+    name: "Eternal Round Diamond Tennis Bracelet",
+    price: 1150,
+    category: "Tennis Bracelets",
+    image: "megamenu/bracelets-tennis.jpg",
+    studio: true,
+    collectionSlug: "bracelets",
+    jewelleryType: "bracelet",
+    specifications: {
+      gross_weight: "10 gm",
+      total_diamond_weight: "7 ct",
+      center_stone_weight: "3 ct",
+      diamond_color: "D / E / F / G..Z",
+      diamond_count: 35,
+      diamond_shape: "Round / Pear / Princess / Emerald / Radiant / Heart / Marquise / Cushion / Baguette",
+      stone_setting: "Prong / Bezel / Pave / Halo / Hidden Halo / Cluster / Pressure / Micro Pave",
+      bracelet_length: "7 inches",
+      bracelet_width: "5 mm",
+    },
+  },
   { slug: "serene-twisted-gold-cuff", name: "Serene Twisted Gold Cuff", price: 680, category: "Cuff Bracelet / Bangles", image: "megamenu/bracelets-cuff.jpg", studio: true, collectionSlug: "bracelets" },
   { slug: "aurelia-curb-link-bracelet", name: "Aurelia Curb-Link Bracelet", price: 590, category: "Chain Bracelets", image: "megamenu/bracelets-chain.jpg", studio: true, collectionSlug: "bracelets" },
   { slug: "celestial-diamond-charm-bracelet", name: "Celestial Diamond Charm Bracelet", price: 640, category: "Charm Bracelets", image: "megamenu/bracelets-charm.jpg", studio: true, collectionSlug: "bracelets" },
@@ -88,7 +246,27 @@ export const braceletCatalog: CollectionProduct[] = [
 ];
 
 export const earringCatalog: CollectionProduct[] = [
-  { slug: "diamond-floral-stud-earrings", name: "Diamond Floral Stud Earrings", price: 300, category: "Stud Earrings", image: "megamenu/earrings-stud.jpg", studio: true, collectionSlug: "earrings" },
+  {
+    slug: "diamond-floral-stud-earrings",
+    name: "Diamond Floral Stud Earrings",
+    price: 300,
+    category: "Stud Earrings",
+    image: "megamenu/earrings-stud.jpg",
+    studio: true,
+    collectionSlug: "earrings",
+    jewelleryType: "earring",
+    specifications: {
+      gross_weight: "3 gm",
+      total_diamond_weight: "4 ct",
+      center_stone_weight: "2 ct/each",
+      diamond_color: "D / E / F / G..Z",
+      diamond_count: 2,
+      diamond_shape: "Round / Pear / Princess / Emerald / Radiant / Heart / Marquise / Cushion / Baguette",
+      stone_setting: "Prong / Bezel / Pave / Halo / Hidden Halo / Cluster / Pressure / Micro Pave",
+      earrings_length: "2 mm",
+      earrings_width: "2.5 mm",
+    },
+  },
   { slug: "gold-huggie-hoop-earrings", name: "Gold Huggie Hoop Earrings", price: 350, category: "Hoops & Huggies Earrings", image: "megamenu/earrings-hoops.jpg", studio: true, collectionSlug: "earrings" },
   { slug: "teardrop-drop-earrings", name: "Teardrop Drop Earrings", price: 390, category: "Drop & Dangle Earrings", image: "megamenu/earrings-drop.jpg", studio: true, collectionSlug: "earrings" },
   { slug: "knot-statement-earrings", name: "Knot Statement Earrings", price: 430, category: "Cocktail & Statement Earrings", image: "megamenu/earrings-cocktail.jpg", studio: true, collectionSlug: "earrings" },
@@ -103,7 +281,27 @@ export const earringCatalog: CollectionProduct[] = [
 ];
 
 export const forHimCatalog: CollectionProduct[] = [
-  { slug: "sovereign-onyx-signet-ring", name: "Sovereign Onyx Signet Ring", price: 690, category: "Rings", image: "megamenu/him-rings.jpg", studio: true, collectionSlug: "for-him" },
+  {
+    slug: "sovereign-onyx-signet-ring",
+    name: "Sovereign Onyx Signet Ring",
+    price: 690,
+    category: "Rings",
+    image: "megamenu/him-rings.jpg",
+    studio: true,
+    collectionSlug: "for-him",
+    jewelleryType: "ring",
+    specifications: {
+      gross_weight: "4.08 gm",
+      total_diamond_weight: "5.06 ct",
+      center_stone_weight: "3.00 ct",
+      diamond_color: "D / E / F / G..Z",
+      diamond_count: 45,
+      diamond_shape: "Round / Pear / Princess / Emerald / Radiant / Heart / Marquise / Cushion / Baguette",
+      stone_setting: "Prong / Bezel / Pave / Halo / Hidden Halo / Cluster / Pressure / Micro Pave",
+      ring_width: "6.85 mm",
+      ring_length: "21.05 mm",
+    },
+  },
   { slug: "valour-gold-dog-tag-chain", name: "Valour Gold Dog-Tag Chain", price: 880, category: "Chains & Pendants", image: "megamenu/him-chains-pendants.jpg", studio: true, collectionSlug: "for-him" },
   { slug: "monarch-gold-link-bracelet", name: "Monarch Gold Link Bracelet", price: 940, category: "Bracelets", image: "megamenu/him-bracelets.jpg", studio: true, collectionSlug: "for-him" },
   { slug: "meridian-gold-dress-watch", name: "Meridian Gold Dress Watch", price: 2450, category: "Watches", image: "megamenu/him-watches.jpg", studio: true, collectionSlug: "for-him" },
@@ -162,7 +360,96 @@ export const allCollectionProducts: CollectionProduct[] = [
   ...forHimCatalog,
 ];
 
+export type BreadcrumbItem = {
+  name: string;
+  path: string;
+};
+
+export function findExactProductBySlug(slug: string): CollectionProduct | undefined {
+  return allCollectionProducts.find((item) => item.slug === slug);
+}
+
 export function findProductBySlug(slug?: string): CollectionProduct {
   if (!slug) return ringCatalog[0];
-  return allCollectionProducts.find((item) => item.slug === slug) ?? ringCatalog[0];
+  return findExactProductBySlug(slug) ?? ringCatalog[0];
+}
+
+export function getProductPrimaryHierarchy(product: CollectionProduct): {
+  categorySlug?: CollectionSlug;
+  categoryLabel?: string;
+  subcategorySlug?: string;
+  subcategoryLabel?: string;
+} {
+  const candidateCategory = product.primaryCategory ?? product.collectionSlug;
+  if (!candidateCategory || !isCollectionSlug(candidateCategory)) {
+    return {};
+  }
+
+  const categoryLabel = collectionLabels[candidateCategory];
+
+  if (product.primarySubcategory) {
+    const exactSubLabel = getSubcategoryLabel(candidateCategory, product.primarySubcategory);
+    if (exactSubLabel) {
+      return {
+        categorySlug: candidateCategory,
+        categoryLabel,
+        subcategorySlug: product.primarySubcategory,
+        subcategoryLabel: exactSubLabel,
+      };
+    }
+    return {
+      categorySlug: candidateCategory,
+      categoryLabel,
+    };
+  }
+
+  const resolvedSubSlug = resolveSubcategorySlug(candidateCategory, product.category);
+  const resolvedSubLabel = resolvedSubSlug
+    ? getSubcategoryLabel(candidateCategory, resolvedSubSlug)
+    : undefined;
+
+  if (resolvedSubSlug && resolvedSubLabel) {
+    return {
+      categorySlug: candidateCategory,
+      categoryLabel,
+      subcategorySlug: resolvedSubSlug,
+      subcategoryLabel: resolvedSubLabel,
+    };
+  }
+
+  return {
+    categorySlug: candidateCategory,
+    categoryLabel,
+  };
+}
+
+export function resolveProductJewelleryType(
+  product: CollectionProduct,
+): JewelleryType | undefined {
+  if (product.jewelleryType) return product.jewelleryType;
+  const { categorySlug, subcategorySlug } = getProductPrimaryHierarchy(product);
+  return resolveJewelleryTypeFromHierarchy(categorySlug, subcategorySlug);
+}
+
+/**
+ * Fixed product breadcrumb driven strictly by the product's primary category
+ * and primary subcategory (never referrer, browsing history, or query params).
+ */
+export function getProductBreadcrumbItems(product: CollectionProduct): BreadcrumbItem[] {
+  const items: BreadcrumbItem[] = [{ name: "Home", path: "/" }];
+  const { categorySlug, categoryLabel, subcategorySlug, subcategoryLabel } =
+    getProductPrimaryHierarchy(product);
+
+  if (categorySlug && categoryLabel) {
+    items.push({ name: categoryLabel, path: getCategoryHref(categorySlug) });
+    if (subcategorySlug && subcategoryLabel) {
+      items.push({
+        name: subcategoryLabel,
+        path: getSubcategoryHref(categorySlug, subcategorySlug),
+      });
+    }
+  }
+
+  items.push({ name: product.name, path: getProductHref(product.slug) });
+  return items;
 }

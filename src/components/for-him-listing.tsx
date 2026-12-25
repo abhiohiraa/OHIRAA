@@ -1,9 +1,11 @@
 "use client";
 
-import { forHimCatalog } from "@/lib/collection-catalogs";
+import { forHimCatalog, sharedCollectionAttributeGroups } from "@/lib/collection-catalogs";
 import { CollectionListing } from "./collection-listing";
 
 export { forHimCatalog };
+
+const forHimAttributeGroups = sharedCollectionAttributeGroups.filter((group) => group.key !== "gender");
 
 const categories = [
   "All",
@@ -39,6 +41,7 @@ export function ForHimListing({ initialCategory }: { initialCategory?: string })
       }}
       categories={categories}
       priceFilters={priceFilters}
+      attributeGroups={forHimAttributeGroups}
       products={forHimCatalog}
       searchPlaceholder="Search men's jewellery..."
       emptyNoun="pieces"

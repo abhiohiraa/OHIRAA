@@ -17,13 +17,6 @@ const categories = [
   "Mangalsutra",
 ];
 
-const priceFilters = [
-  { label: "All Prices", value: "all" },
-  { label: "Under $650", value: "under-650", max: 649.99 },
-  { label: "$650 – $1,150", value: "650-1150", min: 650, max: 1150 },
-  { label: "Above $1,150", value: "above-1150", min: 1150.01 },
-];
-
 export function NecklacesListing({ initialCategory }: { initialCategory?: string }) {
   return (
     <CollectionListing
@@ -39,7 +32,6 @@ export function NecklacesListing({ initialCategory }: { initialCategory?: string
         imageAlt: "18K yellow gold diamond tennis necklace and solitaire pendant draped on deep burgundy velvet",
       }}
       categories={categories}
-      priceFilters={priceFilters}
       products={necklaceCatalog}
       searchPlaceholder="Search necklaces..."
       emptyNoun="necklaces"

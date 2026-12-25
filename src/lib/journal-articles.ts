@@ -52,19 +52,19 @@ const signatureRings: JournalProductPick[] = [
   },
   {
     name: "Celeste Diamond Eternity Band",
-    href: "/products/eternal-solis-ring?item=celeste-diamond-eternity-band",
+    href: "/products/celeste-diamond-eternity-band",
     image: "/assets/megamenu/rings-eternity.jpg",
     alt: "Celeste Diamond Eternity Band",
   },
   {
     name: "Emerald Ribbed Statement Ring",
-    href: "/products/eternal-solis-ring?item=emerald-ribbed-statement-ring",
+    href: "/products/emerald-ribbed-statement-ring",
     image: "/assets/megamenu/rings-fashion.jpg",
     alt: "Emerald Ribbed Statement Ring",
   },
   {
     name: "Toi Et Moi Duo Ring",
-    href: "/products/eternal-solis-ring?item=toi-et-moi-duo-ring",
+    href: "/products/toi-et-moi-duo-ring",
     image: "/assets/megamenu/rings-toi-et-moi.jpg",
     alt: "Toi Et Moi Duo Ring",
   },
@@ -73,25 +73,25 @@ const signatureRings: JournalProductPick[] = [
 const signatureEarrings: JournalProductPick[] = [
   {
     name: "Diamond Floral Stud Earrings",
-    href: "/collections/earrings",
+    href: "/earrings",
     image: "/assets/megamenu/earrings-stud.jpg",
     alt: "Diamond Floral Stud Earrings",
   },
   {
     name: "Gold Huggie Hoop Earrings",
-    href: "/collections/earrings",
+    href: "/earrings",
     image: "/assets/megamenu/earrings-hoops.jpg",
     alt: "Gold Huggie Hoop Earrings",
   },
   {
     name: "Teardrop Drop Earrings",
-    href: "/collections/earrings",
+    href: "/earrings",
     image: "/assets/megamenu/earrings-drop.jpg",
     alt: "Teardrop Drop Earrings",
   },
   {
     name: "Knot Statement Earrings",
-    href: "/collections/earrings",
+    href: "/earrings",
     image: "/assets/megamenu/earrings-cocktail.jpg",
     alt: "Knot Statement Earrings",
   },
