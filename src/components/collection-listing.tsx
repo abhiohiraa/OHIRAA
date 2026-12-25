@@ -27,11 +27,10 @@ import {
 } from "@/lib/subcategory-routes";
 import { CollectionFilterDrawer } from "./collection-filter-drawer";
 import { CollectionGridPoster, CollectionHeroPoster } from "./collection-hero-poster";
+import { PolicySummarySection } from "./policy-summary-section";
 import { StorefrontProductCard } from "./storefront-product-card";
 import { ThemedSelect, type SelectOption } from "./themed-select";
 import styles from "./product-pages.module.css";
-
-const PAGE_SIZE = 12;
 
 const sortOptions: SelectOption[] = [
   { value: "featured", label: "Sort by" },
@@ -160,12 +159,10 @@ export function CollectionListing({
     getServerLocationSearchSnapshot,
   );
 
-  const { search, sort, priceFilter, page, selectedAttributes } = useMemo(() => {
+  const { search, sort, priceFilter, selectedAttributes } = useMemo(() => {
     const params = new URLSearchParams(locationSearch);
     const urlSort = normalizeSortValue(params.get("sort"));
     const urlQuery = params.get("q") ?? "";
-    const parsedPage = Number.parseInt(params.get("page") ?? "1", 10);
-    const validPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
     if (useDynamicFilters) {
       const parsedDynamic = parseFilterSearchParams(locationSearch, resolvedFilterGroups);
@@ -173,7 +170,6 @@ export function CollectionListing({
         search: urlQuery,
         sort: urlSort,
         priceFilter: "all",
-        page: validPage,
         selectedAttributes: parsedDynamic,
       };
     }
@@ -190,7 +186,7 @@ export function CollectionListing({
         .filter((v) => group.options.includes(v));
       if (values.length > 0) parsedLegacy[group.key] = values;
     }
-    return { search: urlQuery, sort: urlSort, priceFilter: validPrice, page: validPage, selectedAttributes: parsedLegacy };
+    return { search: urlQuery, sort: urlSort, priceFilter: validPrice, selectedAttributes: parsedLegacy };
   }, [locationSearch, useDynamicFilters, resolvedFilterGroups, priceFilters, attributeGroups]);
 
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -214,7 +210,6 @@ export function CollectionListing({
       nextPrice: string,
       nextSearch: string,
       nextAttributes: Record<string, string[]>,
-      nextPage: number,
       targetGroups: { key: string; options: { value: string }[] }[],
     ) => {
       const params = new URLSearchParams();
@@ -233,8 +228,6 @@ export function CollectionListing({
         const vals = (nextAttributes[group.key] ?? []).filter((v) => valid.has(v));
         if (vals.length > 0) params.set(group.key, vals.join(","));
       }
-
-      if (nextPage > 1) params.set("page", String(nextPage));
 
       const qs = params.toString();
       return qs ? `?${qs}` : "";
@@ -256,9 +249,8 @@ export function CollectionListing({
       nextPrice: string,
       nextSearch: string,
       nextAttributes: Record<string, string[]>,
-      nextPage = 1,
     ) => {
-      const qs = buildFilterQuery(nextSort, nextPrice, nextSearch, nextAttributes, nextPage, activeGroupTargets);
+      const qs = buildFilterQuery(nextSort, nextPrice, nextSearch, nextAttributes, activeGroupTargets);
       const nextUrl = `${window.location.pathname}${qs}`;
       window.history.replaceState(null, "", nextUrl);
       window.dispatchEvent(new Event(URL_QUERY_CHANGE_EVENT));
@@ -429,7 +421,7 @@ export function CollectionListing({
   const handleRemoveChip = useCallback(
     (chip: (typeof activeChips)[number]) => {
       if (chip.isLegacyPrice) {
-        syncQueryInUrl(sort, "all", search, selectedAttributes, 1);
+        syncQueryInUrl(sort, "all", search, selectedAttributes);
         return;
       }
       const existing = selectedAttributes[chip.groupKey] ?? [];
@@ -437,33 +429,27 @@ export function CollectionListing({
       const nextAttributes = { ...selectedAttributes };
       if (nextValues.length > 0) nextAttributes[chip.groupKey] = nextValues;
       else delete nextAttributes[chip.groupKey];
-      syncQueryInUrl(sort, priceFilter, search, nextAttributes, 1);
+      syncQueryInUrl(sort, priceFilter, search, nextAttributes);
     },
     [selectedAttributes, sort, priceFilter, search, syncQueryInUrl],
   );
 
   const handleClearAll = useCallback(() => {
-    syncQueryInUrl(sort, "all", "", {}, 1);
+    syncQueryInUrl(sort, "all", "", {});
   }, [sort, syncQueryInUrl]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const paginatedProducts = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const showFirstPoster =
     Boolean(posters[0]) &&
     category === "All" &&
     !search.trim() &&
     activeFilterCount === 0 &&
-    currentPage === 1 &&
-    paginatedProducts.length >= 8;
+    filtered.length >= 8;
   const showSecondPoster =
     Boolean(posters[1]) &&
     category === "All" &&
     !search.trim() &&
     activeFilterCount === 0 &&
-    currentPage === 1 &&
-    paginatedProducts.length >= 12;
+    filtered.length >= 12;
 
   const renderCard = (product: CollectionProduct, index: number) => {
     const href = getProductHref(product.slug);
@@ -546,7 +532,7 @@ export function CollectionListing({
           <input
             value={search}
             onChange={(event) => {
-              syncQueryInUrl(sort, priceFilter, event.target.value, selectedAttributes, 1);
+              syncQueryInUrl(sort, priceFilter, event.target.value, selectedAttributes);
             }}
             placeholder={searchPlaceholder}
           />
@@ -559,7 +545,7 @@ export function CollectionListing({
             options={curatedPath ? sortOptions.map((option) => option.value === "featured" ? { ...option, label: "Best Selling" } : option) : sortOptions}
             value={sort}
             onChange={(nextSort) => {
-              syncQueryInUrl(nextSort, priceFilter, search, selectedAttributes, 1);
+              syncQueryInUrl(nextSort, priceFilter, search, selectedAttributes);
             }}
             variant="inline"
           />
@@ -620,7 +606,7 @@ export function CollectionListing({
           const targetGroups = useDynamicFilters
             ? draftResolvedGroups.map((g) => ({ key: g.key, options: g.options }))
             : attributeGroups.map((g) => ({ key: g.key, options: g.options.map((v) => ({ value: v })) }));
-          const nextQuery = buildFilterQuery(sort, draftPriceFilter, search, draftAttributes, 1, targetGroups);
+          const nextQuery = buildFilterQuery(sort, draftPriceFilter, search, draftAttributes, targetGroups);
           if (draftCategory !== category) {
             const targetPath = curatedPath
               ? (draftCategory === "All" ? curatedPath : `${curatedPath}/${slugifyCategory(draftCategory)}`)
@@ -635,11 +621,11 @@ export function CollectionListing({
       />
 
       <section className={styles.productGrid} aria-label={collectionName}>
-        {paginatedProducts.slice(0, 6).map((product, index) => renderCard(product, index))}
+        {filtered.slice(0, 6).map((product, index) => renderCard(product, index))}
         {showFirstPoster && <CollectionGridPoster {...posters[0]} />}
-        {paginatedProducts.slice(6, 10).map((product, index) => renderCard(product, index + 6))}
+        {filtered.slice(6, 10).map((product, index) => renderCard(product, index + 6))}
         {showSecondPoster && <CollectionGridPoster {...posters[1]} />}
-        {paginatedProducts.slice(10).map((product, index) => renderCard(product, index + 10))}
+        {filtered.slice(10).map((product, index) => renderCard(product, index + 10))}
         {!filtered.length && (
           <div className={styles.emptyWrap}>
             <p className={styles.empty}>
@@ -654,27 +640,7 @@ export function CollectionListing({
         )}
       </section>
 
-      {totalPages > 1 && (
-        <nav className={styles.pagination} aria-label="Collection pagination">
-          <button
-            type="button"
-            disabled={currentPage <= 1}
-            onClick={() => syncQueryInUrl(sort, priceFilter, search, selectedAttributes, currentPage - 1)}
-          >
-            Previous
-          </button>
-          <span>
-            Page {currentPage} of {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={currentPage >= totalPages}
-            onClick={() => syncQueryInUrl(sort, priceFilter, search, selectedAttributes, currentPage + 1)}
-          >
-            Next
-          </button>
-        </nav>
-      )}
+      <PolicySummarySection />
     </main>
   );
 }

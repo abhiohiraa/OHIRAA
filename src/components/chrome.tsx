@@ -14,9 +14,9 @@ import { policySlugByTitle } from "@/lib/policies";
 
 const links = ["Rings", "Necklaces", "Bracelets", "Earrings", "For Him", "Look Book"];
 const announcements = [
-  "Discover Fine Gold & Diamond Jewellery — Complimentary Insured Delivery",
-  "30% Off Selected Fine Jewellery — Limited Time Offer",
-  "Lifetime Exchange & Buyback Assurance — Certified Brilliance",
+  "Discover Fine Lab-Grown Diamond Jewellery — Crafted to Order",
+  "Custom & Made-to-Order Creations — Tailored to Agreed Specifications",
+  "Transparent Product Details & Confirmed Quotations Before Every Order",
 ];
 const priceRanges = [
   { label: "Under $270", value: "0-270" },
@@ -384,7 +384,7 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <FooterColumn title="Policies" links={["Terms & Conditions", "Privacy Policy", "Terms of Use", "Free & Secure Shipping", "Return Policy", "Lifetime Exchange", "Authenticity & Warranty", "Cancellation Policy", "Refund & Return"]} />
+      <FooterColumn title="Policies" links={["Privacy Policy", "Terms of Use", "Shipping & Delivery", "International Orders & Customs", "Returns, Refunds & Exchanges", "Order Modification & Cancellation", "Lab-Grown Diamonds Information", "Product Quality & Certification", "Jewellery Care & Maintenance"]} />
       <FooterColumn title="Customer Services" links={["About Our Company", "Contact Us", "FAQ"]} />
       <div className="footer-column">
         <h2>Contact Us</h2>

@@ -502,7 +502,7 @@ export function getProductSizeSelectorConfig(
 export function getSizingGuideText(jewelleryType?: JewelleryType): string {
   switch (jewelleryType) {
     case "ring":
-      return "Measure the inner diameter of an existing ring that fits comfortably, or book an appointment for a complimentary sizing check.";
+      return "Measure the inner diameter of an existing ring that fits comfortably, or book an appointment for a private sizing check.";
     case "necklace":
       return "Use a soft measuring tape around your neckline to match your preferred chain drop, or book an appointment for styling guidance.";
     case "bracelet":

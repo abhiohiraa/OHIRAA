@@ -8,7 +8,7 @@ export function AccountCertificatesView({ certificates }: { certificates: Certif
   return (
     <>
       <header className={styles.sectionHeader}>
-        <p className={styles.eyebrow}>Authenticity &amp; Documentation</p>
+        <p className={styles.eyebrow}>Quality &amp; Certification</p>
         <h1 className={styles.pageTitle}>Jewellery Certificates</h1>
         <p className={styles.pageLead}>
           Access official grading reports and certification documents issued for your purchased OHIRAA pieces.
@@ -62,7 +62,7 @@ export function AccountCertificatesView({ certificates }: { certificates: Certif
             Official certificates and grading reports are associated with eligible orders once issued by our team. For documentation on a specific piece, please reach out to customer support.
           </p>
           <div className={styles.btnRow} style={{ justifyContent: "center" }}>
-            <Link href="/policies#authenticity-and-warranty" className={styles.secondaryBtn}>Authenticity &amp; Warranty Policy</Link>
+            <Link href="/policies#terms-of-use-18" className={styles.secondaryBtn}>Product Quality &amp; Certification</Link>
             <Link href="/account/support" className={styles.primaryBtn}>Contact Support</Link>
           </div>
         </div>

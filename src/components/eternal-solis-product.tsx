@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCart } from "./cart-context";
 import { formatUsd } from "@/lib/currency";
+import { POLICY_SUMMARIES } from "@/lib/policies";
 import { CarouselArrow } from "@/components/carousel-arrow";
 import PeekRating from "./peek-rating";
 import {
@@ -426,6 +427,9 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
   const [clarity, setClarity] = useState("VVS");
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({});
+  const toggleAccordion = (key: string) =>
+    setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
   const [reviewOpen, setReviewOpen] = useState(false);
   const [submittedReviews, setSubmittedReviews] = useState<CustomerStory[]>([]);
   const [draftRating, setDraftRating] = useState(5);
@@ -947,26 +951,83 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
 
           <p className={styles.detailsHeading}>Description &amp; Details</p>
           <div className={styles.accordions}>
-            <details>
-              <summary>PRODUCT DETAILS</summary>
-              <dl>
-                {productDetailRows.map((row) => (
-                  <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>
-                ))}
-              </dl>
-            </details>
-            <details>
-              <summary>SHIPPING &amp; RETURNS</summary>
-              <p>Complimentary insured delivery and signature packaging. Eligible for 7-day effortless returns and lifetime exchange.</p>
-            </details>
-            <details id="size-guide">
-              <summary>SIZING GUIDE</summary>
-              <p>{sizingGuideCopy}</p>
-            </details>
-            <details>
-              <summary>FREE 30-DAY RETURNS</summary>
-              <p>Unworn pieces in original condition with certification may be returned or exchanged within 30 days with complimentary pickup.</p>
-            </details>
+            {[
+              {
+                key: "product-details",
+                id: undefined,
+                title: "PRODUCT DETAILS",
+                content: (
+                  <dl>
+                    {productDetailRows.map((row) => (
+                      <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>
+                    ))}
+                  </dl>
+                ),
+              },
+              {
+                key: "shipping",
+                id: undefined,
+                title: POLICY_SUMMARIES.shipping.title.toUpperCase(),
+                content: (
+                  <>
+                    <p>{POLICY_SUMMARIES.shipping.shortSummary}</p>
+                    <p><Link href={POLICY_SUMMARIES.shipping.href}>{POLICY_SUMMARIES.shipping.linkLabel} →</Link></p>
+                  </>
+                ),
+              },
+              {
+                key: "size-guide",
+                id: "size-guide",
+                title: "SIZING GUIDE",
+                content: <p>{sizingGuideCopy}</p>,
+              },
+              {
+                key: "returns",
+                id: undefined,
+                title: POLICY_SUMMARIES.returns.title.toUpperCase(),
+                content: (
+                  <>
+                    <p>{POLICY_SUMMARIES.returns.shortSummary}</p>
+                    <p><Link href={POLICY_SUMMARIES.returns.href}>{POLICY_SUMMARIES.returns.linkLabel} →</Link></p>
+                  </>
+                ),
+              },
+              {
+                key: "customization",
+                id: undefined,
+                title: POLICY_SUMMARIES.customization.title.toUpperCase(),
+                content: (
+                  <>
+                    <p>{POLICY_SUMMARIES.customization.shortSummary}</p>
+                    <p><Link href={POLICY_SUMMARIES.customization.href}>{POLICY_SUMMARIES.customization.linkLabel} →</Link></p>
+                  </>
+                ),
+              },
+            ].map((item) => {
+              const isOpen = Boolean(openAccordions[item.key]);
+              const panelId = `product-accordion-${item.key}`;
+              return (
+                <div
+                  key={item.key}
+                  id={item.id}
+                  className={`${styles.accordionItem} ${isOpen ? styles.accordionItemOpen : ""}`}
+                >
+                  <button
+                    type="button"
+                    className={styles.accordionTrigger}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleAccordion(item.key)}
+                  >
+                    <span>{item.title}</span>
+                    <span className={styles.accordionPlus} aria-hidden="true">+</span>
+                  </button>
+                  <div id={panelId} className={styles.accordionPanel} role="region">
+                    <div className={styles.accordionPanelInner}>{item.content}</div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           <section className={styles.priceBreakdown} aria-label="Price Breakdown">

@@ -18,12 +18,12 @@ const categories = [
   { name: "For Him", image: "for-him-poster.png", alt: "Men’s gold link bracelet with black accents" },
 ];
 const benefits = [
-  ["Certified Brilliance", "Authenticity in every diamond"],
-  ["Lifetime Value Assurance", "Lifetime exchange & buyback"],
-  ["Effortless Returns", "7-day return policy"],
+  ["Lab-Grown Diamonds", "Quality & specifications disclosed"],
+  ["Made to Order", "Tailored to agreed specifications"],
+  ["Transparent Policies", "Clear order & return terms"],
   ["Complete Transparency", "Honesty in every detail"],
   ["Timeless Luxury", "Elegance beyond trends"],
-  ["Complimentary Delivery", "Delivered with care"],
+  ["Delivery & Shipping", "Confirmed prior to every order"],
 ];
 const benefitIcons = ["certified-brilliance", "lifetime-value-assurance", "effortless-returns", "complete-transparency", "timeless-luxury", "complimentary-delivery"];
 const reviews = [
@@ -40,7 +40,7 @@ const faqs = [
   ["How can I place an order and make a payment?", "Choose a design and confirm its specifications with our team through the website, WhatsApp or email. After the design, final price and estimated production or delivery timeline are agreed, we will share the order details and payment instructions. The order is confirmed once the required payment or advance is received. For made-to-order pieces, production follows the agreed terms."],
   ["Do you offer domestic and international shipping?", "Shipping availability depends on the destination and courier coverage. Once a confirmed order is ready to dispatch, we will share the estimated delivery timeline and shipping details; tracking is shared where available. Timing can vary with destination, production, customs and courier delays. International customers may be responsible for customs duties, import taxes and local charges unless we communicate otherwise."],
   ["What is your return, refund and exchange policy?", "Returns, refunds and exchanges depend on OHIRAA’s applicable policy and the jewellery piece’s eligibility. Customised or made-to-order items may have specific conditions. If an item arrives damaged, defective or different from the confirmed order, contact our team within the specified reporting period with photos and order details. We will review the request and explain the available resolution under the applicable policy."],
-  ["What should I know about certification, quality and warranty?", "Diamond grading reports and jewellery certification documents can be provided on request, subject to availability and the selected piece. Applicable gold jewellery is BIS hallmarked and carries a unique HUID number. Each piece receives quality checks before dispatch. Warranty terms, coverage and exclusions vary and will be shared at purchase where applicable."],
+  ["What should I know about certification, quality and warranty?", "Product specifications such as carat weight, colour, clarity and cut are disclosed where possible based on the specification and certification documentation. Availability and type of certification or grading report depend on the diamond, product specification and applicable requirement. OHIRAA does not claim a product is independently certified without the corresponding certificate."],
   ["How should I care for and maintain my OHIRAA jewellery?", "Avoid water, perfume, lotions, cosmetics and household chemicals; remove jewellery before swimming, bathing or exercise. Store each piece separately in a soft pouch or jewellery box, handle diamonds carefully, and clean gently with a soft lint-free cloth. Avoid harsh cleaners, abrasives, extreme temperatures and prolonged direct sunlight. Regular professional inspection and cleaning can help maintain the stones, settings and metal."],
 ];
 
@@ -49,10 +49,10 @@ function DesignImage({ src, alt, className = "", sizes = "(max-width: 640px) 100
 }
 
 const trustHighlights = [
-  "Ethically Sourced Materials",
-  "Certified Fine Jewelry",
-  "Free Worldwide Shipping",
-  "Easy Returns & Lifetime Care",
+  "Lab-Grown Diamond Jewellery",
+  "Custom & Made-to-Order",
+  "International Shipping Available",
+  "Transparent Terms & Pricing",
 ];
 
 export function TrustStripSection() {

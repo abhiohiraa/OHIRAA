@@ -79,7 +79,7 @@ export const SUPPORT_TOPICS = [
   { value: "order_help", label: "Order Assistance" },
   { value: "jewellery_enquiry", label: "Jewellery Enquiry" },
   { value: "return_assistance", label: "Return or Exchange Assistance" },
-  { value: "warranty_assistance", label: "Authenticity & Warranty" },
+  { value: "warranty_assistance", label: "Product Quality & Certification" },
   { value: "care_or_repair", label: "Cleaning, Sizing & Care" },
   { value: "other", label: "General Enquiry" },
 ] as const;

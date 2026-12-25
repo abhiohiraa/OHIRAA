@@ -136,10 +136,12 @@ export function AccountSupportView({
             <h2>Helpful Resources</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <Link href="/#faq" className={styles.textLink}>Frequently Asked Questions</Link>
-              <Link href="/policies#free-and-secure-shipping" className={styles.textLink}>Shipping Information</Link>
-              <Link href="/policies#return-policy" className={styles.textLink}>Return Policy</Link>
-              <Link href="/policies#cancellation-policy" className={styles.textLink}>Cancellation Policy</Link>
-              <Link href="/policies#authenticity-and-warranty" className={styles.textLink}>Authenticity &amp; Warranty</Link>
+              <Link href="/policies#terms-of-use-15" className={styles.textLink}>Shipping &amp; Delivery</Link>
+              <Link href="/policies#terms-of-use-16" className={styles.textLink}>International Orders &amp; Customs</Link>
+              <Link href="/policies#terms-of-use-17" className={styles.textLink}>Returns, Refunds &amp; Exchanges</Link>
+              <Link href="/policies#terms-of-use-14" className={styles.textLink}>Order Modification &amp; Cancellation</Link>
+              <Link href="/policies#terms-of-use-18" className={styles.textLink}>Product Quality &amp; Certification</Link>
+              <Link href="/policies#terms-of-use-19" className={styles.textLink}>Jewellery Care &amp; Maintenance</Link>
             </div>
           </section>
         </aside>

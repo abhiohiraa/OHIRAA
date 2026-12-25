@@ -95,10 +95,10 @@ export function AccountReturnsView({
       </header>
 
       <div className={styles.noticeBar}>
-        Returns, refunds and exchanges are processed in accordance with OHIRAA&apos;s published policies. Please review our{" "}
-        <Link href="/policies#return-policy" className={styles.textLink}>Return Policy</Link>,{" "}
-        <Link href="/policies#refund-and-return" className={styles.textLink}>Refund &amp; Return</Link>, and{" "}
-        <Link href="/policies#terms-of-use-17" className={styles.textLink}>Terms of Use Section 17</Link>{" "}
+        Returns, refunds and exchanges are processed in accordance with OHIRAA&apos;s published policies. Please review{" "}
+        <Link href="/policies#terms-of-use-17" className={styles.textLink}>Returns, Refunds &amp; Exchanges</Link>{" "}
+        and{" "}
+        <Link href="/policies#terms-of-use-14" className={styles.textLink}>Order Modification &amp; Cancellation</Link>{" "}
         before submitting a request.
       </div>
 

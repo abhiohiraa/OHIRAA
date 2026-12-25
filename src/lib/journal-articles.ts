@@ -283,7 +283,7 @@ export const journalArticles: readonly JournalArticle[] = [
     closingNote: {
       heading: "Complete Transparency in Every Detail",
       body: [
-        "Certified brilliance, lifetime value assurance, and complimentary insured delivery ensure every milestone purchase is backed by enduring clarity.",
+        "Clear specifications, agreed production timelines, and transparent delivery and return policies support every purchase.",
       ],
     },
     faqs: [
@@ -325,16 +325,16 @@ export const journalArticles: readonly JournalArticle[] = [
       ],
       bullets: [
         {
-          label: "Certified Brilliance",
-          detail: "Authenticity and precision grading in every conflict-free diamond.",
+          label: "Quality & Certification",
+          detail: "Specifications and available certification documentation disclosed per piece.",
         },
         {
           label: "Complete Transparency",
           detail: "Honesty across metal purity, stone weight, and pricing breakdowns.",
         },
         {
-          label: "Lifetime Value Assurance",
-          detail: "Thoughtful lifetime exchange and buyback support designed for lasting peace of mind.",
+          label: "Made-to-Order Craftsmanship",
+          detail: "Pieces produced to mutually agreed specifications and commercial terms.",
         },
       ],
     },
@@ -381,7 +381,7 @@ export const journalArticles: readonly JournalArticle[] = [
     closingNote: {
       heading: "A Legacy of Trust",
       body: [
-        "Every OHIRAA creation is backed by certified brilliance, complimentary delivery, a 7-day return policy, and lifetime value assurance.",
+        "Every OHIRAA creation is supported by clear specifications, transparent pricing, and our published Terms of Use.",
       ],
     },
     faqs: [
@@ -390,8 +390,8 @@ export const journalArticles: readonly JournalArticle[] = [
         answer: "We share clear details on metal purity, diamond weight, craftsmanship, and value so you can choose with complete confidence.",
       },
       {
-        question: "Does OHIRAA offer returns or lifetime exchange?",
-        answer: "Yes. OHIRAA provides a 7-day return policy along with lifetime exchange and buyback assurance—see our Policies page for full terms.",
+        question: "Where can I review OHIRAA’s return, refund and exchange terms?",
+        answer: "All requests for returns, refunds and exchanges are processed in accordance with OHIRAA’s published policies—see our Policies page for full terms.",
       },
       {
         question: "Where can I explore OHIRAA’s full ring and earring collections?",

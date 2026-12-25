@@ -38,8 +38,9 @@ export interface PolicyGroup {
 
 /**
  * Complete Privacy Policy sourced from "privacy policy ohiraa.docx" (23 sections).
- * Bracketed [FILL IN: ...] placeholders and draft notes are preserved verbatim
- * from the supplied document pending legal/business completion.
+ * Public-facing version: internal To be confirmed by OHIRAA markers and editorial draft notes
+ * have been replaced with neutral confirmation phrasing. Full missing-item register
+ * is maintained internally in docs/POLICY_COMPLIANCE_AUDIT.md.
  */
 export const privacyPolicySections: PolicySection[] = [
   {
@@ -127,7 +128,7 @@ export const privacyPolicySections: PolicySection[] = [
           ],
           [
             "Legal entity name",
-            "[FILL IN: FULL REGISTERED LLP NAME EXACTLY AS SHOWN IN MCA RECORDS]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Structure of the business",
@@ -135,11 +136,11 @@ export const privacyPolicySections: PolicySection[] = [
           ],
           [
             "LLPIN",
-            "[FILL IN: LLP IDENTIFICATION NUMBER]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Registered office",
-            "[FILL IN: FULL REGISTERED OFFICE ADDRESS]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Country of incorporation",
@@ -147,19 +148,19 @@ export const privacyPolicySections: PolicySection[] = [
           ],
           [
             "URL of the official website",
-            "[FILL IN: OFFICIAL OHIRAA WEBSITE URL]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Privacy email",
-            "[FILL IN: OHIRAA PRIVATE EMAIL ADDRESS]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Customer support email",
-            "[FILL IN: CUSTOMER SUPPORT EMAIL ADDRESS]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Telephone/WhatsApp number",
-            "[FILL IN: CUSTOMER SUPPORT NUMBER + COUNTRY CODE]"
+            "To be confirmed by OHIRAA"
           ]
         ]
       },
@@ -179,7 +180,7 @@ export const privacyPolicySections: PolicySection[] = [
       },
       {
         "type": "paragraph",
-        "text": "As per requirement of applicable law, OHIRAA appoints and publishes information about the Grievance officer, privacy representative and other contact person. Please fill in all fields:"
+        "text": "As per requirement of applicable law, OHIRAA appoints and publishes information about the Grievance officer, privacy representative and other contact person."
       },
       {
         "type": "table",
@@ -190,19 +191,19 @@ export const privacyPolicySections: PolicySection[] = [
         "rows": [
           [
             "Name/designation of the contact",
-            "[FILL IN: GRIEVANCE OFFICER NAME OR DESIGNATION]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Contact via email",
-            "[FILL IN: EMAIL ADDRESSES OF CONTACT POINT(S)]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Mailing Address",
-            "[FILL IN: MAILS ADDRESSES, IF DIFFERENT THAN OFFICIAL REGISTRATION ADDRESS]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Complaint Procedure / Time for Response",
-            "[FILL IN: RELEVANT PROCEDURE AFTER LEGAL CONSIDERATION]"
+            "To be confirmed by OHIRAA"
           ]
         ]
       }
@@ -507,14 +508,6 @@ export const privacyPolicySections: PolicySection[] = [
       {
         "type": "paragraph",
         "text": "The provision of an image, sketch, design concept or an image reference is not an endorsement to the publication of such images by us. Consents will be obtained where necessary in the use of any customer image that may be readily identifiable, any private design reference as well as any customer testimonial for promotional purposes. This policy will in no way affect the intellectual property rights issues, which will have to be sorted out either by the quote or order form or otherwise."
-      },
-      {
-        "type": "subheading",
-        "text": "OH IRAA OPERATIONAL CHECK"
-      },
-      {
-        "type": "paragraph",
-        "text": "Establish the actual manufacturers, the CAD services and production partners that customer information will be shared with."
       }
     ]
   },
@@ -538,7 +531,7 @@ export const privacyPolicySections: PolicySection[] = [
           "Through the unsubscribe link in the email, if provided;",
           "Through the STOP command or opting out from the instructions in an SMS, if available;",
           "Through the STOP command or contacting us via the relevant WhatsApp conversation, if available; or",
-          "Contacting us at [FILL IN: PRIVACY OR CUSTOMER SUPPORT EMAIL ADDRESS]."
+          "Contacting us at To be confirmed by OHIRAA."
         ]
       },
       {
@@ -600,7 +593,7 @@ export const privacyPolicySections: PolicySection[] = [
           ],
           [
             "Payment gateway",
-            "[FILL IN: NAME OF THE PAYMENT GATEWAY]. Processing of the payment credentials and transaction details/references sent by OHIRAA."
+            "To be confirmed by OHIRAA. Processing of the payment credentials and transaction details/references sent by OHIRAA."
           ],
           [
             "Google Analytics",
@@ -616,15 +609,15 @@ export const privacyPolicySections: PolicySection[] = [
           ],
           [
             "Email / SMS provider",
-            "[FILL IN: PROVIDER NAMES]."
+            "To be confirmed by OHIRAA."
           ],
           [
             "Partners in CAD/manufacturing",
-            "[FILL IN: PARTNER NAMES OR CATEGORIES]. They may get the designs, specification, measurements or other order details needed for making jewelry."
+            "To be confirmed by OHIRAA. They may get the designs, specification, measurements or other order details needed for making jewelry."
           ],
           [
             "Delivery/logistics partners",
-            "[FILL IN: COURIERS/FREIGHT PROVIDERS]. They may get the information about the recipient, delivery address, contact details, shipment details and customs information needed for delivery."
+            "To be confirmed by OHIRAA. They may get the information about the recipient, delivery address, contact details, shipment details and customs information needed for delivery."
           ]
         ]
       },
@@ -649,7 +642,7 @@ export const privacyPolicySections: PolicySection[] = [
       },
       {
         "type": "paragraph",
-        "text": "The Countries / Regions in which OHIRAA and its service providers may store or have access to the personal information are [FILL IN after checking Vercel, Payment Gateway, Google, Meta, WhatsApp, Email/SMS and all other vendors’ terms]."
+        "text": "The Countries / Regions in which OHIRAA and its service providers may store or have access to the personal information are To be confirmed by OHIRAA."
       },
       {
         "type": "paragraph",
@@ -714,10 +707,6 @@ export const privacyPolicySections: PolicySection[] = [
       {
         "type": "paragraph",
         "text": "If Google Analytics is enabled we may get some info on how the site is used and what type of device is being used. If Meta Pixel or other Meta tools are enabled then they will get some info around events and the browser/device identifier and interaction. It all depends on what is collected and why by the settings and integration."
-      },
-      {
-        "type": "paragraph",
-        "text": "Prior to going live OHIRAA needs to ensure that any non-essential Cookies and Advertising Tags are set up in line with the local legislation. Please note that this policy statement does not take away from having the correct consents or opt outs in place"
       }
     ]
   },
@@ -747,27 +736,27 @@ export const privacyPolicySections: PolicySection[] = [
           ],
           [
             "Custom Design References, CAD’s and measurements",
-            "[FILL IN: RETENTION PERIOD]. Consideration needs to be taken into account for the following: Active Project, Approvals, Production, Warranties, Disputes and Design Confidentiality."
+            "To be confirmed by OHIRAA. Consideration needs to be taken into account for the following: Active Project, Approvals, Production, Warranties, Disputes and Design Confidentiality."
           ],
           [
             "Customer Accounts and Profiles",
-            "Whilst the Account is open and then for [FILL IN: PERIOD] after close down. This can vary depending upon any Legal /Dispute Issues."
+            "Whilst the Account is open and then for To be confirmed by OHIRAA after close down. This can vary depending upon any Legal /Dispute Issues."
           ],
           [
             "Orders, Invoices, Taxation and Accounting Records",
-            "For the Statutory period for the record in the relevant jurisdiction [FILL IN: ONCE THE RETENTION SCHEDULE HAS BEEN AGREED BY THE ACC / LEGAL]."
+            "For the Statutory period for the record in the relevant jurisdiction To be confirmed by OHIRAA."
           ],
           [
             "Payments, Refunds and Disputes",
-            "For [FILL IN: PERIOD] or the Statutory, Payment Network or Dispute period."
+            "For To be confirmed by OHIRAA or the Statutory, Payment Network or Dispute period."
           ],
           [
             "Marketing Consent / Suppression",
-            "Whilst Marketing is happening and then for [FILL IN: PERIOD] after the withdrawal / opt out to show proof of consent."
+            "Whilst Marketing is happening and then for To be confirmed by OHIRAA after the withdrawal / opt out to show proof of consent."
           ],
           [
             "Cookies / Analytics ID",
-            "Please confirm the periods as per the Cookie Policy [FILL IN: PERIODS]."
+            "Please confirm the periods as per the Cookie Policy To be confirmed by OHIRAA."
           ],
           [
             "Complaints, Security Incidents and Legal Claims",
@@ -800,7 +789,7 @@ export const privacyPolicySections: PolicySection[] = [
       },
       {
         "type": "paragraph",
-        "text": "The following security practices have been adopted by OHIRAA: [FILL IN: ADVISE THE WEBSITE DEVELOPER/ IT SERVICE PROVIDER AS TO WHAT MEASURES OHIRAA HAS ADOPTED]."
+        "text": "The following security practices have been adopted by OHIRAA: To be confirmed by OHIRAA."
       }
     ]
   },
@@ -835,7 +824,7 @@ export const privacyPolicySections: PolicySection[] = [
       },
       {
         "type": "paragraph",
-        "text": "Submit your request to [FILL IN: PRIVACY EMAIL ADDRESS] or [FILL IN: PRIVACY REQUEST FORM URL, IF PROVIDED]. Your request should contain your name, contact information, the nature of the request, country or state where you live, and any additional information that would assist us in locating the relevant information. We may ask for further information in order to authenticate your identity or the authority of your authorized representative. Please do not include full card numbers, passwords or other identity documents where not required in a standard email message."
+        "text": "Submit your request to To be confirmed by OHIRAA or To be confirmed by OHIRAA. Your request should contain your name, contact information, the nature of the request, country or state where you live, and any additional information that would assist us in locating the relevant information. We may ask for further information in order to authenticate your identity or the authority of your authorized representative. Please do not include full card numbers, passwords or other identity documents where not required in a standard email message."
       },
       {
         "type": "subheading",
@@ -886,7 +875,7 @@ export const privacyPolicySections: PolicySection[] = [
       },
       {
         "type": "paragraph",
-        "text": "In case you think that the personal information of a child has been collected by OHIRAA when it should not have been, please contact us at [FILL IN: PRIVACY EMAIL ADDRESS]. Your request will be taken into consideration and appropriate action will be taken as per the applicable law. In case OHIRAA plans to provide any account or service to minors, this clause needs to be considered first."
+        "text": "In case you think that the personal information of a child has been collected by OHIRAA when it should not have been, please contact us at To be confirmed by OHIRAA. Your request will be taken into consideration and appropriate action will be taken as per the applicable law. In case OHIRAA plans to provide any account or service to minors, this clause needs to be considered first."
       }
     ]
   },
@@ -901,7 +890,7 @@ export const privacyPolicySections: PolicySection[] = [
       },
       {
         "type": "paragraph",
-        "text": "[FILL IN: DETERMINE WHETHER AUTOMATED DECISIONS OF ELIGIBILITY, FRAUD DETECTION, PRICING, PERSONALIZATION OR OTHER AUTOMATED DECISIONS HAVE A LEGAL OR EQUIVALENT EFFECT. MODIFY THIS SECTION ACCORDINGLY.]"
+        "text": "OHIRAA will update this section if automated decisions producing legal or similarly significant effects are introduced."
       }
     ]
   },
@@ -939,11 +928,7 @@ export const privacyPolicySections: PolicySection[] = [
       },
       {
         "type": "paragraph",
-        "text": "Privacy / advertising opt-out link: [FILL IN: URL OF “DO NOT SELL OR SHARE MY PERSONAL INFORMATION” PAGE OR EXPLAIN WHY NOT REQUIRED AFTER LEGAL REVIEW]."
-      },
-      {
-        "type": "paragraph",
-        "text": "Prior to publishing this Privacy Policy, OHIRAA needs to first determine whether there is any data collected by Meta Pixel, Google Advertising tools, Remarketing Lists, Enhanced Conversions or other advertising integrations which require an opt-out feature. You should avoid using terms like \"does not share personal information\" without data flow support."
+        "text": "Privacy / advertising opt-out link: To be confirmed by OHIRAA."
       }
     ]
   },
@@ -998,27 +983,27 @@ export const privacyPolicySections: PolicySection[] = [
         "rows": [
           [
             "Legal Entity",
-            "[FILL IN: NAME OF THE LEGAL ENTITY, IF DIFFERENT FROM THE ABOVE]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Email for Privacy",
-            "[FILL IN: EMAIL FOR PRIVACY]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Customer Service Email",
-            "[FILL IN: EMAIL FOR CUSTOMER SERVICE]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Phone & WhatsApp number",
-            "[FILL IN: LEGAL OFFICE PHONE NUMBER AND WHATSAPP]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Legal Office address",
-            "[FILL IN: ADDRESS OF THE REGISTERED OFFICE]"
+            "To be confirmed by OHIRAA"
           ],
           [
             "Grievance Officer",
-            "[FILL IN: NAME / DESIGNATION AND EMAIL, IF REQUIRED]"
+            "To be confirmed by OHIRAA"
           ]
         ]
       },
@@ -1628,47 +1613,121 @@ export const termsOfUseSections: PolicySection[] = [
   }
 ];
 
-function requireTermsSection(number: string): PolicySection {
-  const found = termsOfUseSections.find((section) => section.number === number);
-  if (!found) {
-    throw new Error(`Missing Terms of Use section ${number}`);
-  }
-  return found;
+export interface PolicyNavLink {
+  id: string;
+  title: string;
+  anchor: string;
+  sourceDocument: string;
+  sourceSection: string;
 }
 
-function copySectionWithPrefix(section: PolicySection, idPrefix: string, blockSliceStart = 0): PolicySection {
-  return {
-    ...section,
-    id: `${idPrefix}-${section.number ?? section.id}`,
-    blocks: section.blocks.slice(blockSliceStart),
-  };
+export interface PolicyNavGroup {
+  id: PolicyGroupId;
+  title: string;
+  links: PolicyNavLink[];
 }
 
-const termsSection14 = requireTermsSection("14");
-const termsSection15 = requireTermsSection("15");
-const termsSection16 = requireTermsSection("16");
-const termsSection17 = requireTermsSection("17");
-const termsSection6 = requireTermsSection("6");
-const termsSection18 = requireTermsSection("18");
-const termsSection19 = requireTermsSection("19");
+/**
+ * Navigation groups derived strictly from the two supplied company documents:
+ * - privacy policy ohiraa.docx (23 sections)
+ * - TERMS OF USE.docx (26 sections)
+ *
+ * Topic links point directly to the corresponding section inside Terms of Use
+ * so legal text is never duplicated across separate policy blocks.
+ */
+export const policyNavGroups: PolicyNavGroup[] = [
+  {
+    id: "shopping",
+    title: "Legal Policies",
+    links: [
+      {
+        id: "privacy-policy",
+        title: "Privacy Policy",
+        anchor: "privacy-policy",
+        sourceDocument: "privacy policy ohiraa.docx",
+        sourceSection: "Sections 1–23",
+      },
+      {
+        id: "terms-of-use",
+        title: "Terms of Use",
+        anchor: "terms-of-use",
+        sourceDocument: "TERMS OF USE.docx",
+        sourceSection: "Sections 1–26",
+      },
+    ],
+  },
+  {
+    id: "delivery-and-returns",
+    title: "Delivery & Returns",
+    links: [
+      {
+        id: "shipping-and-delivery",
+        title: "Shipping & Delivery",
+        anchor: "terms-of-use-15",
+        sourceDocument: "TERMS OF USE.docx",
+        sourceSection: "Section 15",
+      },
+      {
+        id: "international-orders-and-customs",
+        title: "International Orders & Customs",
+        anchor: "terms-of-use-16",
+        sourceDocument: "TERMS OF USE.docx",
+        sourceSection: "Section 16",
+      },
+      {
+        id: "returns-refunds-and-exchanges",
+        title: "Returns, Refunds & Exchanges",
+        anchor: "terms-of-use-17",
+        sourceDocument: "TERMS OF USE.docx",
+        sourceSection: "Section 17",
+      },
+      {
+        id: "order-modification-and-cancellation",
+        title: "Order Modification & Cancellation",
+        anchor: "terms-of-use-14",
+        sourceDocument: "TERMS OF USE.docx",
+        sourceSection: "Section 14",
+      },
+    ],
+  },
+  {
+    id: "care-and-assurance",
+    title: "Product Information & Care",
+    links: [
+      {
+        id: "lab-grown-diamonds",
+        title: "Lab-Grown Diamonds Information",
+        anchor: "terms-of-use-6",
+        sourceDocument: "TERMS OF USE.docx",
+        sourceSection: "Section 6",
+      },
+      {
+        id: "product-quality-and-certification",
+        title: "Product Quality & Certification",
+        anchor: "terms-of-use-18",
+        sourceDocument: "TERMS OF USE.docx",
+        sourceSection: "Section 18",
+      },
+      {
+        id: "jewellery-care-and-maintenance",
+        title: "Jewellery Care & Maintenance",
+        anchor: "terms-of-use-19",
+        sourceDocument: "TERMS OF USE.docx",
+        sourceSection: "Section 19",
+      },
+    ],
+  },
+];
 
+/**
+ * Only the two authoritative company documents are rendered as full policies.
+ * No duplicate excerpts, unsupported policies, or internal notes are published.
+ */
 export const policyGroups: PolicyGroup[] = [
   {
     id: "shopping",
-    title: "Shopping with us",
+    title: "Legal Policies",
     policies: [
-      {
-        id: "terms-and-conditions",
-        slug: "terms-and-conditions",
-        title: "Terms & Conditions",
-        groupId: "shopping",
-        sourceStatus: "pending",
-        seoTitle: "Terms & Conditions | OHIRAA",
-        seoDescription: "Terms & Conditions guidance for shopping with OHIRAA.",
-        note: "A standalone Terms & Conditions document has not yet been provided. Please refer to our complete Terms of Use below or contact our team for the current commercial terms that apply to your order.",
-        noteLink: { label: "View Terms of Use", href: "#terms-of-use" },
-        sections: [],
-      },
       {
         id: "privacy-policy",
         slug: "privacy-policy",
@@ -1691,111 +1750,144 @@ export const policyGroups: PolicyGroup[] = [
       },
     ],
   },
-  {
-    id: "delivery-and-returns",
-    title: "Delivery & returns",
-    policies: [
-      {
-        id: "free-and-secure-shipping",
-        slug: "free-and-secure-shipping",
-        title: "Free & Secure Shipping",
-        groupId: "delivery-and-returns",
-        sourceStatus: "partial-from-terms-of-use",
-        seoTitle: "Free & Secure Shipping | OHIRAA",
-        seoDescription: "Delivery, shipping and international customs terms from OHIRAA Terms of Use.",
-        note: "A standalone Shipping Policy document has not yet been provided. Below are the delivery, shipping and international customs clauses from our Terms of Use.",
-        noteLink: { label: "View full Terms of Use", href: "#terms-of-use" },
-        sections: [
-          copySectionWithPrefix(termsSection15, "shipping"),
-          copySectionWithPrefix(termsSection16, "shipping"),
-        ],
-      },
-      {
-        id: "return-policy",
-        slug: "return-policy",
-        title: "Return Policy",
-        groupId: "delivery-and-returns",
-        sourceStatus: "partial-from-terms-of-use",
-        seoTitle: "Return Policy | OHIRAA",
-        seoDescription: "Return, refund and exchange provisions from OHIRAA Terms of Use.",
-        note: "A standalone Return Policy document has not yet been provided. Below are the returns, refunds and exchanges clauses from Section 17 of our Terms of Use.",
-        noteLink: { label: "View Section 17 in Terms of Use", href: "#terms-of-use-17" },
-        sections: [
-          copySectionWithPrefix(termsSection17, "return-policy", 2),
-        ],
-      },
-      {
-        id: "lifetime-exchange",
-        slug: "lifetime-exchange",
-        title: "Lifetime Exchange",
-        groupId: "delivery-and-returns",
-        sourceStatus: "pending",
-        seoTitle: "Lifetime Exchange | OHIRAA",
-        seoDescription: "Lifetime Exchange policy guidance for OHIRAA jewellery.",
-        note: "A standalone Lifetime Exchange Policy document has not yet been provided. Please contact our team for current exchange terms, or review the general Returns, Refunds and Exchanges provisions in our Terms of Use.",
-        noteLink: { label: "View Section 17 in Terms of Use", href: "#terms-of-use-17" },
-        sections: [],
-      },
-      {
-        id: "cancellation-policy",
-        slug: "cancellation-policy",
-        title: "Cancellation Policy",
-        groupId: "delivery-and-returns",
-        sourceStatus: "partial-from-terms-of-use",
-        seoTitle: "Cancellation Policy | OHIRAA",
-        seoDescription: "Order modification and cancellation clauses from OHIRAA Terms of Use.",
-        note: "A standalone Cancellation Policy document has not yet been provided. Below is Section 14 of our Terms of Use regarding order modifications and cancellations.",
-        noteLink: { label: "View Section 14 in Terms of Use", href: "#terms-of-use-14" },
-        sections: [
-          copySectionWithPrefix(termsSection14, "cancellation"),
-        ],
-      },
-      {
-        id: "refund-and-return",
-        slug: "refund-and-return",
-        title: "Refund & Return",
-        groupId: "delivery-and-returns",
-        sourceStatus: "partial-from-terms-of-use",
-        seoTitle: "Refund & Return | OHIRAA",
-        seoDescription: "Refund and return provisions from OHIRAA Terms of Use.",
-        note: "A standalone Refund & Return Policy document has not yet been provided. Below are the returns, refunds and exchanges clauses from Section 17 of our Terms of Use.",
-        noteLink: { label: "View Section 17 in Terms of Use", href: "#terms-of-use-17" },
-        sections: [
-          copySectionWithPrefix(termsSection17, "refund-and-return", 2),
-        ],
-      },
-    ],
-  },
-  {
-    id: "care-and-assurance",
-    title: "Care & assurance",
-    policies: [
-      {
-        id: "authenticity-and-warranty",
-        slug: "authenticity-and-warranty",
-        title: "Authenticity & Warranty",
-        groupId: "care-and-assurance",
-        sourceStatus: "partial-from-terms-of-use",
-        seoTitle: "Authenticity & Warranty | OHIRAA",
-        seoDescription: "Lab-grown diamond details, certification and jewellery care provisions from OHIRAA Terms of Use.",
-        note: "A standalone Warranty Policy document has not yet been provided. Below are the lab-grown diamonds, certification and jewellery care clauses from our Terms of Use.",
-        noteLink: { label: "View full Terms of Use", href: "#terms-of-use" },
-        sections: [
-          copySectionWithPrefix(termsSection6, "authenticity"),
-          copySectionWithPrefix(termsSection18, "authenticity"),
-          copySectionWithPrefix(termsSection19, "authenticity"),
-        ],
-      },
-    ],
-  },
 ];
 
 export const allPolicies: PolicyDocument[] = policyGroups.flatMap((group) => group.policies);
 
+export const allPolicyNavLinks: PolicyNavLink[] = policyNavGroups.flatMap((group) => group.links);
+
 export const policySlugByTitle: Record<string, string> = Object.fromEntries(
-  allPolicies.map((policy) => [policy.title, policy.slug])
+  allPolicyNavLinks.map((link) => [link.title, link.anchor])
 );
 
 export function getPolicyBySlug(slug: string): PolicyDocument | undefined {
   return allPolicies.find((policy) => policy.slug === slug);
 }
+
+export type PolicyApprovalStatus = "draft" | "approved" | "pending_confirmation";
+
+export interface PolicySummaryItem {
+  id: string;
+  policyType:
+    | "shipping"
+    | "international-shipping"
+    | "returns"
+    | "cancellation"
+    | "customization"
+    | "certification"
+    | "care";
+  title: string;
+  slug: string;
+  shortSummary: string;
+  sourceDocument: string;
+  sourceSection: string;
+  sourceVersion: string;
+  approvalStatus: PolicyApprovalStatus;
+  href: string;
+  linkLabel: string;
+}
+
+/**
+ * Centralized policy summaries derived strictly from "TERMS OF USE.docx".
+ * Links directly to the exact Terms of Use section anchor with zero duplication.
+ */
+export const POLICY_SUMMARIES: Record<PolicySummaryItem["policyType"], PolicySummaryItem> = {
+  shipping: {
+    id: "summary-shipping",
+    policyType: "shipping",
+    title: "Shipping & Delivery",
+    slug: "terms-of-use-15",
+    shortSummary:
+      "Confirmed orders are processed, packed and shipped within the expected timeline communicated prior to order confirmation. Delivery timelines are guides only (unless agreed in writing) and vary by availability, production, customisation, destination and courier. Delivery charges and any additional fees are communicated prior to order confirmation.",
+    sourceDocument: "TERMS OF USE.docx",
+    sourceSection: "Section 15",
+    sourceVersion: "Supplied Draft (no effective date)",
+    approvalStatus: "pending_confirmation",
+    href: "/policies#terms-of-use-15",
+    linkLabel: "Read Shipping & Delivery",
+  },
+  "international-shipping": {
+    id: "summary-international-shipping",
+    policyType: "international-shipping",
+    title: "International Orders & Customs",
+    slug: "terms-of-use-16",
+    shortSummary:
+      "International orders depend on availability, shipment mode and compliance with origin and destination laws. Applicable import taxes, duties, tariffs and other charges remain the customer's responsibility unless specifically exempted by OHIRAA.",
+    sourceDocument: "TERMS OF USE.docx",
+    sourceSection: "Section 16",
+    sourceVersion: "Supplied Draft (no effective date)",
+    approvalStatus: "pending_confirmation",
+    href: "/policies#terms-of-use-16",
+    linkLabel: "Read International Orders & Customs",
+  },
+  returns: {
+    id: "summary-returns",
+    policyType: "returns",
+    title: "Returns, Refunds & Exchanges",
+    slug: "terms-of-use-17",
+    shortSummary:
+      "Returns, refunds and exchanges are processed in accordance with OHIRAA's applicable policy and depend on the product's nature, condition and reporting timeline. Products may need to be returned in original form with packing and certificates. Custom-made and made-to-order pieces may carry different terms, without affecting statutory rights for defective, damaged, wrongly supplied or misrepresented goods.",
+    sourceDocument: "TERMS OF USE.docx",
+    sourceSection: "Section 17",
+    sourceVersion: "Supplied Draft (no effective date)",
+    approvalStatus: "pending_confirmation",
+    href: "/policies#terms-of-use-17",
+    linkLabel: "Read Returns, Refunds & Exchanges",
+  },
+  cancellation: {
+    id: "summary-cancellation",
+    policyType: "cancellation",
+    title: "Order Modification & Cancellation",
+    slug: "terms-of-use-14",
+    shortSummary:
+      "Modification and cancellation requests must be communicated promptly and are assessed based on order status, product nature and OHIRAA's approval. Changes after production begins or completes may not be possible and may incur additional costs or revised timelines, subject to consumer protection law.",
+    sourceDocument: "TERMS OF USE.docx",
+    sourceSection: "Section 14",
+    sourceVersion: "Supplied Draft (no effective date)",
+    approvalStatus: "pending_confirmation",
+    href: "/policies#terms-of-use-14",
+    linkLabel: "Read Order Modification & Cancellation",
+  },
+  customization: {
+    id: "summary-customization",
+    policyType: "customization",
+    title: "Customization & Made-to-Order Products",
+    slug: "terms-of-use-12",
+    shortSummary:
+      "Customised and made-to-order jewellery is produced to mutually agreed specifications. Changes after design approval or production start may not always be possible and may involve additional charges. Returns, cancellations and refunds follow OHIRAA's applicable policies.",
+    sourceDocument: "TERMS OF USE.docx",
+    sourceSection: "Section 12",
+    sourceVersion: "Supplied Draft (no effective date)",
+    approvalStatus: "pending_confirmation",
+    href: "/policies#terms-of-use-12",
+    linkLabel: "Read Customization & Made-to-Order Terms",
+  },
+  certification: {
+    id: "summary-certification",
+    policyType: "certification",
+    title: "Product Quality & Certification",
+    slug: "terms-of-use-18",
+    shortSummary:
+      "Unless stated otherwise, OHIRAA diamonds are lab-grown diamonds. Availability and type of certification or grading report depend on the specific diamond, product specification and applicable requirement. OHIRAA does not claim a product is independently certified without the corresponding certificate.",
+    sourceDocument: "TERMS OF USE.docx",
+    sourceSection: "Sections 6 & 18",
+    sourceVersion: "Supplied Draft (no effective date)",
+    approvalStatus: "pending_confirmation",
+    href: "/policies#terms-of-use-18",
+    linkLabel: "Read Product Quality & Certification",
+  },
+  care: {
+    id: "summary-care",
+    policyType: "care",
+    title: "Jewellery Care & Maintenance",
+    slug: "terms-of-use-19",
+    shortSummary:
+      "Keep jewellery away from harsh chemicals, perfumes, cosmetics, lotions, cleaning agents and moisture. Remove pieces during impact risk, store carefully in a dry, clean place, and have cleaning, inspection, resizing and repairs handled by experts.",
+    sourceDocument: "TERMS OF USE.docx",
+    sourceSection: "Section 19",
+    sourceVersion: "Supplied Draft (no effective date)",
+    approvalStatus: "pending_confirmation",
+    href: "/policies#terms-of-use-19",
+    linkLabel: "Read Jewellery Care & Maintenance",
+  },
+};

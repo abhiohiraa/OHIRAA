@@ -32,7 +32,7 @@ export function AccountCareView() {
       ))}
 
       <div className={styles.btnRow}>
-        <Link href="/policies#authenticity-and-warranty" className={styles.secondaryBtn}>Authenticity &amp; Warranty Policy</Link>
+        <Link href="/policies#terms-of-use-18" className={styles.secondaryBtn}>Product Quality &amp; Certification</Link>
         <Link href="/account/support?topic=care_or_repair" className={styles.primaryBtn}>Request Care Assistance</Link>
       </div>
     </>

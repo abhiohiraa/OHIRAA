@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { convertInrToUsd, formatUsd } from "@/lib/currency";
+import { POLICY_SUMMARIES } from "@/lib/policies";
 import styles from "./cart-drawer.module.css";
 
 export type CartItem = {
@@ -32,8 +33,8 @@ const LEGACY_STORAGE_KEY = "ohiraa_cart_v2";
 const CART_CHANGE_EVENT = "ohiraa-cart-change";
 const EMPTY_CART: CartItem[] = [];
 const PROMOS = [
-  "Complimentary insured delivery across India on orders over $160",
-  "Complimentary signature gift box & 30-day effortless returns",
+  POLICY_SUMMARIES.shipping.shortSummary,
+  POLICY_SUMMARIES.returns.shortSummary,
 ];
 
 let cachedRaw: string | null = null;

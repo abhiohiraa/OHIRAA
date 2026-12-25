@@ -182,7 +182,7 @@ export function AccountOverviewView({
       <section className={styles.subSection} aria-labelledby="wishlist-preview-heading">
         <div className={styles.subSectionHead}>
           <h2 id="wishlist-preview-heading">Saved Jewellery</h2>
-          <Link href="/account/wishlist" className={styles.textLink}>View wishlist</Link>
+          <Link href="/wishlist" className={styles.textLink}>View wishlist</Link>
         </div>
         {previewWishlist.length > 0 ? (
           <div className={productStyles.productGrid}>

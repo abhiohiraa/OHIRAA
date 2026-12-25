@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-context";
 import { formatUsd } from "@/lib/currency";
+import { POLICY_SUMMARIES } from "@/lib/policies";
 import styles from "./checkout-page.module.css";
 
 const paymentOptions = [
@@ -70,7 +71,7 @@ export default function CheckoutPage() {
             </section>
 
             <section className={styles.formSection} aria-labelledby="delivery-heading">
-              <div className={styles.sectionHeading}><span className={styles.sectionNumber}>02</span><div><h2 id="delivery-heading">Delivery address</h2><p>Complimentary insured delivery</p></div></div>
+              <div className={styles.sectionHeading}><span className={styles.sectionNumber}>02</span><div><h2 id="delivery-heading">Delivery address</h2><p>Delivery details and charges confirmed prior to order</p></div></div>
               <div className={styles.fieldGrid}>
                 <label className={styles.field}><span>First name</span><input name="given-name" autoComplete="given-name" placeholder="First name" required /></label>
                 <label className={styles.field}><span>Last name</span><input name="family-name" autoComplete="family-name" placeholder="Last name" required /></label>
@@ -102,7 +103,7 @@ export default function CheckoutPage() {
             </div>
             {reviewReady && <section id="checkout-review" className={styles.reviewNotice} aria-live="polite"><span className={styles.reviewIcon} aria-hidden="true">✓</span><div><h2>Details ready to review</h2><p>{notice}</p></div></section>}
           </form>
-          <footer className={styles.footerLinks}><Link href="/policies#delivery-and-returns">Shipping &amp; returns</Link><Link href="/policies#privacy-policy">Privacy</Link><a href="mailto:support@ohira.com">Need help?</a></footer>
+          <footer className={styles.footerLinks}><Link href={POLICY_SUMMARIES.shipping.href}>Shipping policy</Link><Link href={POLICY_SUMMARIES.returns.href}>Return policy</Link><Link href="/policies#privacy-policy">Privacy</Link><a href="mailto:support@ohira.com">Need help?</a></footer>
         </section>
 
         <aside className={styles.summary} aria-label="Order summary">
@@ -116,9 +117,9 @@ export default function CheckoutPage() {
               </article>
             ))}
           </div>
-          <div className={styles.deliveryNote}><span className={styles.deliveryIcon} aria-hidden="true">✳</span><p><strong>Complimentary insured delivery</strong><br />Carefully packed, wherever you are.</p></div>
+          <div className={styles.deliveryNote}><span className={styles.deliveryIcon} aria-hidden="true">✳</span><p><strong>{POLICY_SUMMARIES.shipping.title}</strong><br />Delivery timeline and charges are communicated prior to order confirmation.</p></div>
           <div className={styles.discount}><label htmlFor="discount-code">Gift card or discount code</label><div><input id="discount-code" type="text" placeholder="Enter code" /><button type="button" onClick={() => { setReviewReady(false); setNotice("Discount codes will be available when checkout is connected."); }}>Apply</button></div>{notice && !reviewReady && <p className={styles.discountNotice} role="status">{notice}</p>}</div>
-          <dl className={styles.totals}><div><dt>Subtotal</dt><dd>{formatUsd(subtotal)}</dd></div><div><dt>Delivery</dt><dd className={styles.included}>Complimentary</dd></div><div className={styles.total}><dt>Total <span>USD</span></dt><dd>{formatUsd(subtotal)}</dd></div></dl>
+          <dl className={styles.totals}><div><dt>Subtotal</dt><dd>{formatUsd(subtotal)}</dd></div><div><dt>Delivery</dt><dd className={styles.included}>Confirmed with order</dd></div><div className={styles.total}><dt>Total <span>USD</span></dt><dd>{formatUsd(subtotal)}</dd></div></dl>
           <p className={styles.summaryFootnote}>Taxes included where applicable. Final delivery details will be confirmed with your order.</p>
         </aside>
       </div>

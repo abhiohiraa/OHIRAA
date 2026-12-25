@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, Header } from "@/components/chrome";
-import { policyGroups, type PolicyBlock } from "@/lib/policies";
+import { allPolicyNavLinks, policyGroups, policyNavGroups, type PolicyBlock } from "@/lib/policies";
 import { getCanonicalUrl } from "@/lib/subcategory-routes";
 import styles from "./policies.module.css";
 
 export const metadata: Metadata = {
   title: "Policies | OHIRAA",
-  description: "Read OHIRAA policies including Privacy Policy, Terms of Use, shipping, returns, cancellations, refunds, certification and care guidance.",
+  description: "Read OHIRAA's official Privacy Policy and Terms of Use, including shipping, returns, order modifications, certification and jewellery care terms.",
   alternates: {
     canonical: getCanonicalUrl("/policies"),
   },
@@ -87,12 +87,12 @@ export default function PoliciesPage() {
           <div className={styles.layout}>
             <aside className={styles.sidebar}>
               <h2>Customer Service</h2>
-              {policyGroups.map((group) => (
+              {policyNavGroups.map((group) => (
                 <details className={styles.sidebarGroup} key={group.id} open>
                   <summary>{group.title}</summary>
                   <nav aria-label={group.title}>
-                    {group.policies.map((policy) => (
-                      <a href={`#${policy.id}`} key={policy.id}>{policy.title}</a>
+                    {group.links.map((link) => (
+                      <a href={`#${link.anchor}`} key={link.id}>{link.title}</a>
                     ))}
                   </nav>
                 </details>
@@ -107,38 +107,23 @@ export default function PoliciesPage() {
               </p>
 
               <nav className={styles.contents} aria-label="Policies on this page">
-                {policyGroups.flatMap((group) => group.policies).map((policy) => (
-                  <a href={`#${policy.id}`} key={policy.id}>{policy.title}</a>
+                {allPolicyNavLinks.map((link) => (
+                  <a href={`#${link.anchor}`} key={link.id}>{link.title}</a>
                 ))}
               </nav>
 
-              {policyGroups.map((group) => (
-                <section className={styles.policyGroup} id={group.id} key={group.id}>
-                  {group.policies.map((policy) => (
-                    <section className={styles.policySection} id={policy.id} key={policy.id}>
-                      <h2>{policy.title}</h2>
-                      {policy.note && (
-                        <p className={styles.sourceNote}>
-                          {policy.note}
-                          {policy.noteLink && (
-                            <>
-                              {" "}
-                              <a href={policy.noteLink.href}>{policy.noteLink.label}</a>.
-                            </>
-                          )}
-                        </p>
+              {policyGroups.flatMap((group) => group.policies).map((policy) => (
+                <section className={styles.policySection} id={policy.id} key={policy.id}>
+                  <h2>{policy.title}</h2>
+                  {policy.sections.map((section) => (
+                    <div className={styles.policySubSection} id={section.id} key={section.id}>
+                      <h3 className={styles.sectionHeading}>
+                        {section.number ? `${section.number}. ${section.heading}` : section.heading}
+                      </h3>
+                      {section.blocks.map((block, blockIdx) =>
+                        renderPolicyBlock(block, `${section.id}-block-${blockIdx}`)
                       )}
-                      {policy.sections.map((section) => (
-                        <div className={styles.policySubSection} id={section.id} key={section.id}>
-                          <h3 className={styles.sectionHeading}>
-                            {section.number ? `${section.number}. ${section.heading}` : section.heading}
-                          </h3>
-                          {section.blocks.map((block, blockIdx) =>
-                            renderPolicyBlock(block, `${section.id}-block-${blockIdx}`)
-                          )}
-                        </div>
-                      ))}
-                    </section>
+                    </div>
                   ))}
                 </section>
               ))}
