@@ -233,6 +233,11 @@
 .light-tile .asset-image{object-fit:contain}
 .light-tile .tile-caption{color:var(--wine);text-shadow:none}
 .dark-blue-tile{background:#2a3e58}
+.dark-blue-tile::after{content:"";position:absolute;inset:56% 0 0;z-index:0;background:linear-gradient(180deg,transparent 0%,rgba(14,22,42,.76) 100%);pointer-events:none}
+.dark-blue-tile .tile-caption{color:#fff8ed;text-shadow:0 2px 10px rgba(10,16,32,.55)}
+.dark-blue-tile .tile-button{box-shadow:0 2px 12px rgba(10,16,32,.24)}
+.discount-tile{background:#2d0d17}
+.discount-tile::after{content:"";position:absolute;inset:60% 0 0;z-index:0;background:linear-gradient(180deg,transparent 0%,rgba(16,10,16,.68) 100%);pointer-events:none}
 .dark-blue-tile .asset-slot{background:linear-gradient(135deg,#536d8a,#213856)}
 @media(max-width:640px){
   .featured-item-0{left:50%;top:50%;width:90%;height:100%;transform:translate(-50%,-50%) scale(1)}

@@ -7,3 +7,7 @@ coverage/
 *.tsbuildinfo
 npm-debug.log*
 .taste-skill/
+
+# Local agent skills (irrelevant to app repository)
+.agents/
+skills-lock.json

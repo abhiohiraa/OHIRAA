@@ -9,6 +9,8 @@ export type StorefrontProductCardItem = {
   id: string;
   name: string;
   price?: number;
+  compareAtPrice?: number;
+  discountPercent?: number;
   image: string;
   href: string;
   studio?: boolean;
@@ -28,6 +30,16 @@ export function StorefrontProductCard({
   hoverActions?: ReactNode;
 }) {
   const resolvedWishlistId = wishlistItemId ?? `${wishlistPrefix}:${product.id}`;
+  const hasCompareAt =
+    product.price !== undefined &&
+    product.compareAtPrice !== undefined &&
+    product.compareAtPrice > product.price;
+  const computedDiscount =
+    product.discountPercent && product.discountPercent > 0
+      ? Math.round(product.discountPercent)
+      : hasCompareAt
+        ? Math.round(((product.compareAtPrice! - product.price!) / product.compareAtPrice!) * 100)
+        : 0;
 
   return (
     <article
@@ -46,6 +58,11 @@ export function StorefrontProductCard({
             />
           </div>
         </Link>
+        {computedDiscount > 0 && (
+          <span className={styles.discountBadge} aria-label={`${computedDiscount}% off`}>
+            {computedDiscount}% OFF
+          </span>
+        )}
         {hoverActions && (
           <div className={styles.cardHoverOverlay}>
             <div className={styles.cardHoverActions}>{hoverActions}</div>
@@ -55,7 +72,14 @@ export function StorefrontProductCard({
 
       <Link className={styles.cardMetaLink} href={product.href}>
         <span className={styles.productName}>{product.name}</span>
-        {product.price !== undefined && <span className={styles.productPrice}>{formatUsd(product.price)}</span>}
+        {product.price !== undefined && (
+          <span className={styles.productPriceRow}>
+            <span className={styles.productPrice}>{formatUsd(product.price)}</span>
+            {hasCompareAt && (
+              <s className={styles.productComparePrice}>{formatUsd(product.compareAtPrice!)}</s>
+            )}
+          </span>
+        )}
       </Link>
 
       {hoverActions && <div className={styles.cardTouchActions}>{hoverActions}</div>}

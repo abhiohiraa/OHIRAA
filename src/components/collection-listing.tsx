@@ -457,7 +457,15 @@ export function CollectionListing({
     return (
       <StorefrontProductCard
         key={product.slug}
-        product={{ id: product.slug, name: product.name, price: product.price, image, href, studio: product.studio }}
+        product={{
+          id: product.slug,
+          name: product.name,
+          price: product.price,
+          compareAtPrice: product.compareAtPrice,
+          image,
+          href,
+          studio: product.studio,
+        }}
         wishlistPrefix={wishlistPrefix}
         priority={index < 4}
       />

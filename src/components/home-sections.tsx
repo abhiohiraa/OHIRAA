@@ -137,14 +137,14 @@ export function BenefitsSection() {
 export function CollectionsTopSection() {
   return <CollectionReveal><section className="collections-grid" aria-label="Featured jewellery collections">
     <Link href="/best-selling-jewelry" className="collection-tile"><DesignImage alt="Best selling jewellery" src="/assets/collections/best-selling-jewelry-image.png" /><span className="tile-caption">BEST SELLING JEWELRY</span><span className="tile-button">Shop Now</span></Link>
-    <Link href="/antique-old-cut-jewelry" className="collection-tile"><DesignImage alt="Antique old cut jewellery" src="/assets/collections/antique-old-cut-jewelry-image.png" /><span className="tile-caption">ANTIQUE OLD CUT JEWELRY</span><span className="tile-button">Shop Now</span></Link>
+    <Link href="/antique-old-cut-jewelry" className="collection-tile discount-tile"><DesignImage alt="Up to 30% off — timeless elegance, greater value" src="/assets/collections/special-offers-model-banner.jpg" /><span className="tile-caption">SPECIAL OFFERS</span><span className="tile-button">Shop Now</span></Link>
   </section></CollectionReveal>;
 }
 
 export function CollectionsBottomSection() {
   return <CollectionReveal><section className="collections-grid collections-grid-bottom" aria-label="Signature diamond collections">
-    <Link href="/customized-stud-earrings" className="collection-tile light-tile"><DesignImage alt="Customized stud earrings" src="/assets/collections/customized-stud-earrings-diamond-shape-options.png" fit="contain" /><span className="tile-caption">CUSTOMIZED STUD EARRINGS</span><span className="tile-subcaption">FIND YOUR PERFECT PAIR</span></Link>
-    <Link href="/jewellery-display" className="collection-tile dark-blue-tile"><DesignImage alt="Jewellery display with blue ring tray" src="/assets/collections/jewelry-display-blue-ring-tray.png" /></Link>
+    <Link href="/earrings/stud-earrings" className="collection-tile light-tile"><DesignImage alt="Customized stud earrings" src="/assets/collections/customized-stud-earrings-diamond-shape-options.png" fit="contain" /><span className="tile-caption">CUSTOMIZED STUD EARRINGS</span></Link>
+    <Link href="/earrings/stud-earrings" className="collection-tile dark-blue-tile"><DesignImage alt="Jewellery display with blue stud earrings tray" src="/assets/collections/jewelry-display-blue-ring-tray.png" /><span className="tile-caption">FIND THE PERFECT STUD</span><span className="tile-button">Shop Now</span></Link>
   </section></CollectionReveal>;
 }
 

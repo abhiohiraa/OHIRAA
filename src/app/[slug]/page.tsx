@@ -24,7 +24,6 @@ import {
 } from "@/lib/subcategory-routes";
 
 const legacyPlaceholderSlugs = new Set([
-  "antique-old-cut-jewelry",
   "customized-stud-earrings",
   "jewellery-display",
 ]);
