@@ -1,0 +1,946 @@
+/* OHIRAA Stories & Watch & Buy Shoppable Reels Section */
+
+.section {
+  width: 100%;
+  padding: clamp(38px, 4.5vw, 60px) 0 clamp(44px, 5vw, 68px);
+  overflow-x: hidden;
+}
+
+.themeWhite { background: #ffffff; }
+.themeIvory { background: #fcfaf5; }
+.themeLinen { background: #faf6f0; }
+
+.inner {
+  width: min(1260px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.heading {
+  margin: 0 0 18px;
+  text-align: center;
+  font: 400 clamp(26px, 2.4vw, 34px) / 1.15 var(--serif, "Libre Caslon Display", Georgia, serif);
+  color: var(--wine-dark, #310b18);
+  letter-spacing: 0.015em;
+}
+
+.subtitle {
+  margin: -10px auto 22px;
+  max-width: 560px;
+  text-align: center;
+  font: 400 13.5px / 1.5 var(--sans, "DM Sans", Arial, sans-serif);
+  color: var(--muted, #806f71);
+}
+
+/* ==========================================================================
+   Part A — Instagram-Style Circular Stories
+   ========================================================================== */
+
+.storiesBlock {
+  margin-bottom: clamp(30px, 3.6vw, 44px);
+}
+
+.storiesRow {
+  display: flex;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 24px);
+  overflow-x: auto;
+  padding: 6px 12px 10px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.storiesRow::-webkit-scrollbar {
+  display: none;
+}
+
+.storyItem {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 88px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #2b2421;
+  scroll-snap-align: center;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.storyItem:hover {
+  transform: translateY(-2px);
+}
+
+.storyItem:focus-visible {
+  outline: 2px solid var(--gold, #b89462);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.storyRing {
+  width: 80px;
+  height: 80px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #551629 0%, #9a523c 48%, #b89462 100%);
+  display: grid;
+  place-items: center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.storyItem:hover .storyRing {
+  transform: scale(1.04);
+}
+
+.storyGap {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  overflow: hidden;
+  display: block;
+}
+
+.themeIvory .storyGap { background: #fcfaf5; }
+.themeLinen .storyGap { background: #faf6f0; }
+
+.storyThumbWrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #efe7de;
+}
+
+.storyThumbImg {
+  object-fit: cover;
+}
+
+.storyLabel {
+  max-width: 88px;
+  font: 400 12.5px / 1.25 var(--sans, "DM Sans", Arial, sans-serif);
+  color: #362e2a;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Part B — Watch & Buy 9:16 Vertical Reels Strip
+   ========================================================================== */
+
+.reelsBlock {
+  position: relative;
+}
+
+.reelsHeader {
+  margin-bottom: 18px;
+}
+
+.reelsTrackWrap {
+  position: relative;
+}
+
+.reelsTrack {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 56px) / 4.65);
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.reelsTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.reelCard {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1c1014;
+  cursor: pointer;
+  scroll-snap-align: start;
+  display: block;
+  box-shadow: 0 8px 24px rgba(49, 11, 24, 0.08);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+
+.reelCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(49, 11, 24, 0.14);
+}
+
+.reelCard:focus-visible {
+  outline: 2px solid var(--gold, #b89462);
+  outline-offset: 3px;
+}
+
+.reelThumb {
+  object-fit: cover;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reelCard:hover .reelThumb {
+  transform: scale(1.03);
+}
+
+.reelPlayBadge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(20, 10, 14, 0.62);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 248, 237, 0.28);
+  color: #fff8ed;
+  display: grid;
+  place-items: center;
+  transition: transform 200ms ease, background 200ms ease;
+}
+
+.reelCard:hover .reelPlayBadge {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(85, 22, 41, 0.86);
+}
+
+.reelFallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, #3a1220, #1f0810);
+  color: #e5ccaa;
+  font: 400 13px var(--serif);
+}
+
+.navArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #e7ddd3;
+  background: rgba(255, 253, 250, 0.94);
+  color: var(--wine-dark, #310b18);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(32, 7, 16, 0.14);
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.navArrow:hover:not(:disabled) {
+  background: var(--wine, #551629);
+  color: #fff8ed;
+  border-color: var(--wine, #551629);
+}
+
+.navArrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.navPrev { left: 10px; }
+.navNext { right: 10px; }
+
+/* ==========================================================================
+   Story Viewer Modal (Instagram-style 9:16 vertical viewer)
+   ========================================================================== */
+
+.viewerBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(14, 6, 9, 0.92);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  animation: viewerFade 200ms ease both;
+}
+
+.storyViewer {
+  position: relative;
+  width: min(410px, 100%);
+  aspect-ratio: 9 / 16;
+  max-height: calc(100dvh - 36px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #14080c;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.55);
+}
+
+.storyProgressBarRow {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  gap: 5px;
+}
+
+.storyProgressTrack {
+  flex: 1;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(255, 248, 237, 0.34);
+  overflow: hidden;
+}
+
+.storyProgressFill {
+  height: 100%;
+  background: #fff8ed;
+  transition: width 120ms linear;
+}
+
+.storyTopChrome {
+  position: absolute;
+  top: 24px;
+  left: 14px;
+  right: 14px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.storyHeaderMeta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #fff8ed;
+}
+
+.storyHeaderAvatar {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid #fff8ed;
+  flex: none;
+}
+
+.storyHeaderAvatar img { object-fit: cover; }
+
+.storyHeaderMeta strong {
+  display: block;
+  font: 500 13px / 1.2 var(--sans);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.storyHeaderMeta small {
+  display: block;
+  font: 400 11px / 1.2 var(--sans);
+  opacity: 0.85;
+}
+
+.viewerControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viewerIconBtn {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 10, 14, 0.52);
+  color: #fff8ed;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.viewerIconBtn:hover {
+  background: rgba(85, 22, 41, 0.85);
+}
+
+.viewerIconBtn:focus-visible {
+  outline: 2px solid var(--gold, #b89462);
+  outline-offset: 2px;
+}
+
+.viewerMedia {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.viewerAmbientMedia {
+  animation: viewerAmbientZoom 9s ease-in-out infinite alternate;
+}
+
+@keyframes viewerAmbientZoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.storyTapZones {
+  position: absolute;
+  inset: 72px 0 90px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.storyTapZones button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.viewerSpinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 248, 237, 0.25);
+  border-top-color: #fff8ed;
+  z-index: 5;
+  animation: viewerSpin 0.8s linear infinite;
+}
+
+.viewerErrorBox {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+  color: #fff8ed;
+  font: 400 13.5px / 1.5 var(--sans);
+}
+
+.storyBottomDock {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+  z-index: 6;
+  display: grid;
+  gap: 8px;
+}
+
+.storyProductPill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 253, 250, 0.94);
+  color: var(--wine-dark, #310b18);
+  text-decoration: none;
+}
+
+.storyProductPill img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+
+.storyProductPill div {
+  min-width: 0;
+  flex: 1;
+}
+
+.storyProductPill strong {
+  display: block;
+  font: 500 12.5px / 1.25 var(--sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.storyProductPill span {
+  font: 600 12px / 1.2 var(--sans);
+  color: var(--wine, #551629);
+}
+
+.modalSideNav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 165;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 248, 237, 0.28);
+  background: rgba(20, 10, 14, 0.62);
+  color: #fff8ed;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.modalSideNav:hover { background: var(--wine, #551629); }
+.modalPrev { left: 22px; }
+.modalNext { right: 22px; }
+
+/* ==========================================================================
+   Review Story Card (Photo + Clean White Customer Review Panel)
+   ========================================================================== */
+
+.reviewStoryCard {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 36px);
+  border-radius: 16px;
+  overflow: hidden;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #2b2421;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+}
+
+.reviewPhotoStage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.04;
+  max-height: 58dvh;
+  background: #14080c;
+  overflow: hidden;
+  flex: none;
+}
+
+.reviewPhotoImg {
+  object-fit: cover;
+}
+
+.reviewCloseBtn {
+  position: absolute;
+  top: 22px;
+  right: 14px;
+  z-index: 7;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(184, 148, 98, 0.72);
+  background: #fffdfa;
+  color: #2b2421;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.reviewCloseBtn:hover {
+  transform: scale(1.06);
+  background: #fcfaf5;
+}
+
+.reviewPhotoArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 7;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 10, 14, 0.34);
+  color: #fffdfa;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(3px);
+  transition: background 180ms ease;
+}
+
+.reviewPhotoArrow:hover {
+  background: rgba(85, 22, 41, 0.78);
+}
+
+.reviewPhotoPrev { left: 12px; }
+.reviewPhotoNext { right: 12px; }
+
+.reviewCardBody {
+  padding: 20px 22px 22px;
+  background: #ffffff;
+  display: grid;
+  gap: 8px;
+}
+
+.reviewAuthor {
+  margin: 0;
+  font: 500 13.5px / 1.3 var(--sans, "DM Sans", Arial, sans-serif);
+  color: #2b2421;
+}
+
+.reviewStars {
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 2px;
+  color: #b88b4a;
+}
+
+.reviewTitle {
+  margin: 2px 0 0;
+  font: 500 19px / 1.3 var(--sans, "DM Sans", Arial, sans-serif);
+  color: #231d1a;
+}
+
+.reviewText {
+  margin: 0;
+  font: 400 14px / 1.62 var(--sans, "DM Sans", Arial, sans-serif);
+  color: #4a413d;
+}
+
+.reviewFooter {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reviewDate {
+  font: 400 12.5px / 1.3 var(--sans, "DM Sans", Arial, sans-serif);
+  color: #6b615c;
+}
+
+.reviewProductLink {
+  font: 500 12.5px / 1.2 var(--sans, "DM Sans", Arial, sans-serif);
+  color: var(--wine, #551629);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(85, 22, 41, 0.35);
+  padding-bottom: 1px;
+}
+
+.reviewProductLink:hover {
+  border-bottom-color: var(--wine, #551629);
+}
+
+/* ==========================================================================
+   Shoppable Reel Viewer Modal (Video + Linked Products Panel)
+   ========================================================================== */
+
+.reelModal {
+  position: relative;
+  width: min(860px, 100%);
+  max-height: calc(100dvh - 36px);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fcfaf5;
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+}
+
+.reelModalStage {
+  position: relative;
+  background: #14080c;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100dvh - 36px);
+  width: 100%;
+  overflow: hidden;
+}
+
+.reelModalTopbar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  gap: 6px;
+}
+
+.reelModalProducts {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 22px 22px 26px;
+}
+
+.reelModalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e7ddd3;
+  margin-bottom: 16px;
+}
+
+.reelModalHeader h3 {
+  margin: 0 0 4px;
+  font: 400 24px / 1.18 var(--serif, "Libre Caslon Display", Georgia, serif);
+  color: var(--wine-dark, #310b18);
+}
+
+.reelModalHeader p {
+  margin: 0;
+  font: 400 13px / 1.5 var(--sans);
+  color: var(--muted, #806f71);
+}
+
+.reelCloseBtn {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid #e7ddd3;
+  background: #fffdfa;
+  color: var(--wine-dark, #310b18);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.shoppableList {
+  display: grid;
+  gap: 12px;
+}
+
+.shoppableCard {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px;
+  background: #fffdfa;
+  border: 1px solid #e7ddd3;
+  border-radius: 12px;
+  align-items: center;
+}
+
+.shoppableImgWrap {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f3ece4;
+}
+
+.shoppableImgWrap img { object-fit: cover; }
+
+.shoppableMeta {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.shoppableMeta strong {
+  font: 500 13.5px / 1.3 var(--sans);
+  color: var(--wine-dark, #310b18);
+}
+
+.shoppablePrices {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 600 13.5px / 1.2 var(--sans);
+  color: var(--wine, #551629);
+}
+
+.shoppableCompare {
+  font-weight: 400;
+  font-size: 12px;
+  color: #8c7f77;
+  text-decoration: line-through;
+}
+
+.shoppableStock {
+  font: 400 11.5px / 1.2 var(--sans);
+  color: #3f6246;
+}
+
+.shoppableStockOut { color: #8c1f35; }
+
+.shoppableActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.shoppableViewBtn,
+.shoppableCartBtn {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font: 500 11px / 1 var(--sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.shoppableViewBtn {
+  border: 1px solid #d9ccc0;
+  background: #fff;
+  color: var(--wine-dark, #310b18);
+}
+
+.shoppableCartBtn {
+  border: 0;
+  background: var(--wine, #551629);
+  color: #fff8ed;
+}
+
+.shoppableCartBtn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+@keyframes viewerFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes viewerSpin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .reelsTrack {
+    grid-auto-columns: calc((100% - 28px) / 3);
+  }
+}
+
+@media (max-width: 780px) {
+  .reelModal {
+    grid-template-columns: 1fr;
+    max-width: 430px;
+    overflow-y: auto;
+  }
+
+  .reelModalStage {
+    max-height: 62dvh;
+  }
+
+  .reelModalProducts {
+    max-height: none;
+  }
+
+  .modalSideNav {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .inner {
+    width: calc(100% - 24px);
+  }
+
+  .storiesRow {
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 4px 2px 8px;
+  }
+
+  .storyItem {
+    width: 74px;
+  }
+
+  .storyRing {
+    width: 68px;
+    height: 68px;
+  }
+
+  .storyLabel {
+    max-width: 74px;
+    font-size: 11.5px;
+  }
+
+  .reelsTrack {
+    grid-auto-columns: calc((100% - 14px) / 1.72);
+    gap: 10px;
+  }
+
+  .navArrow {
+    display: none;
+  }
+
+  .storyViewer {
+    border-radius: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .viewerBackdrop {
+    padding: 0;
+  }
+
+  .reelModal {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .reviewStoryCard {
+    width: 100vw;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .reviewPhotoStage {
+    max-height: 60dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storyItem,
+  .storyRing,
+  .reelCard,
+  .reelThumb,
+  .reelPlayBadge,
+  .viewerBackdrop,
+  .viewerSpinner,
+  .viewerAmbientMedia {
+    transition: none;
+    animation: none;
+  }
+}

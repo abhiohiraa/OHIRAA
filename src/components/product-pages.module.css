@@ -649,3 +649,54 @@
 .curatedPage .collectionSubHeader {
   margin-bottom: 30px;
 }
+
+/* Keep ONLY the compact horizontal hero banner on mobile */
+@media (max-width: 640px) {
+  .collectionPage .collectionHero {
+    min-height: 148px;
+    align-items: center;
+    margin: 0 0 14px;
+    padding: 18px 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 22px rgba(42, 11, 24, 0.1);
+  }
+
+  .collectionPage .collectionHeroImage {
+    object-position: right center;
+  }
+
+  .collectionPage .collectionHeroScrim {
+    background: linear-gradient(
+      96deg,
+      rgba(32, 7, 16, 0.92) 0%,
+      rgba(49, 11, 24, 0.72) 50%,
+      rgba(49, 11, 24, 0.12) 84%,
+      transparent 100%
+    );
+  }
+
+  .collectionPage .collectionHeroCopy {
+    max-width: 68%;
+  }
+
+  .collectionPage .collectionHeroEyebrow,
+  .collectionPage .collectionHeroMeta {
+    display: none;
+  }
+
+  .collectionPage .collectionHeroCopy h1 {
+    font-size: 25px;
+    line-height: 1.08;
+    margin: 0 0 5px;
+  }
+
+  .collectionPage .collectionHeroSubtitle {
+    font-size: 11px;
+    line-height: 1.38;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

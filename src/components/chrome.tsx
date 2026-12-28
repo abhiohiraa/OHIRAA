@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useCart } from "./cart-context";
 import { FlowingMenu } from "./flowing-menu";
+import { MobileNavDrawer } from "./mobile-nav-drawer";
 import {
   getCategoryHref,
   getCategoryOrSubcategoryHref,
@@ -337,7 +338,7 @@ export function Header() {
       </form>}
       {isStuck && renderMegaMenu()}
     </div>
-    <nav className={`category-nav ${menuOpen ? "is-open" : ""} ${isStuck ? "is-stuck" : ""} ${activeMenu ? "has-mega-menu" : ""}`} aria-label="Jewellery categories" onMouseLeave={() => setActiveMenu(null)} onKeyDown={(event) => { if (event.key === "Escape") setActiveMenu(null); }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActiveMenu(null); }}>
+    <nav className={`category-nav ${isStuck ? "is-stuck" : ""} ${activeMenu ? "has-mega-menu" : ""}`} aria-label="Jewellery categories" onMouseLeave={() => setActiveMenu(null)} onKeyDown={(event) => { if (event.key === "Escape") setActiveMenu(null); }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActiveMenu(null); }}>
       <div className="category-nav-links">
         {links.map((link) => link === "Look Book"
           ? <Link className={`lookbook-link ${activeMenu === link ? "is-active" : ""}`} key={link} href="/lookbook" aria-haspopup="true" aria-expanded={activeMenu === link} aria-controls="mega-menu-look-book" onMouseEnter={() => openMenu(link)} onFocus={() => openMenu(link)} onClick={() => { setActiveMenu(null); setMenuOpen(false); }}>{link}</Link>
@@ -345,6 +346,16 @@ export function Header() {
       </div>
       {!isStuck && renderMegaMenu()}
     </nav>
+    <MobileNavDrawer
+      open={menuOpen}
+      onClose={() => setMenuOpen(false)}
+      links={links}
+      megaMenus={megaMenus}
+      priceRanges={priceRanges}
+      metalTones={metalTones}
+      lookbookCollections={lookbookCollections}
+      slugify={slugify}
+    />
   </>;
 }
 

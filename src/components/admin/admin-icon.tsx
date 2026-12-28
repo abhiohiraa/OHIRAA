@@ -22,6 +22,7 @@ const paths: Record<string, string> = {
   close: "M6 6l12 12 M18 6L6 18",
   user: "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2",
   search: "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M15 15l6 6",
+  play: "M8 5v14l11-7z",
 };
 export function AdminIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: string }) {
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={paths[name] ?? paths.content} /></svg>;

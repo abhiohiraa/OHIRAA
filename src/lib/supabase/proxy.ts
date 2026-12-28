@@ -2,24 +2,30 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { getSupabasePublishableKey, getSupabaseUrl } from "./config";
 
-export async function updateSupabaseSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
-  });
+type PendingCookie = {
+  name: string;
+  value: string;
+  options?: Parameters<NextResponse["cookies"]["set"]>[2];
+};
 
+/**
+ * Refreshes an existing Supabase auth session cookie if present and returns
+ * any updated cookies so proxy rewrites/redirects preserve refreshed sessions.
+ */
+export async function refreshSupabaseSession(request: NextRequest): Promise<PendingCookie[]> {
   const url = getSupabaseUrl();
   const key = getSupabasePublishableKey();
   if (!url || !key) {
-    return supabaseResponse;
+    return [];
   }
 
   // Skip remote auth refresh for visitors without a Supabase session cookie.
   const hasAuthCookie = request.cookies.getAll().some((cookie) => cookie.name.startsWith("sb-"));
   if (!hasAuthCookie) {
-    return supabaseResponse;
+    return [];
   }
+
+  const pendingCookies: PendingCookie[] = [];
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -27,13 +33,10 @@ export async function updateSupabaseSession(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        supabaseResponse = NextResponse.next({
-          request,
+        cookiesToSet.forEach(({ name, value, options }) => {
+          request.cookies.set(name, value);
+          pendingCookies.push({ name, value, options });
         });
-        cookiesToSet.forEach(({ name, value, options }) =>
-          supabaseResponse.cookies.set(name, value, options),
-        );
       },
     },
   });
@@ -41,5 +44,22 @@ export async function updateSupabaseSession(request: NextRequest) {
   // Refresh the auth session cookie when expired.
   await supabase.auth.getUser();
 
-  return supabaseResponse;
+  return pendingCookies;
+}
+
+export function applySupabaseCookies(response: NextResponse, cookies: PendingCookie[]): NextResponse {
+  cookies.forEach(({ name, value, options }) => {
+    response.cookies.set(name, value, options);
+  });
+  return response;
+}
+
+export async function updateSupabaseSession(request: NextRequest): Promise<NextResponse> {
+  const pending = await refreshSupabaseSession(request);
+  const response = NextResponse.next({
+    request: {
+      headers: request.headers,
+    },
+  });
+  return applySupabaseCookies(response, pending);
 }

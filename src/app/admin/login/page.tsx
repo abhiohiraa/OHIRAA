@@ -1,20 +1,36 @@
 import Link from "next/link";
-import { AdminFormField, AdminInput } from "@/components/admin/admin-ui";
 import { AdminBrand } from "@/components/admin/admin-brand";
-export default function AdminLoginPage() {
-  return <main className="adm-login">
-    <div className="adm-login-card">
-      <AdminBrand />
-      <h1>Staff login</h1>
-      <p>Access to the OHIRAA management workspace.</p>
-      <div className="adm-login-notice" role="status">Login is not connected. Staff access requires a separately reviewed integration.</div>
-      <div className="adm-login-fields">
-        <AdminFormField label="Email" htmlFor="admin-email"><AdminInput id="admin-email" type="email" disabled placeholder="Staff email" /></AdminFormField>
-        <AdminFormField label="Password" htmlFor="admin-password"><AdminInput id="admin-password" type="password" disabled placeholder="Password" /></AdminFormField>
-        <button className="adm-button" disabled>Login unavailable</button>
-      </div>
-      <Link className="adm-text-link" href="/admin">View disconnected workspace</Link>
-    </div>
-  </main>;
-}
+import { AdminLoginForm } from "@/components/admin/admin-login-form";
+import { isAdminSubdomainRequest } from "@/lib/admin/auth";
+import { toAdminHref } from "@/lib/admin/domain";
+import { getSafeNextPath } from "@/lib/supabase/config";
 
+export const dynamic = "force-dynamic";
+
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; next?: string }>;
+}) {
+  const isSubdomain = await isAdminSubdomainRequest();
+  const params = await searchParams;
+  const dashboardHref = toAdminHref("/admin", isSubdomain);
+  const nextPath = getSafeNextPath(params.next, dashboardHref);
+  const errorMessage =
+    params.error === "forbidden"
+      ? "This account does not have authorized staff permissions for the OHIRAA admin panel."
+      : "";
+
+  return (
+    <main className="adm-login">
+      <div className="adm-login-card">
+        <AdminBrand isSubdomain={isSubdomain} />
+        <h1>Staff login</h1>
+        <p>Sign in with an authorized OHIRAA staff account to manage products, inventory, and publishing.</p>
+        {errorMessage && <div className="adm-error-banner" role="alert">{errorMessage}</div>}
+        <AdminLoginForm nextPath={nextPath} />
+        <Link className="adm-text-link" href={dashboardHref}>Back to dashboard</Link>
+      </div>
+    </main>
+  );
+}

@@ -17,6 +17,7 @@ export const adminNavigation = [
   { label: "Website", items: [
     { label: "Website Content", path: "/admin/content", icon: "content" },
     { label: "Homepage", path: "/admin/homepage", icon: "dashboard" },
+    { label: "Stories & Reels", path: "/admin/stories", icon: "play" },
     { label: "Lookbook", path: "/admin/lookbook", icon: "collections" },
     { label: "Blog", path: "/admin/blog", icon: "content" },
     { label: "Policies", path: "/admin/policies", icon: "orders" },

@@ -1,19 +1,28 @@
 import type { Metadata } from "next";
-import { productPageMetadata } from "@/lib/product-page-metadata";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Header, Footer } from "@/components/chrome";
 import { EternalSolisProduct } from "@/components/eternal-solis-product";
+import { LiveProductDetail } from "@/components/live-product-detail";
 import {
   allCollectionProducts,
+  collectionLabels,
   findExactProductBySlug,
   getProductBreadcrumbItems,
 } from "@/lib/collection-catalogs";
+import { productPageMetadata } from "@/lib/product-page-metadata";
+import {
+  getPublishedProductBySlug,
+  resolveProductSlugRedirect,
+} from "@/lib/storefront-products";
 import {
   buildBreadcrumbJsonLd,
   getCanonicalUrl,
+  getCategoryHref,
   getProductHref,
   legacyProductSlugRedirects,
 } from "@/lib/subcategory-routes";
+
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return allCollectionProducts
@@ -27,25 +36,35 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = findExactProductBySlug(slug);
-  if (!product) {
-    return { title: "Product not found | OHIRAA" };
-  }
-
-  const { title, description } = productPageMetadata(product);
-  const canonical = getCanonicalUrl(getProductHref(product.slug));
-
-  return {
-    title,
-    description,
-    alternates: { canonical },
-    openGraph: {
+  const staticProduct = findExactProductBySlug(slug);
+  if (staticProduct) {
+    const { title, description } = productPageMetadata(staticProduct);
+    const canonical = getCanonicalUrl(getProductHref(staticProduct.slug));
+    return {
       title,
       description,
-      url: canonical,
-      type: "website",
-    },
-  };
+      alternates: { canonical },
+      openGraph: { title, description, url: canonical, type: "website" },
+    };
+  }
+
+  const liveProduct = await getPublishedProductBySlug(slug);
+  if (liveProduct) {
+    const title = liveProduct.seoTitle || `${liveProduct.title} | OHIRAA`;
+    const description =
+      liveProduct.metaDescription ||
+      liveProduct.shortDescription ||
+      `Explore ${liveProduct.title} from OHIRAA fine jewellery.`;
+    const canonical = getCanonicalUrl(getProductHref(liveProduct.slug));
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: { title, description, url: canonical, type: "website" },
+    };
+  }
+
+  return { title: "Product not found | OHIRAA" };
 }
 
 export default async function ProductDetailPage({
@@ -60,12 +79,38 @@ export default async function ProductDetailPage({
     permanentRedirect(getProductHref(redirectedSlug));
   }
 
-  const product = findExactProductBySlug(slug);
-  if (!product) {
+  const staticProduct = findExactProductBySlug(slug);
+  if (staticProduct) {
+    const breadcrumbJsonLd = buildBreadcrumbJsonLd(getProductBreadcrumbItems(staticProduct));
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+        <Header />
+        <EternalSolisProduct selectedSlug={staticProduct.slug} />
+        <Footer />
+      </>
+    );
+  }
+
+  // Check permanent redirect table for renamed published products
+  const dbRedirect = await resolveProductSlugRedirect(slug);
+  if (dbRedirect) {
+    permanentRedirect(getProductHref(dbRedirect));
+  }
+
+  const liveProduct = await getPublishedProductBySlug(slug);
+  if (!liveProduct) {
     notFound();
   }
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd(getProductBreadcrumbItems(product));
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: collectionLabels[liveProduct.categorySlug], path: getCategoryHref(liveProduct.categorySlug) },
+    { name: liveProduct.title, path: getProductHref(liveProduct.slug) },
+  ]);
 
   return (
     <>
@@ -74,7 +119,7 @@ export default async function ProductDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <Header />
-      <EternalSolisProduct selectedSlug={product.slug} />
+      <LiveProductDetail product={liveProduct} />
       <Footer />
     </>
   );
