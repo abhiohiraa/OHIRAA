@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Header, Footer } from "@/components/chrome";
-import { BloomHero, type LookbookHeroFrame } from "@/components/bloom-hero";
+import { BloomHero } from "@/components/bloom-hero";
+import { LookbookMasonryGallery } from "@/components/lookbook-masonry-gallery";
 import { LookbookStorySection } from "@/components/lookbook-story-section";
 import storyStyles from "@/components/lookbook-story.module.css";
-import { lookbookCopy } from "@/lib/lookbook-collections";
+import { lookbookCopy, lookbookHeroFrames } from "@/lib/lookbook-collections";
 
 const grace = lookbookCopy.grace;
 
@@ -13,13 +14,6 @@ export const metadata: Metadata = {
   title: "GRACE | Look Book | OHIRAA",
   description: `${grace.tagline} ${grace.heroExcerpt}`,
 };
-
-const heroFrames: LookbookHeroFrame[] = [
-  { src: "/assets/lookbook/collection/image-2.png", alt: "Model in navy blazer wearing OHIRAA GRACE pear-cut diamond jewellery" },
-  { src: "/assets/products/image01-gold-bracelets.png", alt: "Gold tennis and link bracelets styled on a wrist" },
-  { src: "/assets/megamenu/bracelets-cuff.jpg", alt: "Sculptural twisted 18K yellow gold open cuff bangle" },
-  { src: "/assets/megamenu/rings-eternity.jpg", alt: "Full-circle diamond eternity band ring" },
-];
 
 const editorialImages = [
   { src: "/assets/lookbook/collection/image-2.png", alt: "GRACE editorial campaign featuring pear-cut diamond jewellery" },
@@ -39,7 +33,7 @@ export default function GraceEditorialPage() {
         title={grace.title}
         tagline={grace.tagline}
         description={grace.heroExcerpt}
-        frames={heroFrames}
+        frames={lookbookHeroFrames.grace}
       />
       <LookbookStorySection collection={grace} />
       <section className="bloom-mosaic" aria-label="Grace collection photography">
@@ -57,8 +51,9 @@ export default function GraceEditorialPage() {
           <i aria-hidden="true" />
         </div>
       </section>
+      <LookbookMasonryGallery initialCollection="grace" />
       <div className={storyStyles.ctaWrap}>
-        <Link className={storyStyles.cta} href="/bracelets">
+        <Link className={storyStyles.cta} href="/lookbook/grace/collection">
           <span>Explore the collection</span>
           <span className={storyStyles.ctaArrow} aria-hidden="true">→</span>
         </Link>

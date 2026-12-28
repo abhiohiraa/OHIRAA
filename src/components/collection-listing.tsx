@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type {
   CollectionAttributeGroup,
   CollectionPosterConfig,
@@ -60,6 +60,7 @@ export type CollectionListingProps = {
   posters: CollectionPosterConfig[];
   initialCategory?: string;
   curatedPath?: string;
+  customHero?: ReactNode;
 };
 
 function matchesPriceFilter(price: number, selectedValue: string, filters: CollectionPriceFilter[]) {
@@ -134,6 +135,7 @@ export function CollectionListing({
   posters,
   initialCategory,
   curatedPath,
+  customHero,
 }: CollectionListingProps) {
   const router = useRouter();
   const useDynamicFilters = isCoreFilterCategory(collectionSlug);
@@ -474,25 +476,31 @@ export function CollectionListing({
 
   return (
     <main className={`${styles.page} ${styles.collectionPage}`}>
-      <CollectionHeroPoster
-        eyebrow={hero.eyebrow}
-        title={category === "All" ? hero.title : category}
-        subtitle={category === "All" ? hero.subtitle : `Discover the OHIRAA best selling ${category.toLowerCase()} collection, selected for timeless elegance.`}
-        meta={hero.meta}
-        imageSrc={hero.imageSrc}
-        imageAlt={hero.imageAlt}
-      />
+      {customHero ? (
+        customHero
+      ) : (
+        <>
+          <CollectionHeroPoster
+            eyebrow={hero.eyebrow}
+            title={category === "All" ? hero.title : category}
+            subtitle={category === "All" ? hero.subtitle : `Discover the OHIRAA best selling ${category.toLowerCase()} collection, selected for timeless elegance.`}
+            meta={hero.meta}
+            imageSrc={hero.imageSrc}
+            imageAlt={hero.imageAlt}
+          />
 
-      <div className={styles.collectionSubHeader}>
-        <div className={styles.collectionTitleRow}>
-          <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
-            <span>›</span>
-            <Link href={curatedPath ?? getCategoryHref(collectionSlug)}>{collectionName}</Link>
-            {category !== "All" && <><span>›</span><span aria-current="page">{category}</span></>}
-          </nav>
-        </div>
-      </div>
+          <div className={styles.collectionSubHeader}>
+            <div className={styles.collectionTitleRow}>
+              <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
+                <Link href="/">Home</Link>
+                <span>›</span>
+                <Link href={curatedPath ?? getCategoryHref(collectionSlug)}>{collectionName}</Link>
+                {category !== "All" && <><span>›</span><span aria-current="page">{category}</span></>}
+              </nav>
+            </div>
+          </div>
+        </>
+      )}
 
       <nav className={styles.categoryPills} aria-label={`Filter ${collectionName.toLowerCase()} by category`}>
         {categories

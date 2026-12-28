@@ -1,0 +1,19 @@
+.figure{margin:0}
+.figure img,.figure video{width:100%;height:auto;display:block}
+.figure figcaption{font-size:12px;margin-top:6px;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:12px}
+.imageText{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.imageText[data-side=right] figure{order:2}
+.carousel{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory}
+.carousel>*{min-width:200px;flex:0 0 45%;scroll-snap-align:start}
+@media(max-width:640px){.gallery,.imageText{grid-template-columns:1fr}.imageText[data-side=right] figure{order:0}}
+.mobile .shell,.tablet .shell{display:block}
+.mobile .shell aside,.tablet .shell aside{position:static}
+.mobile .gallery{grid-template-columns:1fr}
+.mobile .imageText{grid-template-columns:1fr}
+.figure[data-width=inline]{max-width:50%;margin-inline:auto}
+.figure[data-width=wide]{max-width:90%;margin-inline:auto}
+.figure[data-ratio=square] img{aspect-ratio:1;object-fit:cover}
+.figure[data-ratio=landscape] img{aspect-ratio:16/9;object-fit:cover}
+.figure[data-ratio=portrait] img{aspect-ratio:3/4;object-fit:cover}
+@media(max-width:640px){.figure[data-width=inline],.figure[data-width=wide]{max-width:100%}

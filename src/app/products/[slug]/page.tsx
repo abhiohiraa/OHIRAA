@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { productPageMetadata } from "@/lib/product-page-metadata";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Header, Footer } from "@/components/chrome";
 import { EternalSolisProduct } from "@/components/eternal-solis-product";
@@ -6,7 +7,6 @@ import {
   allCollectionProducts,
   findExactProductBySlug,
   getProductBreadcrumbItems,
-  getProductPrimaryHierarchy,
 } from "@/lib/collection-catalogs";
 import {
   buildBreadcrumbJsonLd,
@@ -32,10 +32,7 @@ export async function generateMetadata({
     return { title: "Product not found | OHIRAA" };
   }
 
-  const { subcategoryLabel, categoryLabel } = getProductPrimaryHierarchy(product);
-  const title = `${product.name} | OHIRAA`;
-  const contextLabel = subcategoryLabel ?? categoryLabel ?? "fine jewellery";
-  const description = `Discover the ${product.name} from OHIRAA's ${contextLabel.toLowerCase()} collection — crafted in fine gold and conflict-free diamonds.`;
+  const { title, description } = productPageMetadata(product);
   const canonical = getCanonicalUrl(getProductHref(product.slug));
 
   return {

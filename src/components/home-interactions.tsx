@@ -4,18 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CarouselArrow } from "@/components/carousel-arrow";
+import { heroSlides } from "@/lib/home-hero-slides";
+import { lookbookCopy } from "@/lib/lookbook-collections";
 import lookbookStyles from "./lookbook-showcase.module.css";
 
 const HERO_SLIDE_INTERVAL_MS = 4500;
-const LOOKBOOK_AUTO_ADVANCE_MS = 4200;
-const LOOKBOOK_SLIDE_DURATION_MS = 1040;
-
-const heroSlides = [
-  { label: "Signature", src: "/assets/hero/banner-signature.png" },
-  { label: "Black Friday", src: "/assets/hero/banner-black-friday.png" },
-  { label: "Quiet Luxury", src: "/assets/hero/banner-quiet-luxury.png" },
-  { label: "Modern Elegance", src: "/assets/hero/banner-modern-elegance.jpg" },
-];
+const LOOKBOOK_AUTO_ADVANCE_MS = 6200;
+const LOOKBOOK_OFFSETS = [-2, -1, 0, 1, 2] as const;
 
 const lookbookCollections = [
   {
@@ -23,9 +18,8 @@ const lookbookCollections = [
     title: "THE BLOOM COLLECTION",
     shortTitle: "BLOOM",
     edition: "*FLORAL PAVÉ DIAMONDS",
-    description:
-      "Where every petal tells a story. A whisper of petals, a dance of light, Nature's beauty, captured in brilliance bright. Turning fleeting beauty into timeless adornments.",
-    href: "/lookbook/bloom",
+    description: lookbookCopy.bloom.showcaseDescription,
+    href: lookbookCopy.bloom.href,
     productImage: "/assets/lookbook/bloom/image-6.png",
     productAlt: "Marquise diamond floral pendant necklace on an ivory studio surface",
     flankImage: "/assets/lookbook/bloom/image-13.png",
@@ -39,9 +33,8 @@ const lookbookCollections = [
     title: "THE AMORE COLLECTION",
     shortTitle: "AMORE",
     edition: "*18K GOLD SCULPTURAL",
-    description:
-      "Where every jewel holds a little love. A whisper of love, a tender embrace, A thousand emotions in one delicate trace. Where two hearts intertwine and diamonds shine.",
-    href: "/lookbook/amore",
+    description: lookbookCopy.amore.showcaseDescription,
+    href: lookbookCopy.amore.href,
     productImage: "/assets/megamenu/necklaces-statement.jpg",
     productAlt: "Sculptural 18k gold leaf statement collar necklace on an ivory studio surface",
     flankImage: "/assets/megamenu/earrings-hoops.jpg",
@@ -55,9 +48,8 @@ const lookbookCollections = [
     title: "THE GRACE COLLECTION",
     shortTitle: "GRACE",
     edition: "*PEAR-CUT SOLITAIRES",
-    description:
-      "Where timeless beauty meets effortless elegance. A whisper of elegance, a touch of light, A beauty that shines beyond time and sight. Subtle and refined in every detail.",
-    href: "/lookbook/grace",
+    description: lookbookCopy.grace.showcaseDescription,
+    href: lookbookCopy.grace.href,
     productImage: "/assets/megamenu/rings-toi-et-moi.jpg",
     productAlt: "Emerald and pear-cut diamond Toi et Moi ring in 18k yellow gold on an ivory surface",
     flankImage: "/assets/megamenu/bracelets-cuff.jpg",
@@ -89,96 +81,56 @@ export function HeroCarousel() {
 
 export function FeaturedCarousel() {
   const total = lookbookCollections.length;
-  // Clone last slide before index 0 and first slide after last index for seamless infinite sliding
-  const extendedSlides = [
-    lookbookCollections[total - 1],
-    ...lookbookCollections,
-    lookbookCollections[0],
-  ];
-
-  const [trackPos, setTrackPos] = useState(1);
-  const [isAnimating, setIsAnimating] = useState(true);
-  const [isHovered, setIsHovered] = useState(false);
-
+  // Unwrapped monotonic step counter lets every collection slide smoothly from
+  // right flank -> center hero -> left flank -> offscreen with zero teleporting.
+  const [step, setStep] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
-  const isWrappingRef = useRef(false);
 
-  const activeIndex = (((trackPos - 1) % total) + total) % total;
+  const activeIndex = ((step % total) + total) % total;
 
-  const snapTo = useCallback((targetPos: number) => {
-    setIsAnimating(false);
-    setTrackPos(targetPos);
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        setIsAnimating(true);
-        isWrappingRef.current = false;
-      });
-    });
+  const stepBy = useCallback((delta: number) => {
+    setStep((current) => current + delta);
   }, []);
 
-  const stepBy = useCallback(
-    (delta: 1 | -1) => {
-      if (isWrappingRef.current) return;
-      setIsAnimating(true);
-      setTrackPos((pos) => {
-        const next = pos + delta;
-        if (next > total + 1 || next < 0) return pos;
-        if (next === total + 1 || next === 0) {
-          isWrappingRef.current = true;
-        }
-        return next;
+  const goToIndex = useCallback(
+    (targetIndex: number) => {
+      const normalized = ((targetIndex % total) + total) % total;
+      setStep((current) => {
+        const curIdx = ((current % total) + total) % total;
+        let diff = normalized - curIdx;
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+        return diff === 0 ? current : current + diff;
       });
     },
     [total],
   );
 
-  const goToIndex = useCallback(
-    (targetIndex: number) => {
-      if (isWrappingRef.current) return;
-      const clamped = ((targetIndex % total) + total) % total;
-      if (clamped === activeIndex) return;
-      setIsAnimating(true);
-      setTrackPos(clamped + 1);
-    },
-    [activeIndex, total],
-  );
-
-  // Fallback snap guard in case a tab switch skips transitionend while wrapping a cloned slide
+  // Slow calm auto-advance (pauses while hovered/focused or when reduced motion is preferred)
   useEffect(() => {
-    if (trackPos !== 0 && trackPos !== total + 1) return;
-    const guard = window.setTimeout(() => {
-      if (trackPos === total + 1) snapTo(1);
-      else if (trackPos === 0) snapTo(total);
-    }, LOOKBOOK_SLIDE_DURATION_MS + 120);
-    return () => window.clearTimeout(guard);
-  }, [trackPos, total, snapTo]);
-
-  // Smooth continuous auto-advance (pauses only on hover or prefers-reduced-motion)
-  useEffect(() => {
-    if (isHovered || total < 2) return;
+    if (isPaused || total < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(() => {
       stepBy(1);
     }, LOOKBOOK_AUTO_ADVANCE_MS);
     return () => window.clearTimeout(timer);
-  }, [trackPos, isHovered, total, stepBy]);
+  }, [step, isPaused, total, stepBy]);
 
-  const handleTrackTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget || e.propertyName !== "transform") return;
-    if (trackPos === total + 1) {
-      snapTo(1);
-    } else if (trackPos === 0) {
-      snapTo(total);
-    }
-  };
-
-  const prevIndex = (activeIndex - 1 + total) % total;
-  const nextIndex = (activeIndex + 1) % total;
-
-  const prevCollection = lookbookCollections[prevIndex];
   const current = lookbookCollections[activeIndex];
-  const nextCollection = lookbookCollections[nextIndex];
   const progress = total > 1 ? activeIndex / (total - 1) : 0;
+
+  // Render a 5-slot orbital window keyed by unwrapped epoch so DOM nodes persist
+  // as they glide continuously from right -> center -> left.
+  const orbitItems = LOOKBOOK_OFFSETS.map((offset) => {
+    const epoch = step + offset;
+    const itemIndex = ((epoch % total) + total) % total;
+    return {
+      epoch,
+      offset,
+      item: lookbookCollections[itemIndex],
+    };
+  });
 
   return (
     <div
@@ -186,8 +138,14 @@ export function FeaturedCarousel() {
       role="region"
       aria-roledescription="carousel"
       aria-label="Look Book collections"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsPaused(false);
+        }
+      }}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") stepBy(1);
         if (e.key === "ArrowLeft") stepBy(-1);
@@ -205,134 +163,101 @@ export function FeaturedCarousel() {
       }}
     >
       <div className={lookbookStyles.stage}>
-        <button
-          type="button"
-          className={`${lookbookStyles.flank} ${lookbookStyles.flankLeft}`}
-          aria-label={`View previous collection: ${prevCollection.shortTitle}`}
-          onClick={() => stepBy(-1)}
-        >
-          <span
-            className={`${lookbookStyles.flankPiece} ${lookbookStyles.flankOuter}`}
-            key={`left-outer-${prevCollection.id}`}
-          >
-            <Image
-              src={prevCollection.flankImage}
-              alt=""
-              fill
-              sizes="(max-width: 1024px) 0px, 170px"
-              className={lookbookStyles.flankImg}
-            />
-          </span>
-          <span
-            className={lookbookStyles.flankPiece}
-            key={`left-inner-${prevCollection.id}`}
-          >
-            <Image
-              src={prevCollection.productImage}
-              alt=""
-              fill
-              sizes="(max-width: 640px) 0px, (max-width: 1024px) 104px, 152px"
-              className={lookbookStyles.flankImg}
-            />
-          </span>
-        </button>
+        {orbitItems.map(({ epoch, offset, item }) => {
+          const slotState =
+            offset === 0
+              ? "center"
+              : offset === -1
+                ? "left"
+                : offset === 1
+                  ? "right"
+                  : offset < -1
+                    ? "farLeft"
+                    : "farRight";
+          const isCenter = offset === 0;
+          const isFlank = offset === -1 || offset === 1;
 
-        <div className={lookbookStyles.pairViewport}>
-          <div
-            className={lookbookStyles.pairTrack}
-            style={{
-              transform: `translate3d(-${trackPos * 100}%, 0, 0)`,
-              transition: isAnimating
-                ? `transform ${LOOKBOOK_SLIDE_DURATION_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`
-                : "none",
-            }}
-            onTransitionEnd={handleTrackTransitionEnd}
-          >
-            {extendedSlides.map((item, slideIdx) => {
-              const isClone = slideIdx === 0 || slideIdx === extendedSlides.length - 1;
-              const isCurrentSlide = slideIdx === trackPos;
-              return (
-                <div
-                  className={lookbookStyles.centerPair}
-                  key={`${item.id}-${slideIdx}`}
-                  aria-hidden={!isCurrentSlide || isClone}
+          return (
+            <div
+              key={epoch}
+              className={lookbookStyles.orbitSlot}
+              data-slot={slotState}
+              aria-hidden={!isCenter}
+            >
+              {/* Outer monochrome companion piece that rides alongside the flank item */}
+              <div className={lookbookStyles.outerPiece} aria-hidden="true">
+                <Image
+                  src={item.flankImage}
+                  alt=""
+                  fill
+                  sizes="(max-width: 1024px) 0px, 160px"
+                  className={lookbookStyles.outerImg}
+                />
+              </div>
+
+              {/* Primary jewellery image — glides smoothly from right flank into center hero */}
+              {isCenter ? (
+                <Link
+                  href={item.href}
+                  className={lookbookStyles.productCard}
+                  aria-label={`Explore ${item.title}`}
                 >
-                  <Link
-                    href={item.href}
-                    className={lookbookStyles.mainCard}
-                    aria-label={`Explore ${item.title}`}
-                    tabIndex={isCurrentSlide && !isClone ? undefined : -1}
-                  >
-                    <Image
-                      src={item.productImage}
-                      alt={isClone ? "" : item.productAlt}
-                      fill
-                      priority={slideIdx === 1}
-                      sizes="(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 310px"
-                      className={lookbookStyles.mainImg}
-                    />
-                    <span className={lookbookStyles.cornerScrim} aria-hidden="true" />
-                    <span
-                      className={`${lookbookStyles.cornerMeta} ${isCurrentSlide ? lookbookStyles.cornerMetaActive : ""}`}
-                    >
-                      <span className={lookbookStyles.cornerTitle}>{item.title}</span>
-                      <span className={lookbookStyles.cornerEdition}>{item.edition}</span>
-                    </span>
-                  </Link>
+                  <Image
+                    src={item.productImage}
+                    alt={item.productAlt}
+                    fill
+                    priority={epoch === 0}
+                    sizes="(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 310px"
+                    className={lookbookStyles.productImg}
+                  />
+                  <span className={lookbookStyles.cornerScrim} aria-hidden="true" />
+                  <span className={lookbookStyles.cornerMeta}>
+                    <span className={lookbookStyles.cornerTitle}>{item.title}</span>
+                    <span className={lookbookStyles.cornerEdition}>{item.edition}</span>
+                  </span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className={`${lookbookStyles.productCard} ${lookbookStyles.flankButton}`}
+                  aria-label={
+                    offset === -1
+                      ? `View previous collection: ${item.shortTitle}`
+                      : `View next collection: ${item.shortTitle}`
+                  }
+                  tabIndex={isFlank ? undefined : -1}
+                  onClick={() => stepBy(offset)}
+                >
+                  <Image
+                    src={item.productImage}
+                    alt=""
+                    fill
+                    sizes="(max-width: 640px) 0px, (max-width: 1024px) 22vw, 310px"
+                    className={lookbookStyles.productImg}
+                  />
+                </button>
+              )}
 
-                  <Link
-                    href={item.href}
-                    className={lookbookStyles.mainCard}
-                    aria-label={`Open ${item.shortTitle} editorial lookbook`}
-                    tabIndex={isCurrentSlide && !isClone ? undefined : -1}
-                  >
-                    <Image
-                      src={item.editorialImage}
-                      alt={isClone ? "" : item.editorialAlt}
-                      fill
-                      priority={slideIdx === 1}
-                      sizes="(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 310px"
-                      className={lookbookStyles.mainImg}
-                      style={{ objectPosition: item.editorialPosition }}
-                    />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className={`${lookbookStyles.flank} ${lookbookStyles.flankRight}`}
-          aria-label={`View next collection: ${nextCollection.shortTitle}`}
-          onClick={() => stepBy(1)}
-        >
-          <span
-            className={lookbookStyles.flankPiece}
-            key={`right-inner-${nextCollection.id}`}
-          >
-            <Image
-              src={nextCollection.productImage}
-              alt=""
-              fill
-              sizes="(max-width: 640px) 0px, (max-width: 1024px) 104px, 152px"
-              className={lookbookStyles.flankImg}
-            />
-          </span>
-          <span
-            className={`${lookbookStyles.flankPiece} ${lookbookStyles.flankOuter}`}
-            key={`right-outer-${nextCollection.id}`}
-          >
-            <Image
-              src={nextCollection.flankImage}
-              alt=""
-              fill
-              sizes="(max-width: 1024px) 0px, 170px"
-              className={lookbookStyles.flankImg}
-            />
-          </span>
-        </button>
+              {/* Editorial campaign portrait — glides softly open beside the center product */}
+              <Link
+                href={item.href}
+                className={lookbookStyles.editorialCard}
+                aria-label={`Open ${item.shortTitle} editorial lookbook`}
+                tabIndex={isCenter ? undefined : -1}
+              >
+                <Image
+                  src={item.editorialImage}
+                  alt={isCenter ? item.editorialAlt : ""}
+                  fill
+                  priority={epoch === 0}
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 310px"
+                  className={lookbookStyles.editorialImg}
+                  style={{ objectPosition: item.editorialPosition }}
+                />
+              </Link>
+            </div>
+          );
+        })}
       </div>
 
       <div className={lookbookStyles.metaBlock}>

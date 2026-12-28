@@ -186,7 +186,7 @@ export function BloomProductCarousel() {
       </div>
 
       <div className={styles.ctaWrap}>
-        <Link className={styles.cta} href="/rings">
+        <Link className={styles.cta} href="/lookbook/bloom/collection">
           <span>Explore the collection</span>
           <span className={styles.ctaArrow} aria-hidden="true">→</span>
         </Link>

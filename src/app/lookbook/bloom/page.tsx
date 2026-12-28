@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Header, Footer } from "@/components/chrome";
 import { BloomHero } from "@/components/bloom-hero";
 import { BloomProductCarousel } from "@/components/bloom-product-carousel";
+import { LookbookMasonryGallery } from "@/components/lookbook-masonry-gallery";
 import { LookbookStorySection } from "@/components/lookbook-story-section";
 import { lookbookCopy } from "@/lib/lookbook-collections";
 
@@ -35,6 +36,7 @@ export default function BloomEditorialPage() {
         <div className="bloom-mosaic-note bloom-mosaic-note-one"><span>{bloom.mosaicNoteOne[0]}<br />{bloom.mosaicNoteOne[1]}<br />{bloom.mosaicNoteOne[2]}</span><i aria-hidden="true" /></div>
         <div className="bloom-mosaic-note bloom-mosaic-note-two"><span>{bloom.mosaicNoteTwo[0]}<br />{bloom.mosaicNoteTwo[1]}<br />{bloom.mosaicNoteTwo[2]}</span><i aria-hidden="true" /></div>
       </section>
+      <LookbookMasonryGallery initialCollection="bloom" />
       <BloomProductCarousel />
     </main>
     <Footer />

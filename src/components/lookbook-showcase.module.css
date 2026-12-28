@@ -5,7 +5,9 @@
   --lb-track: #b9b6b1;
   --lb-thumb: #93908c;
   --lb-surface: #f2f1ed;
-  --lb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lb-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --lb-move: 1450ms;
 
   padding: clamp(44px, 5.2vw, 76px) 0 clamp(48px, 5.8vw, 84px);
   background: #ffffff;
@@ -31,171 +33,300 @@
   touch-action: pan-y;
 }
 
-/* Full-bleed symmetric showcase: grey left flank | vivid center pair | grey right flank */
+/* ==========================================================================
+   Continuous Orbital Stage:
+   Every collection node stays mounted as it glides smoothly:
+   Right monochrome flank -> Center full-color hero pair -> Left monochrome flank
+   ========================================================================== */
+
 .stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(18px, 3vw, 44px);
+  --card-w: clamp(220px, 21vw, 304px);
+  --card-h: calc(var(--card-w) * 1.07);
+  --pair-gap: clamp(12px, 1.3vw, 18px);
+  --flank-x: calc(var(--card-w) + var(--pair-gap) + clamp(98px, 10.5vw, 154px));
+  --far-x: calc(var(--flank-x) + clamp(190px, 19vw, 290px));
+  --outer-offset: clamp(114px, 11vw, 168px);
+
+  position: relative;
   width: 100%;
+  height: var(--card-h);
+  overflow: hidden;
 }
 
-/* Flanking grey monochrome collections */
-.flank {
-  display: flex;
-  align-items: center;
-  gap: clamp(12px, 2.2vw, 34px);
-  min-width: 0;
+.orbitSlot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: var(--card-h);
+  pointer-events: none;
+}
+
+/* Shared card base geometry — positioned relative to center line (left: 50%) */
+.productCard,
+.editorialCard,
+.outerPiece {
+  position: absolute;
+  top: 0;
+  height: var(--card-h);
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  will-change: transform, opacity, filter;
+}
+
+.productCard {
+  display: block;
+  overflow: hidden;
   padding: 0;
   border: 0;
-  background: transparent;
-  cursor: pointer;
-  color: inherit;
-  transition: opacity 280ms var(--lb-ease);
-}
-
-.flankLeft {
-  justify-content: flex-end;
-  padding-right: clamp(4px, 1.4vw, 22px);
-}
-
-.flankRight {
-  justify-content: flex-start;
-  padding-left: clamp(4px, 1.4vw, 22px);
-}
-
-.flankPiece {
-  position: relative;
-  flex: 0 0 auto;
-  aspect-ratio: 1 / 1;
-  width: clamp(86px, 10.5vw, 152px);
-  overflow: hidden;
-  background: transparent;
-  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 68%, transparent 100%);
-  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 68%, transparent 100%);
-  transition:
-    transform 420ms var(--lb-ease),
-    opacity 380ms var(--lb-ease);
-  animation: lookbookFlankFade 520ms var(--lb-ease) both;
-}
-
-.flankOuter {
-  width: clamp(92px, 11.5vw, 166px);
-}
-
-.flankLeft .flankOuter {
-  margin-left: clamp(-46px, -2vw, -12px);
-}
-
-.flankRight .flankOuter {
-  margin-right: clamp(-46px, -2vw, -12px);
-}
-
-.flankImg {
-  object-fit: cover;
-  filter: grayscale(1) brightness(1.11) contrast(1.26);
-  opacity: 0.58;
-  mix-blend-mode: multiply;
-  transition:
-    opacity 320ms var(--lb-ease),
-    filter 320ms var(--lb-ease),
-    transform 520ms var(--lb-ease);
-}
-
-.flank:hover .flankImg,
-.flank:focus-visible .flankImg {
-  opacity: 0.86;
-  filter: grayscale(1) brightness(1.06) contrast(1.28);
-  transform: scale(1.04);
-}
-
-.flank:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 6px;
-}
-
-/* Seamless sliding viewport for center active collection pair */
-.pairViewport {
-  width: calc(2 * clamp(220px, 21vw, 304px) + clamp(12px, 1.3vw, 18px));
-  overflow: hidden;
-  border-radius: 0;
-}
-
-.pairTrack {
-  display: flex;
-  width: 100%;
-  will-change: transform;
-}
-
-.centerPair {
-  flex: 0 0 100%;
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(12px, 1.3vw, 18px);
-  align-items: stretch;
-  justify-content: center;
-  opacity: 0.68;
-  transform: scale(0.975);
-  transition:
-    opacity 560ms var(--lb-ease),
-    transform 760ms var(--lb-ease);
-}
-
-.centerPair[aria-hidden="false"] {
-  opacity: 1;
-  transform: scale(1);
-}
-
-@keyframes lookbookFlankFade {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-.mainCard {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1.07;
-  overflow: hidden;
   border-radius: 0;
   background: var(--lb-surface);
   color: inherit;
   text-decoration: none;
+  z-index: 3;
+  transition:
+    transform var(--lb-move) var(--lb-ease),
+    opacity 1150ms var(--lb-ease-soft),
+    background-color 1150ms var(--lb-ease-soft);
 }
 
-.mainCard:focus-visible {
+.flankButton {
+  cursor: pointer;
+  background: transparent;
+}
+
+.productImg {
+  object-fit: cover;
+  transition:
+    transform 900ms var(--lb-ease-soft),
+    filter 1250ms var(--lb-ease-soft) 100ms,
+    opacity 1100ms var(--lb-ease-soft);
+}
+
+.productCard:hover .productImg {
+  transform: scale(1.035);
+}
+
+.productCard:focus-visible,
+.editorialCard:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
 }
 
-.mainImg {
-  object-fit: cover;
-  transition: transform 760ms var(--lb-ease);
+.editorialCard {
+  display: block;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--lb-surface);
+  z-index: 2;
+  transition:
+    transform 1380ms var(--lb-ease) 160ms,
+    opacity 980ms var(--lb-ease-soft) 140ms;
 }
 
-.mainCard:hover .mainImg {
+.editorialImg {
+  object-fit: cover;
+  transition: transform 900ms var(--lb-ease-soft);
+}
+
+.editorialCard:hover .editorialImg {
   transform: scale(1.035);
 }
 
-/* Bottom-left corner title overlay on the main left image */
+/* Outer companion monochrome jewellery piece that rides next to flank product */
+.outerPiece {
+  width: calc(var(--card-w) * 0.56);
+  height: calc(var(--card-w) * 0.56);
+  top: 50%;
+  margin-left: calc(var(--card-w) * -0.28);
+  margin-top: calc(var(--card-w) * -0.28);
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 66%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 66%, transparent 100%);
+  transition:
+    transform var(--lb-move) var(--lb-ease),
+    opacity 1000ms var(--lb-ease-soft);
+}
+
+.outerImg {
+  object-fit: cover;
+  filter: grayscale(1) brightness(1.1) contrast(1.24);
+  mix-blend-mode: multiply;
+  transition:
+    transform 700ms var(--lb-ease-soft),
+    opacity 600ms var(--lb-ease-soft);
+}
+
+/* ---------- Slot positions ---------- */
+
+/* CENTER (Hero active pair) */
+.orbitSlot[data-slot="center"] {
+  z-index: 5;
+}
+
+.orbitSlot[data-slot="center"] .productCard {
+  pointer-events: auto;
+  opacity: 1;
+  background: var(--lb-surface);
+  transform: translate3d(calc((var(--card-w) + var(--pair-gap)) / -2), 0, 0) scale(1);
+}
+
+.orbitSlot[data-slot="center"] .productImg {
+  filter: grayscale(0) brightness(1) contrast(1);
+  opacity: 1;
+}
+
+.orbitSlot[data-slot="center"] .editorialCard {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translate3d(calc((var(--card-w) + var(--pair-gap)) / 2), 0, 0) scale(1);
+}
+
+.orbitSlot[data-slot="center"] .outerPiece {
+  opacity: 0;
+  transform: translate3d(calc((var(--card-w) + var(--pair-gap)) / -2 - 90px), 0, 0) scale(0.75);
+}
+
+/* RIGHT FLANK (incoming next collection waiting gracefully on the right) */
+.orbitSlot[data-slot="right"] {
+  z-index: 3;
+}
+
+.orbitSlot[data-slot="right"] .productCard {
+  pointer-events: auto;
+  opacity: 0.62;
+  background: transparent;
+  transform: translate3d(var(--flank-x), 0, 0) scale(0.49);
+}
+
+.orbitSlot[data-slot="right"] .productImg {
+  filter: grayscale(1) brightness(1.11) contrast(1.24);
+  mix-blend-mode: multiply;
+}
+
+.orbitSlot[data-slot="right"] .productCard:hover {
+  opacity: 0.88;
+}
+
+.orbitSlot[data-slot="right"] .editorialCard {
+  opacity: 0;
+  transition:
+    transform 820ms var(--lb-ease-soft),
+    opacity 540ms var(--lb-ease-soft);
+  transform: translate3d(calc(var(--flank-x) + 46px), 0, 0) scale(0.86);
+}
+
+.orbitSlot[data-slot="right"] .outerPiece {
+  opacity: 0.56;
+  transform: translate3d(calc(var(--flank-x) + var(--outer-offset)), 0, 0) scale(0.92);
+}
+
+/* LEFT FLANK (outgoing previous collection resting gracefully on the left) */
+.orbitSlot[data-slot="left"] {
+  z-index: 3;
+}
+
+.orbitSlot[data-slot="left"] .productCard {
+  pointer-events: auto;
+  opacity: 0.62;
+  background: transparent;
+  transform: translate3d(calc(var(--flank-x) * -1), 0, 0) scale(0.49);
+}
+
+.orbitSlot[data-slot="left"] .productImg {
+  filter: grayscale(1) brightness(1.11) contrast(1.24);
+  mix-blend-mode: multiply;
+}
+
+.orbitSlot[data-slot="left"] .productCard:hover {
+  opacity: 0.88;
+}
+
+.orbitSlot[data-slot="left"] .editorialCard {
+  opacity: 0;
+  transition:
+    transform 820ms var(--lb-ease-soft),
+    opacity 520ms var(--lb-ease-soft);
+  transform: translate3d(calc((var(--card-w) + var(--pair-gap)) / 2 - 80px), 0, 0) scale(0.9);
+}
+
+.orbitSlot[data-slot="left"] .outerPiece {
+  opacity: 0.56;
+  transform: translate3d(calc((var(--flank-x) + var(--outer-offset)) * -1), 0, 0) scale(0.92);
+}
+
+/* FAR RIGHT & FAR LEFT (staging offscreen for seamless entry/exit) */
+.orbitSlot[data-slot="farRight"] {
+  z-index: 1;
+}
+
+.orbitSlot[data-slot="farRight"] .productCard {
+  opacity: 0;
+  background: transparent;
+  transform: translate3d(var(--far-x), 0, 0) scale(0.42);
+}
+
+.orbitSlot[data-slot="farRight"] .productImg {
+  filter: grayscale(1) brightness(1.12) contrast(1.24);
+  mix-blend-mode: multiply;
+}
+
+.orbitSlot[data-slot="farRight"] .editorialCard {
+  opacity: 0;
+  transform: translate3d(calc(var(--far-x) + 40px), 0, 0) scale(0.84);
+}
+
+.orbitSlot[data-slot="farRight"] .outerPiece {
+  opacity: 0;
+  transform: translate3d(calc(var(--far-x) + var(--outer-offset)), 0, 0) scale(0.8);
+}
+
+.orbitSlot[data-slot="farLeft"] {
+  z-index: 1;
+}
+
+.orbitSlot[data-slot="farLeft"] .productCard {
+  opacity: 0;
+  background: transparent;
+  transform: translate3d(calc(var(--far-x) * -1), 0, 0) scale(0.42);
+}
+
+.orbitSlot[data-slot="farLeft"] .productImg {
+  filter: grayscale(1) brightness(1.12) contrast(1.24);
+  mix-blend-mode: multiply;
+}
+
+.orbitSlot[data-slot="farLeft"] .editorialCard {
+  opacity: 0;
+  transform: translate3d(calc(var(--far-x) * -1), 0, 0) scale(0.84);
+}
+
+.orbitSlot[data-slot="farLeft"] .outerPiece {
+  opacity: 0;
+  transform: translate3d(calc((var(--far-x) + var(--outer-offset)) * -1), 0, 0) scale(0.8);
+}
+
+/* Bottom-left corner title overlay on the center product image */
 .cornerScrim {
   position: absolute;
   inset: auto 0 0 0;
   height: 44%;
   pointer-events: none;
+  opacity: 0;
   background: linear-gradient(
     to top,
     rgb(245 241 235 / 92%) 0%,
     rgb(245 241 235 / 58%) 48%,
     rgb(245 241 235 / 0%) 100%
   );
+  transition: opacity 720ms var(--lb-ease-soft);
+}
+
+.orbitSlot[data-slot="center"] .cornerScrim {
+  opacity: 1;
+  transition-delay: 320ms;
 }
 
 .cornerMeta {
@@ -208,15 +339,16 @@
   gap: 2px;
   pointer-events: none;
   opacity: 0;
-  transform: translate3d(0, 10px, 0);
+  transform: translate3d(0, 12px, 0);
   transition:
-    opacity 540ms var(--lb-ease) 140ms,
-    transform 620ms var(--lb-ease) 140ms;
+    opacity 540ms var(--lb-ease-soft),
+    transform 680ms var(--lb-ease);
 }
 
-.cornerMetaActive {
+.orbitSlot[data-slot="center"] .cornerMeta {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  transition-delay: 460ms;
 }
 
 .cornerTitle {
@@ -242,7 +374,7 @@
 @keyframes lookbookTextRise {
   from {
     opacity: 0;
-    transform: translate3d(0, 7px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
@@ -250,9 +382,9 @@
   }
 }
 
-/* Centered progress line + movable grey dot + 1/3 fraction counter below main images */
+/* Centered progress line + movable grey dot + 1/3 fraction counter */
 .metaBlock {
-  max-width: 520px;
+  max-width: 600px;
   margin: clamp(22px, 2.5vw, 32px) auto 0;
   padding: 0 20px;
   display: flex;
@@ -318,7 +450,7 @@
   border-radius: 50%;
   background: var(--lb-thumb);
   transform: translateY(-50%);
-  transition: left 780ms var(--lb-ease);
+  transition: left var(--lb-move) var(--lb-ease);
   pointer-events: none;
 }
 
@@ -359,13 +491,13 @@
 
 .description {
   margin: clamp(16px, 2vw, 22px) 0 0;
-  max-width: 50ch;
+  max-width: 62ch;
   font-family: var(--sans);
   font-size: clamp(13px, 1.05vw, 14px);
   font-weight: 400;
   line-height: 1.56;
   color: var(--lb-copy);
-  animation: lookbookTextRise 540ms var(--lb-ease) both;
+  animation: lookbookTextRise 820ms var(--lb-ease) 260ms both;
 }
 
 .exploreLink {
@@ -398,23 +530,14 @@
 /* Tablet */
 @media (max-width: 1024px) {
   .stage {
-    gap: clamp(12px, 2vw, 22px);
+    --card-w: clamp(190px, 29vw, 248px);
+    --pair-gap: 12px;
+    --flank-x: calc(var(--card-w) + var(--pair-gap) + clamp(68px, 9vw, 108px));
+    --far-x: calc(var(--flank-x) + 180px);
   }
 
-  .flankOuter {
+  .outerPiece {
     display: none;
-  }
-
-  .flankPiece {
-    width: clamp(72px, 10vw, 104px);
-  }
-
-  .pairViewport {
-    width: calc(2 * clamp(190px, 31vw, 252px) + 12px);
-  }
-
-  .centerPair {
-    gap: 12px;
   }
 }
 
@@ -431,25 +554,41 @@
   }
 
   .stage {
-    grid-template-columns: 1fr;
-    padding: 0 18px;
-    gap: 0;
+    --pair-gap: 10px;
+    --card-w: calc((100vw - 46px) / 2);
+    --mobile-shift: calc(100vw - 12px);
   }
 
-  .flank {
+  .outerPiece {
     display: none;
   }
 
-  .pairViewport {
-    width: 100%;
+  .orbitSlot[data-slot="right"] .productCard,
+  .orbitSlot[data-slot="farRight"] .productCard {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(calc(var(--mobile-shift) - (var(--card-w) + var(--pair-gap)) / 2), 0, 0) scale(0.96);
   }
 
-  .centerPair {
-    gap: 10px;
+  .orbitSlot[data-slot="right"] .editorialCard,
+  .orbitSlot[data-slot="farRight"] .editorialCard {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(calc(var(--mobile-shift) + (var(--card-w) + var(--pair-gap)) / 2), 0, 0) scale(0.96);
   }
 
-  .mainCard {
-    aspect-ratio: 1 / 1.16;
+  .orbitSlot[data-slot="left"] .productCard,
+  .orbitSlot[data-slot="farLeft"] .productCard {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(calc(var(--mobile-shift) * -1 - (var(--card-w) + var(--pair-gap)) / 2), 0, 0) scale(0.96);
+  }
+
+  .orbitSlot[data-slot="left"] .editorialCard,
+  .orbitSlot[data-slot="farLeft"] .editorialCard {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(calc(var(--mobile-shift) * -1 + (var(--card-w) + var(--pair-gap)) / 2), 0, 0) scale(0.96);
   }
 
   .cornerMeta {
@@ -483,20 +622,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pairTrack {
-    transition: none !important;
-  }
-
-  .centerPair,
-  .flankPiece,
-  .flankImg,
-  .mainImg,
+  .productCard,
+  .productImg,
+  .editorialCard,
+  .editorialImg,
+  .outerPiece,
+  .outerImg,
+  .cornerScrim,
   .cornerMeta,
   .description,
   .trackDot,
   .arrowBtn,
   .exploreLink {
-    transition: none;
-    animation: none;
+    transition: none !important;
+    animation: none !important;
   }
 }

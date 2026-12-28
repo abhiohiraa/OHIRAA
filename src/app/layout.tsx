@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { siteMetadata } from "@/lib/site-metadata";
 import { CartProvider } from "@/components/cart-context";
 import "./fonts.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "OHIRAA — Timeless Elegance. Forever Yours.",
-  description: "Discover timeless fine jewellery, crafted to celebrate your story.",
+  description: siteMetadata.description,
   icons: { icon: "/assets/logo-icons/logo%20.PNG" },
 };
 

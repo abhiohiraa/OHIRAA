@@ -11,7 +11,7 @@ export function JournalCard({
   variant = "default",
   category,
 }: {
-  article: JournalArticle;
+  article: Pick<JournalArticle, "id" | "title" | "deck" | "image">;
   headingLevel?: "h2" | "h3";
   sizes?: string;
   variant?: "default" | "editorial";

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Header, Footer } from "@/components/chrome";
-import { BloomHero, type LookbookHeroFrame } from "@/components/bloom-hero";
+import { BloomHero } from "@/components/bloom-hero";
+import { LookbookMasonryGallery } from "@/components/lookbook-masonry-gallery";
 import { LookbookStorySection } from "@/components/lookbook-story-section";
 import storyStyles from "@/components/lookbook-story.module.css";
-import { lookbookCopy } from "@/lib/lookbook-collections";
+import { lookbookCopy, lookbookHeroFrames } from "@/lib/lookbook-collections";
 
 const amore = lookbookCopy.amore;
 
@@ -13,13 +14,6 @@ export const metadata: Metadata = {
   title: "AMORE | Look Book | OHIRAA",
   description: `${amore.tagline} ${amore.heroExcerpt}`,
 };
-
-const heroFrames: LookbookHeroFrame[] = [
-  { src: "/assets/lookbook/collection/image-3.png", alt: "Two models wearing OHIRAA AMORE gold medallion necklaces and hoops" },
-  { src: "/assets/products/image03-gold-ring-and-hoop-portrait.png", alt: "Portrait featuring sculpted gold ring and hoop earrings" },
-  { src: "/assets/megamenu/necklaces-statement.jpg", alt: "18K gold botanical statement collar necklace" },
-  { src: "/assets/megamenu/rings-toi-et-moi.jpg", alt: "18K gold Toi et Moi emerald and pear diamond ring" },
-];
 
 const editorialImages = [
   { src: "/assets/lookbook/collection/image-3.png", alt: "AMORE editorial campaign featuring 18K gold jewellery" },
@@ -39,7 +33,7 @@ export default function AmoreEditorialPage() {
         title={amore.title}
         tagline={amore.tagline}
         description={amore.heroExcerpt}
-        frames={heroFrames}
+        frames={lookbookHeroFrames.amore}
       />
       <LookbookStorySection collection={amore} />
       <section className="bloom-mosaic" aria-label="Amore collection photography">
@@ -57,8 +51,9 @@ export default function AmoreEditorialPage() {
           <i aria-hidden="true" />
         </div>
       </section>
+      <LookbookMasonryGallery initialCollection="amore" />
       <div className={storyStyles.ctaWrap}>
-        <Link className={storyStyles.cta} href="/necklaces">
+        <Link className={storyStyles.cta} href="/lookbook/amore/collection">
           <span>Explore the collection</span>
           <span className={storyStyles.ctaArrow} aria-hidden="true">→</span>
         </Link>

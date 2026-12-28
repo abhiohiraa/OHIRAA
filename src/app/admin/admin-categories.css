@@ -1,0 +1,29 @@
+.adm-tax-list{padding:0 16px}
+.adm-tax-row{display:grid;grid-template-columns:minmax(170px,2fr) minmax(90px,1fr) minmax(75px,.8fr) minmax(80px,.8fr) minmax(85px,.9fr) auto;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--adm-line)}
+.adm-tax-row:last-child{border-bottom:0}
+.adm-tax-child{background:var(--adm-linen);padding:12px 10px;margin-left:24px;border-radius:7px}
+.adm-tax-name{display:flex;align-items:center;gap:9px;min-width:0}
+.adm-tax-expand{border:1px solid var(--adm-line);border-radius:7px;background:white;width:28px;height:28px;flex:none;color:var(--adm-wine)}
+.adm-tax-thumb{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:8px;background:#f1e8e1;color:var(--adm-wine);font-weight:600}
+.adm-tax-title{background:none;border:0;padding:0;color:var(--adm-wine);font-weight:600!important;text-align:left;overflow-wrap:anywhere}
+.adm-tax-name small,.adm-tax-meta{display:block;font-size:12px;color:var(--adm-muted);overflow-wrap:anywhere}
+.adm-tax-menu{position:relative;justify-self:end}
+.adm-tax-menu-items{position:absolute;right:0;top:calc(100% + 4px);z-index:5;min-width:165px;background:white;border:1px solid var(--adm-line);border-radius:9px;padding:5px;box-shadow:0 8px 22px #31272a18}
+.adm-tax-menu-items>*{display:block;text-align:left;width:100%;border:0;background:none;padding:8px 10px;border-radius:5px;color:var(--adm-ink)!important;font:inherit}
+.adm-tax-menu-items>*:hover:not(:disabled){background:var(--adm-linen)}
+.adm-tax-menu-items button:disabled{opacity:.5;cursor:not-allowed}
+.adm-tax-group-title{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--adm-line)}
+.adm-tax-form{display:grid;gap:15px}
+.adm-dialog-drawer:has(.adm-tax-form){width:min(480px,100vw);max-width:100vw;overflow:auto}
+@media(max-width:1200px){.adm-tax-row{grid-template-columns:minmax(135px,1.7fr) minmax(72px,.8fr) minmax(65px,.7fr) auto auto;gap:8px}.adm-tax-row>.adm-tax-meta:nth-last-child(2){display:none}}
+@media(max-width:700px){
+.adm-tax-list{padding:0 12px}
+.adm-tax-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+.adm-tax-name{grid-column:1/-1}
+.adm-tax-row .adm-tax-meta{grid-column:1}
+.adm-tax-row>.adm-badge{display:inline-block;grid-column:1;justify-self:start}
+.adm-tax-row>.adm-tax-meta:nth-last-child(2){display:none}
+.adm-tax-menu{grid-column:2;grid-row:2/5}
+.adm-tax-child{margin-left:12px}
+}
+

@@ -22,15 +22,9 @@ export function LookbookStorySection({ collection }: { collection: LookbookColle
           </p>
         ))}
       </div>
-      {collection.slug !== "bloom" && (
-        <div className={styles.closing}>
-          <p>
-            <span>{collection.closingCouplet[0]}</span>
-            <span>{collection.closingCouplet[1]}</span>
-          </p>
-          <span className={styles.ornament} aria-hidden="true">◇</span>
-        </div>
-      )}
+      <div className={styles.closing}>
+        <span className={styles.ornament} aria-hidden="true">◇</span>
+      </div>
     </section>
   );
 }

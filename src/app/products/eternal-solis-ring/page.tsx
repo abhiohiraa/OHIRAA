@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { eternalSolisMetadata } from "@/lib/product-page-metadata";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Header, Footer } from "@/components/chrome";
 import { EternalSolisProduct } from "@/components/eternal-solis-product";
@@ -17,12 +18,12 @@ const CANONICAL_SLUG = "eternal-solis-ring";
 const CANONICAL_URL = getCanonicalUrl(getProductHref(CANONICAL_SLUG));
 
 export const metadata: Metadata = {
-  title: "Eternal Solis Ring | OHIRAA",
-  description: "A radiant diamond ring in a warm gold setting, crafted to mark a moment that lasts.",
+  title: eternalSolisMetadata.title,
+  description: eternalSolisMetadata.description,
   alternates: { canonical: CANONICAL_URL },
   openGraph: {
-    title: "Eternal Solis Ring | OHIRAA",
-    description: "A radiant diamond ring in a warm gold setting, crafted to mark a moment that lasts.",
+    title: eternalSolisMetadata.title,
+    description: eternalSolisMetadata.description,
     url: CANONICAL_URL,
     type: "website",
   },
