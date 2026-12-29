@@ -310,9 +310,12 @@
 }
 
 .storyProgressFill {
+  display: block;
+  width: 100%;
   height: 100%;
   background: #fff8ed;
-  transition: width 120ms linear;
+  transform-origin: left center;
+  transition: transform 120ms linear;
 }
 
 .storyTopChrome {

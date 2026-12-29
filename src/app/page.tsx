@@ -15,6 +15,8 @@ import {
   TrustStripSection,
 } from "@/components/home-sections";
 
+export const revalidate = 300;
+
 export default function HomePage() {
   return <>
     <Header />

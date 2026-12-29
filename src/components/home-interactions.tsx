@@ -62,6 +62,12 @@ const lookbookCollections = [
 
 export function HeroCarousel() {
   const [active, setActive] = useState(0);
+  const [preloadRest, setPreloadRest] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setPreloadRest(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -72,7 +78,7 @@ export function HeroCarousel() {
   }, [active]);
 
   return <section className="hero" aria-label="Featured collection">
-    <div className="hero-slides">{heroSlides.map((slide, index) => <div className={`hero-slide ${active === index ? "is-active" : ""}${index === 3 ? " hero-slide-modern" : ""}`} key={slide.label} aria-hidden={active !== index}><Image src={slide.src} alt="" fill sizes="100vw" priority={index === 0} loading="eager" style={index === 3 ? { objectPosition: "center 18%" } : undefined} /></div>)}</div>
+    <div className="hero-slides">{heroSlides.map((slide, index) => <div className={`hero-slide ${active === index ? "is-active" : ""}${index === 3 ? " hero-slide-modern" : ""}`} key={slide.label} aria-hidden={active !== index}><Image src={slide.src} alt="" fill sizes="100vw" priority={index === 0} loading={index === 0 || preloadRest || active === index ? "eager" : "lazy"} style={index === 3 ? { objectPosition: "center 18%" } : undefined} /></div>)}</div>
     <div className={`hero-copy ${active === 0 ? "is-visible" : "is-hidden"}`} aria-hidden={active !== 0}><div className="hero-kicker"><span />TIMELESS ELEGANCE<span /></div><h1>OHIRAA</h1><p className="hero-tagline">Timeless Elegance. Forever Yours.</p><Link className="pill-button" href="/rings" tabIndex={active === 0 ? undefined : -1}>Explore Our Collection <span aria-hidden="true">→</span></Link></div>
     <div className={`hero-copy-center ${active === 3 ? "is-visible" : "is-hidden"}`} aria-hidden={active !== 3}><p className="hero-center-title">Where Craftsmanship Meets<br />Modern Elegance</p><Link className="hero-center-button" href="/#categories" tabIndex={active === 3 ? undefined : -1}>Shop the Collection</Link></div>
     <div className="hero-dots" aria-label="Choose hero slide">{heroSlides.map((slide, index) => <button key={slide.label} type="button" aria-label={`Show ${slide.label} slide`} aria-pressed={active === index} onClick={() => setActive(index)}><span className="hero-dot-indicator" aria-hidden="true" /></button>)}</div>
@@ -206,7 +212,6 @@ export function FeaturedCarousel() {
                     src={item.productImage}
                     alt={item.productAlt}
                     fill
-                    priority={epoch === 0}
                     sizes="(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 310px"
                     className={lookbookStyles.productImg}
                   />
@@ -249,7 +254,6 @@ export function FeaturedCarousel() {
                   src={item.editorialImage}
                   alt={isCenter ? item.editorialAlt : ""}
                   fill
-                  priority={epoch === 0}
                   sizes="(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 310px"
                   className={lookbookStyles.editorialImg}
                   style={{ objectPosition: item.editorialPosition }}

@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdminApi, type AdminPermission } from "@/lib/admin/auth";
 
@@ -23,6 +23,7 @@ export async function requireStoriesAdmin(permission: AdminPermission = "stories
 }
 
 export function revalidateStories() {
+  revalidateTag("stories", "max");
   revalidatePath("/");
   revalidatePath("/admin/stories");
   revalidatePath("/admin/stories/reels/new");

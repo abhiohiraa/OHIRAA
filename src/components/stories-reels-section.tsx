@@ -223,9 +223,8 @@ export function StoriesReelsSection({ data }: { data: StoriesStorefrontPayload }
                             src={cat.coverImageUrl}
                             alt={cat.name}
                             fill
-                            sizes="80px"
+                            sizes="(max-width: 640px) 68px, 80px"
                             className={styles.storyThumbImg}
-                            unoptimized
                           />
                         )}
                       </span>
@@ -278,9 +277,8 @@ export function StoriesReelsSection({ data }: { data: StoriesStorefrontPayload }
                         alt={reel.title}
                         fill
                         loading="lazy"
-                        sizes="(max-width: 640px) 58vw, (max-width: 1024px) 32vw, 22vw"
+                        sizes="(max-width: 640px) 58vw, (max-width: 1024px) 32vw, 260px"
                         className={styles.reelThumb}
-                        unoptimized
                       />
                     ) : (
                       <span className={styles.reelFallback}>OHIRAA</span>
@@ -352,8 +350,7 @@ export function StoriesReelsSection({ data }: { data: StoriesStorefrontPayload }
                       <span
                         className={styles.storyProgressFill}
                         style={{
-                          display: "block",
-                          width: idx < storyIndex ? "100%" : idx === storyIndex ? `${storyProgress}%` : "0%",
+                          transform: `scaleX(${idx < storyIndex ? 1 : idx === storyIndex ? storyProgress / 100 : 0})`,
                         }}
                       />
                     </span>
@@ -384,7 +381,6 @@ export function StoriesReelsSection({ data }: { data: StoriesStorefrontPayload }
                   fill
                   sizes="(max-width: 640px) 100vw, 440px"
                   className={styles.reviewPhotoImg}
-                  unoptimized
                 />
 
                 <button
@@ -453,7 +449,7 @@ export function StoriesReelsSection({ data }: { data: StoriesStorefrontPayload }
                 <div className={styles.storyHeaderMeta}>
                   {activeCategory.coverImageUrl && (
                     <span className={styles.storyHeaderAvatar}>
-                      <Image src={activeCategory.coverImageUrl} alt="" fill sizes="32px" unoptimized />
+                      <Image src={activeCategory.coverImageUrl} alt="" fill sizes="32px" />
                     </span>
                   )}
                   <div>
@@ -523,8 +519,8 @@ export function StoriesReelsSection({ data }: { data: StoriesStorefrontPayload }
                   src={activeStory.mediaUrl}
                   alt={activeStory.title}
                   fill
+                  sizes="(max-width: 640px) 100vw, 410px"
                   className={styles.viewerMedia}
-                  unoptimized
                   onError={() => setStoryError(true)}
                 />
               )}
@@ -547,7 +543,6 @@ export function StoriesReelsSection({ data }: { data: StoriesStorefrontPayload }
                         alt=""
                         width={40}
                         height={40}
-                        unoptimized
                       />
                     )}
                     <div>
@@ -630,8 +625,8 @@ export function StoriesReelsSection({ data }: { data: StoriesStorefrontPayload }
                   src={activeReel.thumbnailUrl || "/assets/lookbook/bloom/image-1.png"}
                   alt={activeReel.title}
                   fill
+                  sizes="(max-width: 780px) 100vw, 420px"
                   className={`${styles.viewerMedia} ${styles.viewerAmbientMedia}`}
-                  unoptimized
                 />
               ) : reelError ? (
                 <div className={styles.viewerErrorBox}>This video could not be played right now.</div>
@@ -678,7 +673,7 @@ export function StoriesReelsSection({ data }: { data: StoriesStorefrontPayload }
                     <article className={styles.shoppableCard} key={product.id}>
                       <div className={styles.shoppableImgWrap}>
                         {product.image && (
-                          <Image src={product.image} alt={product.title} fill sizes="74px" unoptimized />
+                          <Image src={product.image} alt={product.title} fill sizes="74px" />
                         )}
                       </div>
                       <div className={styles.shoppableMeta}>

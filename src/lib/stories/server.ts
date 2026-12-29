@@ -1,4 +1,5 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { createSupabasePublicClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { getFallbackStoriesPayload } from "./fallback";
 import {
   DEFAULT_STORY_SETTINGS,
@@ -9,6 +10,7 @@ import {
   type StoriesStorefrontPayload,
   type StoryCategory,
   type StoryItem,
+  type StoryPublishStatus,
 } from "./types";
 
 function isMissingTable(error: { code?: string; message?: string } | null | undefined): boolean {
@@ -78,95 +80,101 @@ function mapSettingsRow(row: any): HomepageStorySettings {
   };
 }
 
-/**
- * Public homepage data loader.
- * Strictly returns ONLY published, active, scheduled content from Supabase.
- * Returns null gracefully when disabled, empty, or before migration runs.
- */
-export async function getPublicStoriesPayload(): Promise<StoriesStorefrontPayload | null> {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) return getFallbackStoriesPayload();
+const PUBLIC_PRODUCT_SELECT =
+  "id, slug, title, price_minor, compare_at_price_minor, status, online_store_published, track_inventory, inventory_quantity, continue_selling, product_media(public_url, is_featured, kind, sort_order), product_variants(enabled, track_inventory, inventory_quantity, continue_selling)";
 
-  const [settingsRes, catRes, storyRes, reelRes] = await Promise.all([
-    supabase.from("homepage_story_settings").select("*").eq("id", 1).maybeSingle(),
-    supabase.from("story_categories").select("*").eq("status", "published").order("sort_order"),
-    supabase
-      .from("stories")
-      .select("*, story_products(sort_order, product_id, products(*, product_media(*), product_variants(*)))")
-      .eq("status", "published")
-      .order("sort_order"),
-    supabase
-      .from("shoppable_reels")
-      .select("*, reel_products(sort_order, product_id, products(*, product_media(*), product_variants(*)))")
-      .eq("status", "published")
-      .eq("show_on_homepage", true)
-      .order("featured", { ascending: false })
-      .order("sort_order"),
-  ]);
+type CachedPublicStoriesRows = {
+  missingTable: boolean;
+  settings: HomepageStorySettings;
+  categories: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    cover_image_url: string | null;
+    description: string | null;
+    sort_order: number | null;
+    status: StoryPublishStatus;
+    starts_at: string | null;
+    ends_at: string | null;
+  }>;
+  stories: StoryItem[];
+  reels: ShoppableReel[];
+};
 
-  if (isMissingTable(catRes.error) || isMissingTable(reelRes.error)) {
-    return getFallbackStoriesPayload();
-  }
+const fetchPublicStoriesCached = unstable_cache(
+  async (): Promise<CachedPublicStoriesRows | null> => {
+    const supabase = createSupabasePublicClient();
+    if (!supabase) return null;
 
-  const settings = mapSettingsRow(settingsRes.data);
-  if (!settings.enabled) return null;
+    const [settingsRes, catRes, storyRes, reelRes] = await Promise.all([
+      supabase
+        .from("homepage_story_settings")
+        .select(
+          "enabled, stories_heading, reels_heading, subtitle, max_visible_reels, background_theme, show_stories, show_reels, autoplay, show_controls, updated_at",
+        )
+        .eq("id", 1)
+        .maybeSingle(),
+      supabase
+        .from("story_categories")
+        .select("id, name, slug, cover_image_url, description, sort_order, status, starts_at, ends_at")
+        .eq("status", "published")
+        .order("sort_order"),
+      supabase
+        .from("stories")
+        .select(
+          `id, category_id, title, media_type, media_url, thumbnail_url, description, sort_order, status, starts_at, ends_at, story_products(sort_order, product_id, products(${PUBLIC_PRODUCT_SELECT}))`,
+        )
+        .eq("status", "published")
+        .order("sort_order"),
+      supabase
+        .from("shoppable_reels")
+        .select(
+          `id, title, description, video_url, thumbnail_url, category_id, duration_seconds, featured, show_on_homepage, sort_order, status, starts_at, ends_at, reel_products(sort_order, product_id, products(${PUBLIC_PRODUCT_SELECT}))`,
+        )
+        .eq("status", "published")
+        .eq("show_on_homepage", true)
+        .order("featured", { ascending: false })
+        .order("sort_order"),
+    ]);
 
-  const nowMs = Date.now();
-
-  const storiesByCategory = new Map<string, StoryItem[]>();
-  for (const row of storyRes.data ?? []) {
-    if (!isWithinSchedule(row.starts_at, row.ends_at, nowMs)) continue;
-    const links = Array.isArray(row.story_products) ? [...row.story_products] : [];
-    links.sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-    const linkedProducts = links
-      .map((l: any) => l.products)
-      .filter((p: any) => p && p.status === "active" && p.online_store_published)
-      .map(mapProductRow);
-
-    const item: StoryItem = {
-      id: row.id,
-      categoryId: row.category_id,
-      title: row.title,
-      mediaType: row.media_type === "video" ? "video" : "image",
-      mediaUrl: row.media_url,
-      thumbnailUrl: row.thumbnail_url || row.media_url,
-      description: row.description ?? "",
-      sortOrder: row.sort_order ?? 0,
-      status: row.status,
-      startsAt: row.starts_at,
-      endsAt: row.ends_at,
-      productIds: linkedProducts.map((p) => p.id),
-      products: linkedProducts,
-    };
-    const list = storiesByCategory.get(row.category_id) ?? [];
-    list.push(item);
-    storiesByCategory.set(row.category_id, list);
-  }
-
-  const categories: StoryCategory[] = (catRes.data ?? [])
-    .filter((c) => isWithinSchedule(c.starts_at, c.ends_at, nowMs))
-    .map((c) => {
-      const catStories = storiesByCategory.get(c.id) ?? [];
+    if (isMissingTable(catRes.error) || isMissingTable(reelRes.error)) {
       return {
-        id: c.id,
-        name: c.name,
-        slug: c.slug,
-        coverImageUrl: c.cover_image_url || catStories[0]?.thumbnailUrl || "",
-        description: c.description ?? "",
-        sortOrder: c.sort_order ?? 0,
-        status: c.status,
-        startsAt: c.starts_at,
-        endsAt: c.ends_at,
-        stories: catStories,
-        storyCount: catStories.length,
+        missingTable: true,
+        settings: { ...DEFAULT_STORY_SETTINGS },
+        categories: [],
+        stories: [],
+        reels: [],
       };
-    })
-    .filter((c) => c.stories.length > 0);
+    }
 
-  const reels: ShoppableReel[] = (reelRes.data ?? [])
-    .filter((r) => isWithinSchedule(r.starts_at, r.ends_at, nowMs))
-    .slice(0, settings.maxVisibleReels)
-    .map((r) => {
+    const settings = mapSettingsRow(settingsRes.data);
+
+    const stories: StoryItem[] = (storyRes.data ?? []).map((row) => {
+      const links = Array.isArray(row.story_products) ? [...row.story_products] : [];
+      links.sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      const linkedProducts = links
+        .map((l: any) => l.products)
+        .filter((p: any) => p && p.status === "active" && p.online_store_published)
+        .map(mapProductRow);
+
+      return {
+        id: row.id,
+        categoryId: row.category_id,
+        title: row.title,
+        mediaType: row.media_type === "video" ? "video" : "image",
+        mediaUrl: row.media_url,
+        thumbnailUrl: row.thumbnail_url || row.media_url,
+        description: row.description ?? "",
+        sortOrder: row.sort_order ?? 0,
+        status: row.status,
+        startsAt: row.starts_at,
+        endsAt: row.ends_at,
+        productIds: linkedProducts.map((p) => p.id),
+        products: linkedProducts,
+      };
+    });
+
+    const reels: ShoppableReel[] = (reelRes.data ?? []).map((r) => {
       const links = Array.isArray(r.reel_products) ? [...r.reel_products] : [];
       links.sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
       const linkedProducts = links
@@ -192,6 +200,68 @@ export async function getPublicStoriesPayload(): Promise<StoriesStorefrontPayloa
         products: linkedProducts,
       };
     });
+
+    return {
+      missingTable: false,
+      settings,
+      categories: catRes.data ?? [],
+      stories,
+      reels,
+    };
+  },
+  ["public-stories"],
+  {
+    tags: ["stories"],
+    revalidate: 300,
+  },
+);
+
+/**
+ * Public homepage data loader.
+ * Uses a cookie-less cached query so the homepage stays statically cacheable
+ * while invalidating immediately on admin saves via `revalidateTag("stories", "max")`.
+ * Returns null gracefully when disabled, empty, or before migration runs.
+ */
+export async function getPublicStoriesPayload(): Promise<StoriesStorefrontPayload | null> {
+  const cached = await fetchPublicStoriesCached();
+  if (!cached || cached.missingTable) return getFallbackStoriesPayload();
+
+  const { settings } = cached;
+  if (!settings.enabled) return null;
+
+  const nowMs = Date.now();
+
+  const storiesByCategory = new Map<string, StoryItem[]>();
+  for (const item of cached.stories) {
+    if (!isWithinSchedule(item.startsAt, item.endsAt, nowMs)) continue;
+    const list = storiesByCategory.get(item.categoryId) ?? [];
+    list.push(item);
+    storiesByCategory.set(item.categoryId, list);
+  }
+
+  const categories: StoryCategory[] = cached.categories
+    .filter((c) => isWithinSchedule(c.starts_at, c.ends_at, nowMs))
+    .map((c) => {
+      const catStories = storiesByCategory.get(c.id) ?? [];
+      return {
+        id: c.id,
+        name: c.name,
+        slug: c.slug,
+        coverImageUrl: c.cover_image_url || catStories[0]?.thumbnailUrl || "",
+        description: c.description ?? "",
+        sortOrder: c.sort_order ?? 0,
+        status: c.status,
+        startsAt: c.starts_at,
+        endsAt: c.ends_at,
+        stories: catStories,
+        storyCount: catStories.length,
+      };
+    })
+    .filter((c) => c.stories.length > 0);
+
+  const reels: ShoppableReel[] = cached.reels
+    .filter((r) => isWithinSchedule(r.startsAt, r.endsAt, nowMs))
+    .slice(0, settings.maxVisibleReels);
 
   const hasStories = settings.showStories && categories.length > 0;
   const hasReels = settings.showReels && reels.length > 0;
