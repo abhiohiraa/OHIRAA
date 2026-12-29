@@ -1,25 +1,25 @@
-import { journalArticles, type JournalSectionBlock, type JournalProductPick } from "@/lib/journal-articles";
+import { blogArticles, type BlogSectionBlock, type BlogProductPick } from "@/lib/blog-articles";
 import { allCollectionProducts } from "@/lib/collection-catalogs";
-import { journalWriterCategories, blakeLapides } from "@/lib/journal-writers";
-import { blogSlug, emptyBlog, newBlock, paragraph, textRun, type BlogBlock, type BlogDocument } from "./model";
+import { blogWriterCategories, blakeLapides } from "@/lib/blog-writers";
+import { emptyBlog, newBlock, paragraph, textRun, type BlogBlock, type BlogDocument } from "./model";
 
-/** Read-only conversion for editing previews. Original journal source remains untouched. */
+/** Read-only conversion for editing previews. Original blog source remains untouched. */
 export function legacyBlogDocuments(): BlogDocument[] {
-  return journalArticles.map(article => {
+  return blogArticles.map(article => {
     const blocks: BlogBlock[] = [];
     function add(type: BlogBlock["type"], patch: Partial<BlogBlock>) {
       blocks.push({ ...newBlock(type,`${article.id}-block-${blocks.length}`), ...patch });
     }
-    function section(s: JournalSectionBlock) {
+    function section(s: BlogSectionBlock) {
       add("heading",{ heading:s.heading });
       if (s.body.length) add("richText",{ paragraphs:s.body.map(paragraph) });
       if (s.bullets?.length) add("richText",{ paragraphs:s.bullets.map(b => ({
         ...paragraph(),style:"unordered",runs:[{ ...textRun(b.label + ": "),bold:true },textRun(b.detail)],
       })) });
     }
-    function shelf(title: string, picks: JournalProductPick[]) {
+    function shelf(title: string, picks: BlogProductPick[]) {
       const ids: string[] = [];
-      const references: JournalProductPick[] = [];
+      const references: BlogProductPick[] = [];
       for (const pick of picks) {
         const product = allCollectionProducts.find(p => p.name === pick.name);
         if (product) ids.push(product.slug);
@@ -48,8 +48,8 @@ export function legacyBlogDocuments(): BlogDocument[] {
     return { ...emptyBlog(article.id),title:article.title,slug:article.id,excerpt:article.deck,
       hero:{ src:article.heroImage,alt:article.heroImageAlt,caption:"" },
       featured:{ src:article.image,alt:article.imageAlt,caption:"" },
-      category:journalWriterCategories[article.id] ?? "",author:blakeLapides.name,
-      seoTitle:`${article.title} | The OHIRAA Journal`,metaDescription:article.deck,
-      relatedIds:journalArticles.filter(a => a.id !== article.id).map(a => a.id),blocks };
+      category:blogWriterCategories[article.id] ?? "",author:blakeLapides.name,
+      seoTitle:`${article.title} | The OHIRAA Blog`,metaDescription:article.deck,
+      relatedIds:blogArticles.filter(a => a.id !== article.id).map(a => a.id),blocks };
   });
 }

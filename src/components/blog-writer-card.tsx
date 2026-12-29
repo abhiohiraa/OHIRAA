@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { blakeLapides } from "@/lib/journal-writers";
-import styles from "./journal-writer-card.module.css";
+import { blakeLapides } from "@/lib/blog-writers";
+import styles from "./blog-writer-card.module.css";
 
-export function JournalWriterCard() {
+export function BlogWriterCard() {
   return (
-    <section className={styles.card} aria-labelledby="journal-writer-name">
+    <section className={styles.card} aria-labelledby="blog-writer-name">
       <Image
         className={styles.portrait}
         src={blakeLapides.image}
@@ -15,10 +15,10 @@ export function JournalWriterCard() {
       />
       <div className={styles.content}>
         <p className={styles.eyebrow}>ABOUT THE WRITER</p>
-        <h2 id="journal-writer-name">{blakeLapides.name}</h2>
+        <h2 id="blog-writer-name">{blakeLapides.name}</h2>
         <p className={styles.role}>{blakeLapides.role}</p>
         <p className={styles.bio}>{blakeLapides.bio}</p>
-        <Link className={styles.link} href={`/journal/writers/${blakeLapides.slug}`}>
+        <Link className={styles.link} href={`/blog/writers/${blakeLapides.slug}`}>
           All articles by {blakeLapides.name} <span aria-hidden="true">→</span>
         </Link>
       </div>

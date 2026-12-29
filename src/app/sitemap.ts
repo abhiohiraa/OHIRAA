@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { allCollectionProducts } from "@/lib/collection-catalogs";
-import { journalArticles } from "@/lib/journal-articles";
+import { blogArticles } from "@/lib/blog-articles";
 import {
   getAllCanonicalCategoryPaths,
   getCanonicalUrl,
@@ -17,8 +17,8 @@ const staticRoutes: Array<{
   { path: "/lookbook/bloom", changeFrequency: "monthly", priority: 0.7 },
   { path: "/lookbook/amore", changeFrequency: "monthly", priority: 0.7 },
   { path: "/lookbook/grace", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/journal", changeFrequency: "weekly", priority: 0.7 },
-  { path: "/journal/writers/blake-lapides", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/blog/writers/blake-lapides", changeFrequency: "monthly", priority: 0.5 },
   { path: "/about-us", changeFrequency: "monthly", priority: 0.6 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.6 },
   { path: "/policies", changeFrequency: "yearly", priority: 0.4 },
@@ -43,11 +43,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const journalEntries: MetadataRoute.Sitemap = journalArticles.map((article) => ({
-    url: getCanonicalUrl(`/journal/${article.id}`),
+  const blogEntries: MetadataRoute.Sitemap = blogArticles.map((article) => ({
+    url: getCanonicalUrl(`/blog/${article.id}`),
     changeFrequency: "monthly",
     priority: 0.6,
   }));
 
-  return [...staticEntries, ...categoryEntries, ...productEntries, ...journalEntries];
+  return [...staticEntries, ...categoryEntries, ...productEntries, ...blogEntries];
 }

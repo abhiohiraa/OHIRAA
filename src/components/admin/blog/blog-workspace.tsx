@@ -78,7 +78,7 @@ export function BlogWorkspace({ initial, products, assets }: { initial: BlogDocu
     setEditing(null); setView("list"); setMessage(""); setErrors([]);
   }
   if (view === "preview" && editing) return <>
-    <AdminPageHeader title="Article preview" description="Review the current draft using the journal layout." icon="content" />
+    <AdminPageHeader title="Article preview" description="Review the current draft using the blog layout." icon="content" />
     <div className="adm-studio-links"><button className="adm-secondary-button" onClick={() => setView("edit")}>Back to editor</button>
       {(["desktop","tablet","mobile"] as const).map(d => <button key={d} className="adm-secondary-button" aria-pressed={device === d} onClick={() => setDevice(d)}>{d}</button>)}
     </div>
@@ -138,15 +138,15 @@ export function BlogWorkspace({ initial, products, assets }: { initial: BlogDocu
           <AdminFormField label="URL slug" htmlFor="blog-slug"><AdminInput id="blog-slug" value={editing.slug} onChange={e => { setManualSlug(true); patch({ slug:e.target.value }); }} /></AdminFormField>
           <AdminFormField label={`SEO title · ${editing.seoTitle.length}`} htmlFor="blog-seo"><AdminInput id="blog-seo" value={editing.seoTitle} onChange={e => patch({ seoTitle:e.target.value })} /></AdminFormField>
           <AdminFormField label={`Meta description · ${editing.metaDescription.length}`} htmlFor="blog-meta"><AdminTextarea id="blog-meta" value={editing.metaDescription} onChange={e => patch({ metaDescription:e.target.value })} /></AdminFormField>
-          <div className="adm-search-preview"><strong>{editing.seoTitle || editing.title}</strong><span>/journal/{editing.slug}</span><span>{editing.metaDescription || editing.excerpt}</span></div>
+          <div className="adm-search-preview"><strong>{editing.seoTitle || editing.title}</strong><span>/blog/{editing.slug}</span><span>{editing.metaDescription || editing.excerpt}</span></div>
         </div></section>
       </aside>
     </div>
   </>;
   return <>
-    <AdminPageHeader title="Blog management" description="Manage structured journal drafts and article previews." icon="content"
+    <AdminPageHeader title="Blog management" description="Manage structured blog drafts and article previews." icon="content"
       action={<button className="adm-button" onClick={create}>Create blog draft</button>} />
-    <p className="adm-product-notice">Existing journal articles are source references. Editing creates a session draft without changing the live journal.</p>
+    <p className="adm-product-notice">Existing blog articles are source references. Editing creates a session draft without changing the live blog.</p>
     <section className="adm-panel"><div className="adm-product-toolbar">
       <AdminInput type="search" aria-label="Search blogs" placeholder="Search title" value={query} onChange={e => setQuery(e.target.value)} />
       <AdminSelect aria-label="Category" value={category} onChange={e => setCategory(e.target.value)}><option value="all">All categories</option>{[...new Set(documents.map(d => d.category).filter(Boolean))].map(c => <option key={c}>{c}</option>)}</AdminSelect>

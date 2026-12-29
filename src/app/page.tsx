@@ -11,7 +11,7 @@ import {
   FAQSection,
   FeaturedSection,
   FounderSection,
-  JournalSection,
+  BlogSection,
   TrustStripSection,
 } from "@/components/home-sections";
 
@@ -32,7 +32,7 @@ export default function HomePage() {
       <AppointmentSection />
       <StoriesReelsServer />
       <FAQSection />
-      <JournalSection />
+      <BlogSection />
     </main>
     <Footer />
   </>;

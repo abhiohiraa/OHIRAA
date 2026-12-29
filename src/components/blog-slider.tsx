@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 
 /** Client wrapper that adds mouse cursor drag-to-scroll when the track overflows horizontally. */
-export function JournalSlider({
+export function BlogSlider({
   className,
   ariaLabel,
   children,

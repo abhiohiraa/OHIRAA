@@ -1,22 +1,22 @@
-export interface JournalProductPick {
+export interface BlogProductPick {
   name: string;
   href: string;
   image: string;
   alt: string;
 }
 
-export interface JournalSectionBlock {
+export interface BlogSectionBlock {
   heading: string;
   body: string[];
   bullets?: { label: string; detail: string }[];
 }
 
-export interface JournalFaqItem {
+export interface BlogFaqItem {
   question: string;
   answer: string;
 }
 
-export interface JournalArticle {
+export interface BlogArticle {
   id: string;
   title: string;
   deck: string;
@@ -28,22 +28,22 @@ export interface JournalArticle {
   heroImageAlt: string;
   heroContain?: boolean;
   intro: string[];
-  firstSection: JournalSectionBlock;
+  firstSection: BlogSectionBlock;
   wideImage: { src: string; alt: string; contain?: boolean };
-  secondSection: JournalSectionBlock;
+  secondSection: BlogSectionBlock;
   firstShelfTitle: string;
-  firstShelf: JournalProductPick[];
-  thirdSection: JournalSectionBlock;
+  firstShelf: BlogProductPick[];
+  thirdSection: BlogSectionBlock;
   pairImages: [{ src: string; alt: string }, { src: string; alt: string }];
-  fourthSection: JournalSectionBlock;
+  fourthSection: BlogSectionBlock;
   secondShelfTitle: string;
-  secondShelf: JournalProductPick[];
+  secondShelf: BlogProductPick[];
   closingImage: { src: string; alt: string };
   closingNote: { heading: string; body: string[] };
-  faqs: JournalFaqItem[];
+  faqs: BlogFaqItem[];
 }
 
-const signatureRings: JournalProductPick[] = [
+const signatureRings: BlogProductPick[] = [
   {
     name: "Eternal Solis Ring",
     href: "/products/eternal-solis-ring",
@@ -70,7 +70,7 @@ const signatureRings: JournalProductPick[] = [
   },
 ];
 
-const signatureEarrings: JournalProductPick[] = [
+const signatureEarrings: BlogProductPick[] = [
   {
     name: "Diamond Floral Stud Earrings",
     href: "/earrings",
@@ -97,7 +97,7 @@ const signatureEarrings: JournalProductPick[] = [
   },
 ];
 
-export const journalArticles: readonly JournalArticle[] = [
+export const blogArticles: readonly BlogArticle[] = [
   {
     id: "journey-beyond-brilliance",
     title: "The Journey Beyond Brilliance",
@@ -401,6 +401,6 @@ export const journalArticles: readonly JournalArticle[] = [
   },
 ];
 
-export function getJournalArticle(slug: string): JournalArticle | undefined {
-  return journalArticles.find((article) => article.id === slug);
+export function getBlogArticle(slug: string): BlogArticle | undefined {
+  return blogArticles.find((article) => article.id === slug);
 }

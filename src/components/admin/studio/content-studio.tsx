@@ -57,7 +57,7 @@ export function ContentStudio({ initial, mode, images }: { initial: StudioRecord
       <section className="adm-panel"><div className="adm-panel-head"><h2>{draft ? "Edit preview" : "Record details"}</h2></div>
         {!draft ? <AdminEmptyState title="Select a record" description="Choose an existing record to review its fields." /> : <div className="adm-editor-body">
           {mode !== "seo" && <>
-            <AdminFormField label="Title" htmlFor="studio-title"><AdminInput id="studio-title" value={draft.title} onChange={e => patch({ title: e.target.value, ...(!initial.some(r => studioKey(r) === selected) && draft.kind === "blog" ? { path: `/journal/${studioSlug(e.target.value)}` } : {}) })} /></AdminFormField>
+            <AdminFormField label="Title" htmlFor="studio-title"><AdminInput id="studio-title" value={draft.title} onChange={e => patch({ title: e.target.value, ...(!initial.some(r => studioKey(r) === selected) && draft.kind === "blog" ? { path: `/blog/${studioSlug(e.target.value)}` } : {}) })} /></AdminFormField>
             <AdminFormField label="Summary" htmlFor="studio-summary"><AdminTextarea id="studio-summary" rows={3} value={draft.summary} onChange={e => patch({ summary: e.target.value })} /></AdminFormField>
             {(draft.kind === "blog" || draft.kind === "lookbook") && <AdminFormField label={draft.kind === "blog" ? "Introduction" : "Story stanzas"} htmlFor="studio-body"><AdminTextarea id="studio-body" rows={8} value={draft.body} onChange={e => patch({ body: e.target.value })} /></AdminFormField>}
             {draft.kind === "policies" && <p className="adm-editor-note">Policy text is preserved. Review the existing document before proposing changes.</p>}

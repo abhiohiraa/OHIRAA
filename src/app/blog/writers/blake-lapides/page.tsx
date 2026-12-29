@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Footer, Header } from "@/components/chrome";
-import { JournalWriterArchive } from "@/components/journal-writer-archive";
-import { getJournalArticle, journalArticles } from "@/lib/journal-articles";
-import { blakeLapides, journalWriterCategories } from "@/lib/journal-writers";
+import { BlogWriterArchive } from "@/components/blog-writer-archive";
+import { getBlogArticle, blogArticles } from "@/lib/blog-articles";
+import { blakeLapides, blogWriterCategories } from "@/lib/blog-writers";
 import styles from "./writer-page.module.css";
 
-const writerArticles = journalArticles.flatMap((article) => {
-  const writerCategory = journalWriterCategories[article.id];
+const writerArticles = blogArticles.flatMap((article) => {
+  const writerCategory = blogWriterCategories[article.id];
   if (!writerCategory) return [];
-  const verifiedArticle = getJournalArticle(article.id);
+  const verifiedArticle = getBlogArticle(article.id);
   return verifiedArticle ? [{ ...verifiedArticle, writerCategory }] : [];
 });
 
 export const metadata: Metadata = {
-  title: `All articles by ${blakeLapides.name} | The OHIRAA Journal`,
-  description: `Read journal articles by ${blakeLapides.name}, covering diamond craftsmanship, design perspective, and the ideas behind OHIRAA fine jewellery.`,
+  title: `All articles by ${blakeLapides.name} | The OHIRAA Blog`,
+  description: `Read blog articles by ${blakeLapides.name}, covering diamond craftsmanship, design perspective, and the ideas behind OHIRAA fine jewellery.`,
 };
 
 export default function BlakeLapidesWriterPage() {
@@ -28,12 +28,12 @@ export default function BlakeLapidesWriterPage() {
           <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span aria-hidden="true">›</span>
-            <Link href="/journal">Journal</Link>
+            <Link href="/blog">Blog</Link>
             <span aria-hidden="true">›</span>
             <span aria-current="page">{blakeLapides.name}</span>
           </nav>
 
-          <JournalWriterArchive
+          <BlogWriterArchive
             articles={writerArticles}
             profile={(
               <section className={styles.profile} aria-labelledby="writer-name">

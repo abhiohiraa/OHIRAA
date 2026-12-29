@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { JournalCard } from "@/components/journal-card";
-import type { JournalArticle } from "@/lib/journal-articles";
-import styles from "./journal-writer-archive.module.css";
+import { BlogCard } from "@/components/blog-card";
+import type { BlogArticle } from "@/lib/blog-articles";
+import styles from "./blog-writer-archive.module.css";
 
-type WriterArticle = JournalArticle & { writerCategory: string };
+type WriterArticle = BlogArticle & { writerCategory: string };
 
-export function JournalWriterArchive({
+export function BlogWriterArchive({
   articles,
   profile,
   authorName = "OHIRAA",
@@ -24,7 +24,7 @@ export function JournalWriterArchive({
         </div>
         <div className={styles.grid}>
           {articles.map((article) => (
-            <JournalCard
+            <BlogCard
               key={article.id}
               article={article}
               headingLevel="h3"

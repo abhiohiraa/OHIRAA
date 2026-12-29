@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatedHouseStats, CollectionReveal, FeaturedCarousel, HomeInteractions } from "@/components/home-interactions";
-import { JournalCard } from "@/components/journal-card";
-import { JournalSlider } from "@/components/journal-slider";
-import { journalArticles } from "@/lib/journal-articles";
+import { BlogCard } from "@/components/blog-card";
+import { BlogSlider } from "@/components/blog-slider";
+import { blogArticles } from "@/lib/blog-articles";
 // @ts-expect-error React Bits component is kept in its supplied JavaScript form.
 import CircularGallery from "./circular-gallery.jsx";
 import categoryStyles from "./category-section.module.css";
-import journalStyles from "./journal-section.module.css";
+import blogStyles from "./blog-section.module.css";
 import lookbookStyles from "./lookbook-showcase.module.css";
 
 const categories = [
@@ -184,22 +184,22 @@ export function FAQSection() {
   return <section className="faq-section" id="faq"><h2>Frequently Asked Questions</h2><HomeInteractions items={faqs.map(([question]) => question)} answers={faqs.map(([, answer]) => answer)} /></section>;
 }
 
-export function JournalSection() {
-  return <section className={journalStyles.section} aria-labelledby="home-journal-title">
-    <div className={journalStyles.header}>
-      <span className={journalStyles.headerSpacer} aria-hidden="true" />
-      <h2 id="home-journal-title" className={journalStyles.heading}>THE OHIRAA JOURNAL</h2>
-      <Link className={`appointment-button ${journalStyles.seeMore}`} href="/journal">
+export function BlogSection() {
+  return <section className={blogStyles.section} aria-labelledby="home-blog-title">
+    <div className={blogStyles.header}>
+      <span className={blogStyles.headerSpacer} aria-hidden="true" />
+      <h2 id="home-blog-title" className={blogStyles.heading}>THE OHIRAA BLOG</h2>
+      <Link className={`appointment-button ${blogStyles.seeMore}`} href="/blog">
         See More <span aria-hidden="true">→</span>
       </Link>
     </div>
-    <JournalSlider className={journalStyles.grid} ariaLabel="Journal articles">
-      {journalArticles.map((article) => (
-        <JournalCard article={article} headingLevel="h3" key={article.id} />
+    <BlogSlider className={blogStyles.grid} ariaLabel="Blog articles">
+      {blogArticles.map((article) => (
+        <BlogCard article={article} headingLevel="h3" key={article.id} />
       ))}
-    </JournalSlider>
-    <div className={journalStyles.mobileSeeMore}>
-      <Link className={journalStyles.mobileSeeMoreLink} href="/journal">
+    </BlogSlider>
+    <div className={blogStyles.mobileSeeMore}>
+      <Link className={blogStyles.mobileSeeMoreLink} href="/blog">
         See More
       </Link>
     </div>

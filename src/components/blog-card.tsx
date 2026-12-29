@@ -1,24 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { JournalArticle } from "@/lib/journal-articles";
-import styles from "./journal-card.module.css";
+import type { BlogArticle } from "@/lib/blog-articles";
+import styles from "./blog-card.module.css";
 
-/** Reusable editorial blog card shared across the homepage, /journal, and /journal/[slug]. */
-export function JournalCard({
+/** Reusable editorial blog card shared across the homepage, /blog, and /blog/[slug]. */
+export function BlogCard({
   article,
   headingLevel = "h3",
   sizes = "(max-width: 640px) 92vw, (max-width: 900px) 30vw, 390px",
   variant = "default",
   category,
 }: {
-  article: Pick<JournalArticle, "id" | "title" | "deck" | "image">;
+  article: Pick<BlogArticle, "id" | "title" | "deck" | "image">;
   headingLevel?: "h2" | "h3";
   sizes?: string;
   variant?: "default" | "editorial";
   category?: string;
 }) {
   const Heading = headingLevel;
-  const href = `/journal/${article.id}`;
+  const href = `/blog/${article.id}`;
   const isContain = article.id === "journey-beyond-brilliance";
 
   return (

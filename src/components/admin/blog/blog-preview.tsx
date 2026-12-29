@@ -1,13 +1,13 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { JournalContents } from "@/app/journal/[slug]/journal-contents";
-import { JournalCard } from "@/components/journal-card";
-import { JournalWriterCard } from "@/components/journal-writer-card";
+import { BlogContents } from "@/app/blog/[slug]/blog-contents";
+import { BlogCard } from "@/components/blog-card";
+import { BlogWriterCard } from "@/components/blog-writer-card";
 import { StorefrontProductCard } from "@/components/storefront-product-card";
 import type { AdminProduct } from "@/lib/admin/services/products";
 import { headingAnchors, type BlogBlock, type BlogDocument, type Paragraph } from "@/lib/admin/blog/model";
-import styles from "@/app/journal/[slug]/journal-detail.module.css";
+import styles from "@/app/blog/[slug]/blog-detail.module.css";
 import extra from "./blog-preview.module.css";
 
 function RichParagraph({ p }: { p: Paragraph }) {
@@ -41,7 +41,7 @@ function Block({ block:b, anchor, products }: { block: BlogBlock; anchor?: strin
     const selected = b.productIds.flatMap(id => { const p = products.find(item => item.id === id); return p ? [p] : []; });
     if (!selected.length) return null;
     return <section><h2>{b.heading}</h2><div className={b.layout === "carousel" ? extra.carousel : styles.shelfGrid}>
-      {selected.map(p => p.media[0] && <StorefrontProductCard key={p.id} wishlistPrefix="journal" product={{
+      {selected.map(p => p.media[0] && <StorefrontProductCard key={p.id} wishlistPrefix="blog" product={{
         id:p.id,name:p.title,image:p.media[0].path,href:`/products/${p.slug}`,price:b.showPrice ? Number(p.price) : undefined,
       }} />)}
     </div>{b.type === "featuredProduct" && b.text && <p>{b.text}</p>}</section>;
@@ -64,16 +64,16 @@ export function BlogPreview({ doc, products, device = "desktop", related = [], s
   const anchors = headingAnchors(doc.blocks);
   return <div className={`${styles.page} ${device === "mobile" ? extra.mobile : device === "tablet" ? extra.tablet : ""}`}>
     <div className={styles.wrap}>
-      <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb"><span>Home / Journal / {doc.title || "Untitled"}</span></nav>
-      <header className={styles.articleHeader}><p className={styles.eyebrow}>THE OHIRAA JOURNAL</p><h1>{doc.title || "Untitled article"}</h1></header>
+      <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb"><span>Home / Blog / {doc.title || "Untitled"}</span></nav>
+      <header className={styles.articleHeader}><p className={styles.eyebrow}>THE OHIRAA BLOG</p><h1>{doc.title || "Untitled article"}</h1></header>
       {doc.hero.src && <figure className={styles.heroFigure}><div className={styles.heroMedia}><Image src={doc.hero.src} alt={doc.hero.alt} fill sizes="100vw" unoptimized /></div></figure>}
       <div className={`${styles.articleShell} ${extra.shell}`}>
-        <aside className={styles.contentsRail}>{anchors.length > 0 && <JournalContents items={anchors.map(a => ({ id:a.id,label:a.label }))} />}</aside>
+        <aside className={styles.contentsRail}>{anchors.length > 0 && <BlogContents items={anchors.map(a => ({ id:a.id,label:a.label }))} />}</aside>
         <article className={styles.articleBody}>
           {doc.blocks.map(b => <Block key={b.id} block={b} anchor={anchors.find(a => a.blockId === b.id)?.id} products={products} />)}
-          {doc.author === "OHIRAA" ? <JournalWriterCard /> : doc.author && <section className={styles.summaryBox}><h2>About the writer</h2><p>{doc.author}</p></section>}
+          {doc.author === "OHIRAA" ? <BlogWriterCard /> : doc.author && <section className={styles.summaryBox}><h2>About the writer</h2><p>{doc.author}</p></section>}
           {related.length > 0 && <section><h2>Related articles</h2><div className={styles.relatedGrid}>{related.map(r =>
-            sourceIds.includes(r.id) ? <JournalCard key={r.id} article={{ id:r.id,title:r.title,deck:r.excerpt,image:r.featured.src }} /> :
+            sourceIds.includes(r.id) ? <BlogCard key={r.id} article={{ id:r.id,title:r.title,deck:r.excerpt,image:r.featured.src }} /> :
               <p key={r.id}>{r.title || "Untitled draft"}</p>)}</div></section>}
         </article>
       </div>

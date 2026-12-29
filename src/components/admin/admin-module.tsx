@@ -23,7 +23,7 @@ export async function AdminModule({ slug }: { slug: string }) {
     const records = studioRecords([]);
     const links = [
       { label: "Home", target: "/" }, { label: "About Us", target: "/about-us" },
-      { label: "Contact", target: "/contact" }, { label: "Journal", target: "/journal" },
+      { label: "Contact", target: "/contact" }, { label: "Blog", target: "/blog" },
       { label: "Lookbook", target: "/lookbook" }, { label: "Policies", target: "/policies" },
       ...records.filter(r => ["category","subcategory","blog","lookbook"].includes(r.kind)).map(r => ({ label:r.title,target:r.path })),
     ];

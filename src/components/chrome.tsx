@@ -365,6 +365,26 @@ function CollectionDiscovery({ href, onClick, children }: { href: string; onClic
 
 const SHOW_FOOTER_BOTTOM = false;
 
+type FooterLinkItem = { label: string; href: string };
+
+const exploreLinks: FooterLinkItem[] = [
+  { label: "About Us", href: "/about-us" },
+  { label: "Collections", href: "/rings" },
+  { label: "Blog & Journal", href: "/blog" },
+  { label: "Lab-Grown Diamonds", href: `/policies#${policySlugByTitle["Lab-Grown Diamonds Information"] ?? "terms-of-use-6"}` },
+  { label: "Book an Appointment", href: "/contact?topic=appointment" },
+];
+
+const customerCareLinks: FooterLinkItem[] = [
+  { label: "FAQ", href: "/#faq" },
+  { label: "Shipping & Delivery", href: `/policies#${policySlugByTitle["Shipping & Delivery"] ?? "terms-of-use-15"}` },
+  { label: "International Orders & Customs", href: `/policies#${policySlugByTitle["International Orders & Customs"] ?? "terms-of-use-16"}` },
+  { label: "Returns, Refunds & Exchanges", href: `/policies#${policySlugByTitle["Returns, Refunds & Exchanges"] ?? "terms-of-use-17"}` },
+  { label: "Order Modification & Cancellation", href: `/policies#${policySlugByTitle["Order Modification & Cancellation"] ?? "terms-of-use-14"}` },
+  { label: "Jewellery Care & Maintenance", href: `/policies#${policySlugByTitle["Jewellery Care & Maintenance"] ?? "terms-of-use-19"}` },
+  { label: "Product Quality & Certification", href: `/policies#${policySlugByTitle["Product Quality & Certification"] ?? "terms-of-use-18"}` },
+];
+
 export function Footer() {
   const [newsletterMessage, setNewsletterMessage] = useState("");
 
@@ -395,9 +415,9 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <FooterColumn title="Policies" links={["Privacy Policy", "Terms of Use", "Shipping & Delivery", "International Orders & Customs", "Returns, Refunds & Exchanges", "Order Modification & Cancellation", "Lab-Grown Diamonds Information", "Product Quality & Certification", "Jewellery Care & Maintenance"]} />
-      <FooterColumn title="Customer Services" links={["About Our Company", "Contact Us", "FAQ"]} />
-      <div className="footer-column">
+      <FooterColumn title="Explore" links={exploreLinks} id="explore" />
+      <FooterColumn title="Customer Care" links={customerCareLinks} id="customer-care" />
+      <div className="footer-column footer-contact-column">
         <h2>Contact Us</h2>
         <a href="tel:+9198725686910"><Image src="/assets/footer/phone-icon.svg" alt="" width={24} height={24} unoptimized />+91 98725686910</a>
         <a href="mailto:support@ohira.com"><Image src="/assets/footer/email-icon.svg" alt="" width={24} height={24} unoptimized />support@ohira.com</a>
@@ -406,7 +426,7 @@ export function Footer() {
             <path d="M12 21s-6-5.3-6-10.2a6 6 0 1 1 12 0C18 15.7 12 21 12 21z" />
             <circle cx="12" cy="10.5" r="2.2" />
           </svg>
-          <span>4th Floor, Plot No. L-10, Gujarat Hira Bourse, Gems and Jewellery Park, Ichchhapore, Surat - 304510</span>
+          <span>4th Floor, Plot No. L-10, Gujarat Hira Bourse, Gems and Jewellery Park, Ichchhapore, Surat – 304510</span>
         </address>
       </div>
     </div>
@@ -450,9 +470,31 @@ export function Footer() {
   </footer>;
 }
 
-function FooterColumn({ title, links }: { title: string; links: string[] }) {
-  return <nav className="footer-column" aria-label={title}>
-    <h2>{title}</h2>
-    {links.map((item) => <Link key={item} href={item === "FAQ" ? "/#faq" : item === "About Our Company" ? "/about-us" : item === "Contact Us" ? "/contact" : policySlugByTitle[item] ? `/policies#${policySlugByTitle[item]}` : "/policies"}><span aria-hidden="true">›</span>{item}</Link>)}
+function FooterColumn({ title, links, id }: { title: string; links: FooterLinkItem[]; id: string }) {
+  const [open, setOpen] = useState(false);
+  const panelId = `footer-panel-${id}`;
+
+  return <nav className={`footer-column footer-accordion${open ? " is-open" : ""}`} aria-label={title}>
+    <h2 className="footer-heading-desktop">{title}</h2>
+    <button
+      type="button"
+      className="footer-accordion-trigger"
+      aria-expanded={open}
+      aria-controls={panelId}
+      onClick={() => setOpen((prev) => !prev)}
+    >
+      <span>{title}</span>
+      <span className="footer-accordion-icon" aria-hidden="true">{open ? "−" : "+"}</span>
+    </button>
+    <div id={panelId} className="footer-links-panel">
+      <div className="footer-links-inner">
+        {links.map((item) => (
+          <Link key={item.label} href={item.href}>
+            <span aria-hidden="true">›</span>
+            <span>{item.label}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
   </nav>;
 }

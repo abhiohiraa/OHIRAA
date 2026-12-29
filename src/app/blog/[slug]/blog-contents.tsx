@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./journal-detail.module.css";
+import styles from "./blog-detail.module.css";
 
-export type JournalContentsItem = { id: string; label: string };
+export type BlogContentsItem = { id: string; label: string };
 
-export function JournalContents({ items }: { items: JournalContentsItem[] }) {
+export function BlogContents({ items }: { items: BlogContentsItem[] }) {
   const [activeId, setActiveId] = useState(items[0]?.id ?? "");
 
   useEffect(() => {

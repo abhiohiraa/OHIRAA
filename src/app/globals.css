@@ -948,6 +948,43 @@
 .lookbook-footer-logo{display:inline-flex;align-items:center;justify-content:center;width:auto;height:auto;overflow:visible;vertical-align:middle}
 .lookbook-footer-logo img{display:block;width:auto;height:128px;object-fit:contain}
 @media(max-width:640px){.footer-logo img{height:112px}.lookbook-footer-logo img{height:110px}}
+
+/* Footer layout: Brand | Explore | Customer Care | Contact Us */
+.footer-main{grid-template-columns:1.35fr .92fr 1.18fr 1.05fr;gap:28px;padding:28px max(3.3%,calc((100% - 1240px)/2)) 30px;align-items:start}
+.footer-column{min-width:0}
+.footer-accordion-trigger{display:none;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 12px;border:0;border-bottom:1px solid var(--warm);background:transparent;color:inherit;font:21px var(--serif);font-weight:400;text-align:left;cursor:pointer}
+.footer-accordion-icon{font:400 20px/1 var(--sans);color:var(--gold);flex:none}
+.footer-links-panel{display:block}
+.footer-links-inner{display:flex;flex-direction:column;gap:9px}
+.footer-links-inner a{align-items:flex-start;line-height:1.4}
+.footer-links-inner a>span:first-child{color:#b58e6e;flex:none;line-height:1.4}
+.footer-links-inner a>span:last-child{color:inherit;min-width:0;overflow-wrap:break-word}
+.footer-contact-column a{align-items:center}
+
+@media(max-width:1024px){
+  .footer-main{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 24px;padding:32px 24px 36px;min-height:0}
+  .footer-brand{grid-column:1/-1;max-width:460px;width:100%;margin:0 auto 6px}
+  .footer-column{padding-top:8px}
+}
+
+@media(max-width:640px){
+  .footer-main{grid-template-columns:1fr;gap:0;padding:30px 20px 34px}
+  .footer-brand{margin:0 auto 22px}
+  .footer-column{padding-top:0;gap:0}
+  .footer-heading-desktop{display:none}
+  .footer-accordion-trigger{display:flex;min-height:48px;font-size:18px}
+  .footer-links-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease}
+  .footer-accordion.is-open .footer-links-panel{grid-template-rows:1fr}
+  .footer-links-inner{overflow:hidden;gap:0;padding:0}
+  .footer-accordion.is-open .footer-links-inner{padding:8px 0 12px}
+  .footer-links-inner a{padding:7px 0;font-size:12px}
+  .footer-contact-column{padding-top:20px;gap:10px}
+  .footer-contact-column h2{font:18px var(--serif);font-weight:400;border-bottom:1px solid var(--warm);padding:0 0 12px;margin:0 0 4px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .footer-links-panel{transition:none}
+}
 @media(min-width:641px){.logo{font-size:38px;letter-spacing:.04em;color:#080808}}
 
 /* Shared OHIRAA control shape: soft corners echo the product image cards. */

@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Footer, Header } from "@/components/chrome";
-import { JournalCard } from "@/components/journal-card";
-import { journalArticles } from "@/lib/journal-articles";
-import styles from "./journal.module.css";
+import { BlogCard } from "@/components/blog-card";
+import { blogArticles } from "@/lib/blog-articles";
+import styles from "./blog.module.css";
 
 export const metadata: Metadata = {
-  title: "The OHIRAA Journal | Stories of Craft and Purpose",
+  title: "The OHIRAA Blog | Stories of Craft and Purpose",
   description: "Explore the diamond knowledge, perspective and purpose behind OHIRAA fine jewellery.",
 };
 
@@ -28,7 +28,7 @@ const lookbookHighlights = [
   },
 ] as const;
 
-export default function JournalPage() {
+export default function BlogPage() {
   return (
     <>
       <Header />
@@ -37,19 +37,19 @@ export default function JournalPage() {
           <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span aria-hidden="true">›</span>
-            <span aria-current="page">Journal</span>
+            <span aria-current="page">Blog</span>
           </nav>
 
-          <section className={styles.heroBand} aria-labelledby="journal-title">
+          <section className={styles.heroBand} aria-labelledby="blog-title">
             <span className={styles.railLabel} aria-hidden="true">LATEST</span>
             <div className={styles.heroGrid}>
               <div className={styles.heroCopy}>
-                <p className={styles.heroEyebrow}>THE OHIRAA JOURNAL</p>
-                <h1 id="journal-title">Where Heritage Finds Its Horizon</h1>
+                <p className={styles.heroEyebrow}>THE OHIRAA BLOG</p>
+                <h1 id="blog-title">Where Heritage Finds Its Horizon</h1>
                 <p className={styles.lead}>
                   A closer look at the diamond knowledge, perspective and purpose behind OHIRAA fine jewellery.
                 </p>
-                <Link className={styles.readArrowLink} href={`/journal/${journalArticles[0].id}`}>
+                <Link className={styles.readArrowLink} href={`/blog/${blogArticles[0].id}`}>
                   Read <span aria-hidden="true">→</span>
                 </Link>
               </div>
@@ -68,11 +68,11 @@ export default function JournalPage() {
             </div>
           </section>
 
-          <section className={styles.recentBand} aria-label="Recent stories">
+          <section className={styles.recentBand} aria-label="Recent blog posts">
             <span className={styles.railLabel} aria-hidden="true">RECENT</span>
             <div className={styles.recentGrid}>
-              {journalArticles.map((article) => (
-                <JournalCard
+              {blogArticles.map((article) => (
+                <BlogCard
                   article={article}
                   headingLevel="h2"
                   sizes="(max-width: 720px) 92vw, (max-width: 900px) 30vw, 340px"
@@ -82,8 +82,8 @@ export default function JournalPage() {
             </div>
           </section>
 
-          <section className={styles.stories} aria-label="Journal articles">
-            {journalArticles.map((article, index) => (
+          <section className={styles.stories} aria-label="Blog articles">
+            {blogArticles.map((article, index) => (
               <article className={styles.story} data-image-side={index % 2 === 0 ? "left" : "right"} id={article.id} key={article.id}>
                 <div className={styles.storyImage}>
                   <Image
@@ -94,7 +94,7 @@ export default function JournalPage() {
                   />
                 </div>
                 <div className={styles.storyCopy}>
-                  <p className={styles.storyIndex}>0{index + 1} / JOURNAL STORY</p>
+                  <p className={styles.storyIndex}>0{index + 1} / BLOG STORY</p>
                   <h2>{article.title}</h2>
                   <p className={styles.deck}>{article.deck}</p>
                   {article.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

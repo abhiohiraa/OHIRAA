@@ -3,32 +3,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/chrome";
-import { JournalCard } from "@/components/journal-card";
-import { JournalWriterCard } from "@/components/journal-writer-card";
+import { BlogCard } from "@/components/blog-card";
+import { BlogWriterCard } from "@/components/blog-writer-card";
 import FadeContent from "@/components/react-bits/fade-content";
 import { StorefrontProductCard } from "@/components/storefront-product-card";
 import { allCollectionProducts } from "@/lib/collection-catalogs";
-import { getJournalArticle, journalArticles, type JournalProductPick, type JournalSectionBlock } from "@/lib/journal-articles";
-import { JournalContents } from "./journal-contents";
-import styles from "./journal-detail.module.css";
+import { getBlogArticle, blogArticles, type BlogProductPick, type BlogSectionBlock } from "@/lib/blog-articles";
+import { BlogContents } from "./blog-contents";
+import styles from "./blog-detail.module.css";
 
 export function generateStaticParams() {
-  return journalArticles.map((article) => ({ slug: article.id }));
+  return blogArticles.map((article) => ({ slug: article.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getJournalArticle(slug);
+  const article = getBlogArticle(slug);
   if (!article) {
-    return { title: "The OHIRAA Journal" };
+    return { title: "The OHIRAA Blog" };
   }
   return {
-    title: `${article.title} | The OHIRAA Journal`,
+    title: `${article.title} | The OHIRAA Blog`,
     description: article.deck,
   };
 }
 
-function EditorialSection({ block }: { block: JournalSectionBlock }) {
+function EditorialSection({ block }: { block: BlogSectionBlock }) {
   return (
     <FadeContent as="section" effect="mist" duration={1.2} className={styles.sectionBlock} id={`section-${block.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}>
       <h2>{block.heading}</h2>
@@ -48,7 +48,7 @@ function EditorialSection({ block }: { block: JournalSectionBlock }) {
   );
 }
 
-function ProductShelf({ title, items }: { title: string; items: JournalProductPick[] }) {
+function ProductShelf({ title, items }: { title: string; items: BlogProductPick[] }) {
   return (
     <section className={styles.shelfSection} aria-label={title}>
       <h3 className={styles.shelfHeading}>{title}</h3>
@@ -67,7 +67,7 @@ function ProductShelf({ title, items }: { title: string; items: JournalProductPi
                 href: item.href,
                 studio: catalogProduct?.studio,
               }}
-              wishlistPrefix="journal"
+              wishlistPrefix="blog"
             />
           );
         })}
@@ -76,15 +76,15 @@ function ProductShelf({ title, items }: { title: string; items: JournalProductPi
   );
 }
 
-export default async function JournalArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = getJournalArticle(slug);
+  const article = getBlogArticle(slug);
 
   if (!article) {
     notFound();
   }
 
-  const relatedArticles = journalArticles.filter((item) => item.id !== article.id);
+  const relatedArticles = blogArticles.filter((item) => item.id !== article.id);
   const contentSections = [
     article.firstSection,
     article.secondSection,
@@ -111,13 +111,13 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
           <nav className={`${styles.breadcrumb} site-breadcrumb`} aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span aria-hidden="true">/</span>
-            <Link href="/journal">Journal</Link>
+            <Link href="/blog">Blog</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{article.title}</span>
           </nav>
 
           <FadeContent as="header" className={styles.articleHeader} effect="mist" duration={1.8} trigger="mount">
-            <p className={styles.eyebrow}>THE OHIRAA JOURNAL</p>
+            <p className={styles.eyebrow}>THE OHIRAA BLOG</p>
             <h1>{article.title}</h1>
           </FadeContent>
 
@@ -135,7 +135,7 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
 
           <div className={styles.articleShell}>
             <aside className={styles.contentsRail} aria-label="Article contents">
-              <JournalContents items={contentsItems} />
+              <BlogContents items={contentsItems} />
             </aside>
 
             <article className={styles.articleBody}>
@@ -240,7 +240,7 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
                 <ul>
                   {relatedArticles.map((item) => (
                     <li key={item.id}>
-                      <Link href={`/journal/${item.id}`}>{item.title}</Link>
+                      <Link href={`/blog/${item.id}`}>{item.title}</Link>
                     </li>
                   ))}
                   <li>
@@ -251,19 +251,19 @@ export default async function JournalArticlePage({ params }: { params: Promise<{
             </article>
           </div>
 
-          <JournalWriterCard />
+          <BlogWriterCard />
 
           <section className={styles.relatedSection} aria-labelledby="more-stories-heading">
             <div className={styles.relatedInner}>
               <div className={styles.relatedHeader}>
-                <h2 id="more-stories-heading">More from The OHIRAA Journal</h2>
-                <Link className="appointment-button" href="/journal">
+                <h2 id="more-stories-heading">More from The OHIRAA Blog</h2>
+                <Link className="appointment-button" href="/blog">
                   See More <span aria-hidden="true">→</span>
                 </Link>
               </div>
               <div className={styles.relatedGrid}>
-                {journalArticles.map((item) => (
-                  <JournalCard
+                {blogArticles.map((item) => (
+                  <BlogCard
                     article={item}
                     headingLevel="h3"
                     sizes="(max-width: 640px) 92vw, (max-width: 900px) 30vw, 360px"
