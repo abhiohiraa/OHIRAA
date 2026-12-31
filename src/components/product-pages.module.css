@@ -15,6 +15,8 @@
 .collectionTitleRow h2{margin:0;font:400 26px/1.2 var(--serif);color:#231d18}
 .collectionTitleRow h2 span{font:400 13px/1 var(--sans);color:#806f71;margin-left:6px}
 .collectionTitleRow .breadcrumb{margin:0}
+.collectionIntro{max-width:780px;margin:14px 0 0;font:400 14.5px/1.68 var(--sans);color:#524640}
+.collectionIntroCentered{margin:18px auto 0;text-align:center}
 .collectionHeading{text-align:center;max-width:760px;margin:0 auto 22px}.kicker{font:10px var(--sans);letter-spacing:.2em;color:#8a6b52;margin:0 0 13px}.collectionHeading h1{font:400 42px/1.12 var(--serif);color:#231d18;margin:0 0 12px}.collectionHeading p:not(.kicker){font:15px/1.6 var(--serif);color:#4d433d;margin:2px 0}
 .categoryPills{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:22px auto 24px}.categoryPills a{min-height:36px;display:inline-flex;align-items:center;border:1px solid #dfd3c8;border-radius:999px!important;padding:0 18px;background:#fff;color:#332e29;font:400 12px/1 var(--sans);transition:background .18s ease,border-color .18s ease,color .18s ease}.categoryPills a:hover,.categoryPills .activePill{background:#f29379;color:#fff;border-color:#f29379}
 .toolbar{border:0;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px;color:#231d18}.filtersTrigger{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#231d18;font:400 13px/1 var(--sans);cursor:pointer;padding:6px 4px}.resultCount{font:13px var(--sans)}.search{height:38px;display:flex;align-items:center;gap:10px;border:1px solid #dfd5cc;border-radius:999px;background:#fff;padding:0 16px;width:min(520px,54%)}.search svg{color:#231d18;flex:none}.search input{border:0;outline:0;background:transparent;width:100%;min-width:0;font:13px var(--sans);color:#231d18}.sort{display:flex;align-items:center;gap:8px;font:13px var(--sans)}.sort .themedSelectTrigger{height:36px;font-size:13px}.sort .themedSelectOption{font-size:13px}.sort select{border:0;background:transparent;padding:6px 4px;font:400 13px var(--sans);color:#231d18;cursor:pointer}.filterDrawer{display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 22px}.filterDrawer button{height:32px;padding:0 14px;border:1px solid #dfd3c8;border-radius:999px;background:#fff;color:#332e29;font:12px var(--sans);cursor:pointer}.filterDrawer .activeFilterChip{background:var(--wine);border-color:var(--wine);color:#fff}
@@ -102,15 +104,51 @@
 .filterOptionLabel{flex:1;min-width:0}
 .filterOptionCount{color:#8a7f78;font:400 11px/1 var(--sans);font-variant-numeric:tabular-nums}
 .filterAccordion{border-bottom:1px solid #e7dfd7}
-.filterAccordionSummary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#31272a;font:400 17px/1.25 var(--serif);cursor:pointer;list-style:none}
+.filterAccordionSummary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#31272a;font:500 11.5px/1.25 var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;list-style:none}
 .filterAccordionSummary::-webkit-details-marker{display:none}
 .filterAccordionSummary::marker{content:""}
-.filterAccordionSummary::after{width:8px;height:8px;flex:0 0 8px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;content:"";transform:translateY(-2px) rotate(45deg);transition:transform 160ms ease}
-.filterAccordion[open] .filterAccordionSummary::after{transform:translateY(2px) rotate(-135deg)}
+.filterSummaryLabel{display:inline-flex;align-items:center;gap:4px}
+.filterAccordionIcon{position:relative;width:12px;height:12px;flex:0 0 12px;color:#786e68}
+.filterAccordionIcon::before,.filterAccordionIcon::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;transform:translate(-50%,-50%);transition:transform 180ms ease,opacity 180ms ease}
+.filterAccordionIcon::before{width:11px;height:1.4px}
+.filterAccordionIcon::after{width:1.4px;height:11px}
+.filterAccordion[open] .filterAccordionIcon::after{transform:translate(-50%,-50%) scaleY(0);opacity:0}
 .filterAccordionSummary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.filterAccordionBody{padding:0 0 14px}
+.filterAccordionBody{padding:0 0 16px}
 .filterAccordionFields{display:flex;flex-direction:column;gap:0;margin:0;padding:0;border:0}
-.filterGroupCount{color:var(--wine);font:500 12px/1 var(--sans)}
+.filterGroupCount{color:var(--wine);font:600 11px/1 var(--sans)}
+.filterSwatchDot{width:16px;height:16px;border-radius:50%;flex:0 0 16px;border:1px solid rgba(49,39,42,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.filterVisualGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 0;padding:0;border:0}
+.filterVisualTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:10px 6px 8px;border:1px solid #e4dad0;border-radius:6px;background:#fff;color:#4a3f38;cursor:pointer;text-align:center;transition:border-color 150ms ease,background-color 150ms ease,color 150ms ease}
+.filterVisualTile:hover{border-color:#b89462;color:var(--wine)}
+.filterVisualTile:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.filterVisualTileActive{border-color:var(--wine);background:#faf2ef;color:var(--wine);box-shadow:inset 0 0 0 0.5px var(--wine)}
+.filterVisualIcon{display:grid;place-items:center;width:30px;height:30px;color:currentColor}
+.filterVisualName{font:500 11px/1.15 var(--sans);letter-spacing:.01em}
+.filterVisualCount{position:absolute;top:5px;right:6px;color:#93867f;font:400 10px/1 var(--sans);font-variant-numeric:tabular-nums}
+.filterVisualTileActive .filterVisualCount{color:var(--wine)}
+.filterPillGrid{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0;padding:0;border:0}
+.filterPillOption{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border:1px solid #e2d7cc;border-radius:6px;background:#fff;color:#3a312c;font:500 12px/1 var(--sans);cursor:pointer;transition:border-color 150ms ease,background-color 150ms ease,color 150ms ease}
+.filterPillOption:hover{border-color:#b89462;color:var(--wine)}
+.filterPillOption:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.filterPillOptionActive{border-color:var(--wine);background:var(--wine);color:#fff}
+.filterPillCount{font:400 10px/1 var(--sans);opacity:.72;font-variant-numeric:tabular-nums}
+.priceSliderWrap{padding:8px 2px 4px}
+.priceSliderTrackArea{position:relative;height:26px;display:flex;align-items:center;margin:2px 8px 16px}
+.priceSliderRail{position:absolute;left:0;right:0;height:4px;background:#eae1d8;border-radius:999px}
+.priceSliderActive{position:absolute;height:4px;background:#f29379;border-radius:999px;pointer-events:none}
+.priceSliderInput{position:absolute;left:-8px;width:calc(100% + 16px);height:26px;margin:0;padding:0;background:transparent;appearance:none;-webkit-appearance:none;pointer-events:none;outline:none}
+.priceSliderInput::-webkit-slider-runnable-track{height:4px;background:transparent;border:0}
+.priceSliderInput::-moz-range-track{height:4px;background:transparent;border:0}
+.priceSliderInput::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:16px;height:16px;margin-top:-6px;border:2px solid #fff;border-radius:50%;background:#f29379;cursor:pointer;box-shadow:0 1px 4px rgba(242,147,121,.4),0 0 0 1px rgba(49,39,42,.08);transition:transform 140ms ease,background-color 140ms ease,box-shadow 140ms ease}
+.priceSliderInput::-moz-range-thumb{pointer-events:auto;box-sizing:border-box;width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:#f29379;cursor:pointer;box-shadow:0 1px 4px rgba(242,147,121,.4),0 0 0 1px rgba(49,39,42,.08);transition:transform 140ms ease,background-color 140ms ease,box-shadow 140ms ease}
+.priceSliderInput::-webkit-slider-thumb:hover,.priceSliderInput::-moz-range-thumb:hover{background:#e67e63;transform:scale(1.14);box-shadow:0 2px 6px rgba(230,126,99,.45),0 0 0 1px rgba(230,126,99,.25)}
+.priceSliderInput:focus-visible::-webkit-slider-thumb{outline:2px solid #e67e63;outline-offset:2px}
+.priceSliderInput:focus-visible::-moz-range-thumb{outline:2px solid #e67e63;outline-offset:2px}
+.priceInputsRow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.priceInputBox{display:block;width:118px;max-width:46%}
+.priceInputBox input{width:100%;height:38px;padding:0 10px;border:1px solid #dfd5cc;border-radius:6px;background:#fff;color:#4a3f38;font:400 13px/1 var(--sans);font-variant-numeric:tabular-nums;text-align:center;transition:border-color 150ms ease,color 150ms ease,box-shadow 150ms ease}
+.priceInputBox input:focus{outline:none;border-color:#f29379;color:#231d18;box-shadow:0 0 0 2px rgba(242,147,121,.2)}
 .filterGroupClear{margin:0 0 6px;padding:0;border:0;background:transparent;color:#786e68;font:500 11px/1.3 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .filterGroupClear:hover{color:var(--wine)}
 .filterSectionLabel{margin:20px 0 4px;padding-bottom:6px;border-bottom:1px solid #d9cec3;color:#8b735b;font:500 10px/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase}
@@ -139,7 +177,7 @@
 @keyframes collectionFilterFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes collectionFilterSlideIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media(max-width:520px){.filterPanel{width:min(390px,100vw)}.filterHeader{margin-inline:18px;padding-top:16px}.filterBody{padding-inline:18px}.filterFooter{padding-inline:18px}}
-@media(prefers-reduced-motion:reduce){.filterBackdrop,.filterPanel,.writeModalCard{animation:none}.filterAccordionSummary::after,.filterChip,.writeUploadDropzone,.writeModalClose,.writeSubmitBtn,.writeField input,.writeField textarea{transition:none}}
+@media(prefers-reduced-motion:reduce){.filterBackdrop,.filterPanel,.writeModalCard{animation:none}.filterAccordionIcon::before,.filterAccordionIcon::after,.filterVisualTile,.filterPillOption,.priceSliderInput::-webkit-slider-thumb,.priceSliderInput::-moz-range-thumb,.priceInputBox input,.filterChip,.writeUploadDropzone,.writeModalClose,.writeSubmitBtn,.writeField input,.writeField textarea{transition:none}}
 
 .collectionCardShell{position:relative;min-width:0}
 .collectionCardLink{display:flex;flex-direction:column;gap:8px;color:#231d18}

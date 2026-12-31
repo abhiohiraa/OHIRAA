@@ -5,10 +5,13 @@ import { useState } from "react";
 import { AdminEmptyState, AdminInput, AdminLinkButton, AdminPageHeader, AdminPagination, AdminSelect, AdminStatusBadge } from "../admin-ui";
 import { AdminConfirmationDialog } from "../admin-dialog";
 import { collectionProducts, collectionSlug, validateCollection, type ManagedCollection } from "@/lib/admin/collections/model";
+import { countVisibleEditorialWords } from "@/lib/collection-seo/utils";
 import { useCollectionWorkspace } from "./workspace";
 
 export function CollectionList() {
-  const { collections, products, upsert, remove } = useCollectionWorkspace();
+  const { collections, products, seoRecords, seoSchemaReady, seoMessage, upsert, remove } = useCollectionWorkspace();
+  const [seoTypeFilter, setSeoTypeFilter] = useState<"all" | "main" | "subcategory" | "curated">("all");
+  const [seoSearch, setSeoSearch] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [type, setType] = useState("all");
@@ -42,10 +45,100 @@ export function CollectionList() {
       sourcePath: undefined, updatedAt: new Date().toISOString(), productIds: [...c.productIds], rules: c.rules.map(r => ({ ...r })) });
     setMenu(null); setNotice("Draft duplicated in this preview.");
   }
+  const visibleSeoRecords = seoRecords.filter(
+    (rec) =>
+      (seoTypeFilter === "all" || rec.pageType === seoTypeFilter) &&
+      (!seoSearch.trim() ||
+        `${rec.title} ${rec.routePath} ${rec.slug}`
+          .toLowerCase()
+          .includes(seoSearch.trim().toLowerCase())),
+  );
+
   return <>
-    <AdminPageHeader title="Collections" description="Organize product selections and automatic collection rules." icon="collections"
+    <AdminPageHeader title="Collections" description="Organize product selections, automatic collection rules, and storefront SEO content." icon="collections"
       action={<AdminLinkButton href="/admin/collections/new">Create collection</AdminLinkButton>} />
-    <p className="adm-product-notice"><strong>Local session preview</strong> · Existing storefront category routes are shown as references. Changes do not persist or publish.</p>
+
+    <section className="adm-panel" style={{ marginBottom: 20 }}>
+      <div className="adm-panel-head">
+        <h2>Collection Content &amp; SEO</h2>
+        <AdminStatusBadge>{seoSchemaReady ? "Supabase Connected" : "Migration Needed"}</AdminStatusBadge>
+      </div>
+      {!seoSchemaReady && seoMessage && (
+        <p className="adm-product-notice" style={{ margin: "0 16px 12px" }}>{seoMessage}</p>
+      )}
+      <div className="adm-product-toolbar">
+        <label className="adm-product-search">
+          <span className="adm-sr-only">Search collection SEO pages</span>
+          <AdminInput
+            type="search"
+            placeholder="Search main, subcategory, or curated pages..."
+            value={seoSearch}
+            onChange={(e) => setSeoSearch(e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="adm-seo-filter-tabs" role="tablist" aria-label="Filter by collection type">
+        {(
+          [
+            ["all", `All (${seoRecords.length})`],
+            ["main", `Main (${seoRecords.filter((r) => r.pageType === "main").length})`],
+            ["subcategory", `Subcategories (${seoRecords.filter((r) => r.pageType === "subcategory").length})`],
+            ["curated", `Curated (${seoRecords.filter((r) => r.pageType === "curated").length})`],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={seoTypeFilter === key}
+            className={`adm-seo-tab ${seoTypeFilter === key ? "is-active" : ""}`}
+            onClick={() => setSeoTypeFilter(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="adm-collection-list">
+        {visibleSeoRecords.map((rec) => {
+          const { totalWords } = countVisibleEditorialWords(rec);
+          const statusText = rec.persisted
+            ? rec.contentStatus === "published"
+              ? "Published"
+              : "Draft"
+            : "Not set";
+          return (
+            <article className="adm-collection-row" key={rec.slug}>
+              <span aria-hidden="true" />
+              <div className="adm-collection-name">
+                {rec.thumbnailUrl.startsWith("/assets/") ? (
+                  <Image src={rec.thumbnailUrl} alt="" width={40} height={40} />
+                ) : (
+                  <span className="adm-collection-placeholder">C</span>
+                )}
+                <div>
+                  <Link href={`/admin/collections/${encodeURIComponent(rec.slug)}/seo`} className="adm-text-link">
+                    {rec.title}
+                  </Link>
+                  <small>{rec.routePath}</small>
+                </div>
+              </div>
+              <div><small>Type</small>{rec.pageType}</div>
+              <div><small>Words</small>{totalWords}</div>
+              <div><small>SEO Status</small><AdminStatusBadge>{statusText}</AdminStatusBadge></div>
+              <div><small>FAQs</small>{rec.faqItems.filter((f) => f.enabled).length}</div>
+              <div><small>Updated</small>{rec.updatedAt ? new Date(rec.updatedAt).toLocaleDateString("en-US") : "—"}</div>
+              <div className="adm-row-actions">
+                <Link className="adm-secondary-button" href={`/admin/collections/${encodeURIComponent(rec.slug)}/seo`}>
+                  Content &amp; SEO
+                </Link>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <p className="adm-product-notice"><strong>Local session preview</strong> · Product selection rules below are temporary previews.</p>
     {notice && <p role="status" className="adm-product-notice">{notice}</p>}
     <section className="adm-panel">
       <div className="adm-product-toolbar">

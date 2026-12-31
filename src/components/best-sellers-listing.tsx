@@ -1,5 +1,6 @@
 import { CollectionListing } from "@/components/collection-listing";
 import { findExactProductBySlug, type CollectionProduct } from "@/lib/collection-catalogs";
+import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 
 export const bestSellerCategories = [
   "All",
@@ -32,7 +33,13 @@ const products = featuredSlugs
   .map(findExactProductBySlug)
   .filter((product): product is CollectionProduct => Boolean(product));
 
-export function BestSellersListing({ category = "All" }: { category?: string }) {
+export function BestSellersListing({
+  category = "All",
+  seo,
+}: {
+  category?: string;
+  seo?: PublicCollectionSeoPayload | null;
+}) {
   return (
     <CollectionListing
       collectionSlug="rings"
@@ -40,6 +47,7 @@ export function BestSellersListing({ category = "All" }: { category?: string }) 
       wishlistPrefix="best-sellers"
       curatedPath="/best-selling-jewelry"
       initialCategory={category}
+      seo={seo}
       hero={{
         eyebrow: "OHIRAA · BEST SELLERS",
         title: "Most-Loved Pieces",

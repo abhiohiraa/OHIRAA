@@ -1,33 +1,30 @@
 "use client";
 
 import { type KeyboardEvent, useEffect, useRef } from "react";
-import type { CollectionAttributeGroup } from "@/lib/collection-catalogs";
-import { countProductsForOption, type ResolvedFilterGroup } from "@/lib/filter-config";
 import type { CollectionProduct } from "@/lib/collection-catalogs";
+import {
+  countProductsForOption,
+  isPriceRangeActive,
+  type PriceRangeValue,
+  type ResolvedFilterGroup,
+} from "@/lib/filter-config";
+import { DiamondShapeIcon, GemstoneIcon, PriceRangeSlider } from "./filter-visuals";
 import styles from "./product-pages.module.css";
-
-type FilterOption = { label: string; value: string };
 
 type CollectionFilterDrawerProps = {
   open: boolean;
   collectionName: string;
-  categories: string[];
-  /** Legacy price radios (used when resolvedFilterGroups is not active, e.g. For Him). */
-  priceFilters?: FilterOption[];
-  /** Legacy attribute groups (used when resolvedFilterGroups is not active). */
-  attributeGroups?: CollectionAttributeGroup[];
-  /** Dynamic inheritance-based filter groups from Excel/DB configuration. */
-  resolvedFilterGroups?: ResolvedFilterGroup[];
-  /** Products scoped to the draft category/subcategory for live option counts. */
-  scopedProducts?: CollectionProduct[];
-  category: string;
-  priceFilter: string;
+  activeCategoryLabel?: string;
+  resolvedFilterGroups: ResolvedFilterGroup[];
+  scopedProducts: CollectionProduct[];
+  isCurated?: boolean;
   selectedAttributes: Record<string, string[]>;
-  matchingCount?: number;
+  priceBounds: PriceRangeValue;
+  priceRange: PriceRangeValue;
+  matchingCount: number;
   resultNoun?: string;
-  onCategoryChange: (value: string) => void;
-  onPriceChange: (value: string) => void;
-  onAttributeToggle: (groupKey: string, value: string, inputType: "checkbox" | "radio") => void;
+  onAttributeToggle: (groupKey: string, value: string) => void;
+  onPriceRangeChange: (next: PriceRangeValue) => void;
   onClearGroup: (groupKey: string) => void;
   onReset: () => void;
   onApply: () => void;
@@ -37,19 +34,17 @@ type CollectionFilterDrawerProps = {
 export function CollectionFilterDrawer({
   open,
   collectionName,
-  categories,
-  priceFilters = [],
-  attributeGroups = [],
+  activeCategoryLabel,
   resolvedFilterGroups,
-  scopedProducts = [],
-  category,
-  priceFilter,
+  scopedProducts,
+  isCurated = false,
   selectedAttributes,
+  priceBounds,
+  priceRange,
   matchingCount,
   resultNoun = "pieces",
-  onCategoryChange,
-  onPriceChange,
   onAttributeToggle,
+  onPriceRangeChange,
   onClearGroup,
   onReset,
   onApply,
@@ -96,70 +91,154 @@ export function CollectionFilterDrawer({
     }
   }
 
-  const useDynamicGroups = Boolean(resolvedFilterGroups && resolvedFilterGroups.length > 0);
-  const isSubcategoryPage = category !== "All";
-  const parentGroups = useDynamicGroups
-    ? resolvedFilterGroups!.filter((group) => group.source === "category")
-    : [];
-  const subcategoryGroups = useDynamicGroups
-    ? resolvedFilterGroups!.filter((group) => group.source === "subcategory")
-    : [];
+  const priceModified = isPriceRangeActive(priceRange, priceBounds);
 
-  const renderDynamicGroup = (group: ResolvedFilterGroup, defaultOpen: boolean) => {
+  const renderGroup = (group: ResolvedFilterGroup) => {
+    const isPrice = group.dataType === "price_range";
     const selectedValues = selectedAttributes[group.key] ?? [];
-    const selectedCount = selectedValues.length;
-    const shouldOpen = defaultOpen || selectedCount > 0;
+    const selectedCount = isPrice ? (priceModified ? 1 : 0) : selectedValues.length;
+    const defaultOpen =
+      group.key === "subCategory" ||
+      group.key === "price" ||
+      group.key === "metalColor" ||
+      group.key === "diamondShape" ||
+      selectedCount > 0;
 
     return (
-      <details className={styles.filterAccordion} key={group.key} open={shouldOpen}>
+      <details className={styles.filterAccordion} key={group.key} open={defaultOpen}>
         <summary className={styles.filterAccordionSummary}>
-          <span>
+          <span className={styles.filterSummaryLabel}>
             {group.title}
-            {selectedCount > 0 && <span className={styles.filterGroupCount}> ({selectedCount})</span>}
+            {selectedCount > 0 && !isPrice && (
+              <span className={styles.filterGroupCount}> ({selectedCount})</span>
+            )}
+            {isPrice && priceModified && (
+              <span className={styles.filterGroupCount}> (1)</span>
+            )}
           </span>
+          <span className={styles.filterAccordionIcon} aria-hidden="true" />
         </summary>
         <div className={styles.filterAccordionBody}>
-          {selectedCount > 0 && (
-            <button
-              type="button"
-              className={styles.filterGroupClear}
-              onClick={() => onClearGroup(group.key)}
-            >
-              Clear {group.title}
-            </button>
+          {isPrice ? (
+            <>
+              {priceModified && (
+                <button
+                  type="button"
+                  className={styles.filterGroupClear}
+                  onClick={() => onPriceRangeChange(priceBounds)}
+                >
+                  Reset Price
+                </button>
+              )}
+              <PriceRangeSlider
+                bounds={priceBounds}
+                value={priceRange}
+                onChange={onPriceRangeChange}
+              />
+            </>
+          ) : (
+            <>
+              {selectedCount > 0 && (
+                <button
+                  type="button"
+                  className={styles.filterGroupClear}
+                  onClick={() => onClearGroup(group.key)}
+                >
+                  Clear {group.title}
+                </button>
+              )}
+
+              {group.displayStyle === "shape-grid" || group.displayStyle === "gemstone-grid" ? (
+                <fieldset className={styles.filterVisualGrid}>
+                  <legend className="sr-only">{group.title}</legend>
+                  {group.options.map((opt) => {
+                    const checked = selectedValues.includes(opt.value);
+                    const count = countProductsForOption(scopedProducts, group, opt.value, { isCurated });
+                    return (
+                      <label
+                        className={`${styles.filterVisualTile} ${checked ? styles.filterVisualTileActive : ""}`}
+                        key={opt.value}
+                      >
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          value={opt.value}
+                          checked={checked}
+                          onChange={() => onAttributeToggle(group.key, opt.value)}
+                        />
+                        <span className={styles.filterVisualIcon}>
+                          {group.displayStyle === "shape-grid" ? (
+                            <DiamondShapeIcon shape={opt.value} />
+                          ) : (
+                            <GemstoneIcon gem={opt.value} />
+                          )}
+                        </span>
+                        <span className={styles.filterVisualName}>{opt.label}</span>
+                        <span className={styles.filterVisualCount}>{count}</span>
+                      </label>
+                    );
+                  })}
+                </fieldset>
+              ) : group.displayStyle === "pill-grid" ? (
+                <fieldset className={styles.filterPillGrid}>
+                  <legend className="sr-only">{group.title}</legend>
+                  {group.options.map((opt) => {
+                    const checked = selectedValues.includes(opt.value);
+                    const count = countProductsForOption(scopedProducts, group, opt.value, { isCurated });
+                    return (
+                      <label
+                        className={`${styles.filterPillOption} ${checked ? styles.filterPillOptionActive : ""}`}
+                        key={opt.value}
+                      >
+                        <input
+                          type="checkbox"
+                          className="sr-only"
+                          value={opt.value}
+                          checked={checked}
+                          onChange={() => onAttributeToggle(group.key, opt.value)}
+                        />
+                        <span>{opt.label}</span>
+                        <span className={styles.filterPillCount}>{count}</span>
+                      </label>
+                    );
+                  })}
+                </fieldset>
+              ) : (
+                <fieldset className={styles.filterAccordionFields}>
+                  <legend className="sr-only">{group.title}</legend>
+                  {group.options.map((opt) => {
+                    const checked = selectedValues.includes(opt.value);
+                    const count = countProductsForOption(scopedProducts, group, opt.value, { isCurated });
+                    return (
+                      <label className={styles.filterOption} key={opt.value}>
+                        <input
+                          type="checkbox"
+                          value={opt.value}
+                          checked={checked}
+                          onChange={() => onAttributeToggle(group.key, opt.value)}
+                        />
+                        {group.displayStyle === "swatch-list" && opt.swatch && (
+                          <span
+                            className={styles.filterSwatchDot}
+                            style={{ backgroundColor: opt.swatch }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className={styles.filterOptionLabel}>{opt.label}</span>
+                        <span className={styles.filterOptionCount}>{count}</span>
+                      </label>
+                    );
+                  })}
+                </fieldset>
+              )}
+            </>
           )}
-          <fieldset className={styles.filterAccordionFields}>
-            <legend className="sr-only">{group.title}</legend>
-            {group.options.map((opt) => {
-              const checked = selectedValues.includes(opt.value);
-              const count = scopedProducts.length > 0
-                ? countProductsForOption(scopedProducts, group, opt.value)
-                : undefined;
-              return (
-                <label className={styles.filterOption} key={opt.value}>
-                  <input
-                    type="checkbox"
-                    value={opt.value}
-                    checked={checked}
-                    onChange={() => onAttributeToggle(group.key, opt.value, "checkbox")}
-                  />
-                  <span className={styles.filterOptionLabel}>{opt.label}</span>
-                  {count !== undefined && (
-                    <span className={styles.filterOptionCount}>{count}</span>
-                  )}
-                </label>
-              );
-            })}
-          </fieldset>
         </div>
       </details>
     );
   };
 
-  const applyLabel =
-    typeof matchingCount === "number"
-      ? `Show ${matchingCount} ${matchingCount === 1 ? resultNoun.replace(/s$/, "") : resultNoun}`
-      : "Apply filters";
+  const applyLabel = `Show ${matchingCount} ${matchingCount === 1 ? resultNoun.replace(/s$/, "") : resultNoun}`;
 
   return (
     <div
@@ -177,7 +256,9 @@ export function CollectionFilterDrawer({
         <header className={styles.filterHeader}>
           <div>
             <p className={styles.filterEyebrow}>
-              {category !== "All" ? `${collectionName} · ${category}` : `${collectionName} Collection`}
+              {activeCategoryLabel && activeCategoryLabel !== "All"
+                ? `${collectionName} · ${activeCategoryLabel}`
+                : `${collectionName} Collection`}
             </p>
             <h2 id="collection-filter-title">Filters</h2>
           </div>
@@ -189,102 +270,11 @@ export function CollectionFilterDrawer({
         </header>
 
         <div className={styles.filterBody}>
-          {!isSubcategoryPage && (
-            <details className={styles.filterAccordion} open>
-              <summary className={styles.filterAccordionSummary}>
-                <span>Sub Category</span>
-              </summary>
-              <div className={styles.filterAccordionBody}>
-                <fieldset className={styles.filterAccordionFields}>
-                  <legend className="sr-only">Sub Category</legend>
-                  {categories.map((item) => (
-                    <label className={styles.filterOption} key={item}>
-                      <input
-                        type="radio"
-                        name="collection-category"
-                        value={item}
-                        checked={category === item}
-                        onChange={() => onCategoryChange(item)}
-                      />
-                      <span className={styles.filterOptionLabel}>{item}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              </div>
-            </details>
-          )}
-
-          {useDynamicGroups ? (
-            <>
-              {subcategoryGroups.length > 0 && (
-                <>
-                  <p className={styles.filterSectionLabel}>{category} Filters</p>
-                  {subcategoryGroups.map((group) => renderDynamicGroup(group, true))}
-                </>
-              )}
-              {parentGroups.length > 0 && (
-                <>
-                  {subcategoryGroups.length > 0 && (
-                    <p className={styles.filterSectionLabel}>{collectionName} Filters</p>
-                  )}
-                  {parentGroups.map((group, idx) =>
-                    renderDynamicGroup(group, subcategoryGroups.length === 0 && idx < 2),
-                  )}
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              {priceFilters.length > 0 && (
-                <fieldset className={styles.filterGroup}>
-                  <legend>Price</legend>
-                  {priceFilters.map((item) => (
-                    <label className={styles.filterOption} key={item.value}>
-                      <input
-                        type="radio"
-                        name="collection-price"
-                        value={item.value}
-                        checked={priceFilter === item.value}
-                        onChange={() => onPriceChange(item.value)}
-                      />
-                      <span className={styles.filterOptionLabel}>{item.label}</span>
-                    </label>
-                  ))}
-                </fieldset>
-              )}
-
-              {attributeGroups.map((group) => {
-                const inputType = group.inputType ?? "checkbox";
-                const fieldName = inputType === "radio" ? `collection-attr-${group.key}` : undefined;
-                const selectedValues = selectedAttributes[group.key] ?? [];
-                return (
-                  <fieldset className={styles.filterGroup} key={group.key}>
-                    <legend>{group.title}</legend>
-                    {group.options.map((item) => (
-                      <label className={styles.filterOption} key={item}>
-                        <input
-                          type={inputType}
-                          name={fieldName}
-                          value={item}
-                          checked={selectedValues.includes(item)}
-                          onChange={() => onAttributeToggle(group.key, item, inputType)}
-                        />
-                        <span className={styles.filterOptionLabel}>{item}</span>
-                      </label>
-                    ))}
-                  </fieldset>
-                );
-              })}
-            </>
-          )}
+          {resolvedFilterGroups.map(renderGroup)}
         </div>
 
         <footer className={styles.filterFooter}>
-          <button
-            className={styles.filterReset}
-            type="button"
-            onClick={onReset}
-          >
+          <button className={styles.filterReset} type="button" onClick={onReset}>
             Reset
           </button>
           <button className={styles.filterApply} type="button" onClick={onApply}>

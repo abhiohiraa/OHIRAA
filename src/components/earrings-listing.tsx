@@ -1,13 +1,20 @@
 "use client";
 
 import { earringCatalog } from "@/lib/collection-catalogs";
+import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
 export { earringCatalog };
 
 const categories = ["All", "Stud Earrings", "Hoops & Huggies Earrings", "Drop & Dangle Earrings", "Cocktail & Statement Earrings"];
 
-export function EarringsListing({ initialCategory }: { initialCategory?: string }) {
+export function EarringsListing({
+  initialCategory,
+  seo,
+}: {
+  initialCategory?: string;
+  seo?: PublicCollectionSeoPayload | null;
+}) {
   return (
     <CollectionListing
       collectionSlug="earrings"
@@ -44,6 +51,7 @@ export function EarringsListing({ initialCategory }: { initialCategory?: string 
         },
       ]}
       initialCategory={initialCategory}
+      seo={seo}
     />
   );
 }

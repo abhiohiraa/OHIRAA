@@ -1,13 +1,20 @@
 "use client";
 
 import { ringCatalog } from "@/lib/collection-catalogs";
+import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
 export { ringCatalog };
 
 const categories = ["All", "Solitaire Rings", "Eternity Bands", "Fashion Rings", "Toi Et Moi Rings", "Cocktail Rings"];
 
-export function RingsListing({ initialCategory }: { initialCategory?: string }) {
+export function RingsListing({
+  initialCategory,
+  seo,
+}: {
+  initialCategory?: string;
+  seo?: PublicCollectionSeoPayload | null;
+}) {
   return (
     <CollectionListing
       collectionSlug="rings"
@@ -44,6 +51,7 @@ export function RingsListing({ initialCategory }: { initialCategory?: string }) 
         },
       ]}
       initialCategory={initialCategory}
+      seo={seo}
     />
   );
 }

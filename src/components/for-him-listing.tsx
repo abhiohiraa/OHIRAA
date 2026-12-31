@@ -1,11 +1,10 @@
 "use client";
 
-import { forHimCatalog, sharedCollectionAttributeGroups } from "@/lib/collection-catalogs";
+import { forHimCatalog } from "@/lib/collection-catalogs";
+import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
 export { forHimCatalog };
-
-const forHimAttributeGroups = sharedCollectionAttributeGroups.filter((group) => group.key !== "gender");
 
 const categories = [
   "All",
@@ -18,14 +17,13 @@ const categories = [
   "Shirt Studs & Pins",
 ];
 
-const priceFilters = [
-  { label: "All Prices", value: "all" },
-  { label: "Under $650", value: "under-650", max: 649.99 },
-  { label: "$650 – $1,000", value: "650-1000", min: 650, max: 1000 },
-  { label: "Above $1,000", value: "above-1000", min: 1000.01 },
-];
-
-export function ForHimListing({ initialCategory }: { initialCategory?: string }) {
+export function ForHimListing({
+  initialCategory,
+  seo,
+}: {
+  initialCategory?: string;
+  seo?: PublicCollectionSeoPayload | null;
+}) {
   return (
     <CollectionListing
       collectionSlug="for-him"
@@ -40,8 +38,6 @@ export function ForHimListing({ initialCategory }: { initialCategory?: string })
         imageAlt: "Men's 18K yellow gold and black onyx interlocking link bracelet resting on warm champagne satin",
       }}
       categories={categories}
-      priceFilters={priceFilters}
-      attributeGroups={forHimAttributeGroups}
       products={forHimCatalog}
       searchPlaceholder="Search men's jewellery..."
       emptyNoun="pieces"
@@ -56,6 +52,7 @@ export function ForHimListing({ initialCategory }: { initialCategory?: string })
         },
       ]}
       initialCategory={initialCategory}
+      seo={seo}
     />
   );
 }

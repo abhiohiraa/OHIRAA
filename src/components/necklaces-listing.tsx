@@ -1,6 +1,7 @@
 "use client";
 
 import { necklaceCatalog } from "@/lib/collection-catalogs";
+import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
 export { necklaceCatalog };
@@ -17,7 +18,13 @@ const categories = [
   "Mangalsutra",
 ];
 
-export function NecklacesListing({ initialCategory }: { initialCategory?: string }) {
+export function NecklacesListing({
+  initialCategory,
+  seo,
+}: {
+  initialCategory?: string;
+  seo?: PublicCollectionSeoPayload | null;
+}) {
   return (
     <CollectionListing
       collectionSlug="necklaces"
@@ -54,6 +61,7 @@ export function NecklacesListing({ initialCategory }: { initialCategory?: string
         },
       ]}
       initialCategory={initialCategory}
+      seo={seo}
     />
   );
 }

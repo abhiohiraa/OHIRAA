@@ -1,5 +1,6 @@
 import { CollectionListing } from "@/components/collection-listing";
 import { findExactProductBySlug, type CollectionProduct } from "@/lib/collection-catalogs";
+import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 
 export const discountedCategories = [
   "All",
@@ -38,7 +39,13 @@ const discountedProducts: CollectionProduct[] = discountedOffers.flatMap(
   },
 );
 
-export function OldCutDiscountedListing({ category = "All" }: { category?: string }) {
+export function OldCutDiscountedListing({
+  category = "All",
+  seo,
+}: {
+  category?: string;
+  seo?: PublicCollectionSeoPayload | null;
+}) {
   return (
     <CollectionListing
       collectionSlug="rings"
@@ -46,6 +53,7 @@ export function OldCutDiscountedListing({ category = "All" }: { category?: strin
       wishlistPrefix="special-offers"
       curatedPath="/antique-old-cut-jewelry"
       initialCategory={category}
+      seo={seo}
       hero={{
         eyebrow: "OHIRAA · EXCLUSIVE DISCOUNTS",
         title: "Exclusive Offers & Discounts",

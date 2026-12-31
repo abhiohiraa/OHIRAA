@@ -9,10 +9,17 @@ import { ForHimListing } from "@/components/for-him-listing";
 import { NecklacesListing } from "@/components/necklaces-listing";
 import { RingsListing } from "@/components/rings-listing";
 import {
+  collectionCatalogs,
   collectionLabels,
   collectionMetadata,
   type CollectionSlug,
 } from "@/lib/collection-catalogs";
+import {
+  buildCollectionPageJsonLd,
+  getPublicCollectionSeo,
+  mergeCollectionMetadata,
+} from "@/lib/collection-seo/server";
+import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import {
   buildBreadcrumbJsonLd,
   buildQueryString,
@@ -40,8 +47,9 @@ export async function generateMetadata({
   const { slug } = await params;
   if (isCollectionSlug(slug)) {
     const meta = collectionMetadata[slug];
-    const canonical = getCanonicalUrl(getCategoryHref(slug));
-    return {
+    const path = getCategoryHref(slug);
+    const canonical = getCanonicalUrl(path);
+    const baseMeta: Metadata = {
       title: meta.title,
       description: meta.description,
       alternates: { canonical },
@@ -52,6 +60,8 @@ export async function generateMetadata({
         type: "website",
       },
     };
+    const seo = await getPublicCollectionSeo(path);
+    return mergeCollectionMetadata(baseMeta, seo, path);
   }
   if (legacyPlaceholderSlugs.has(slug)) {
     const title = slug
@@ -66,18 +76,18 @@ export async function generateMetadata({
   return { title: "Page not found | OHIRAA" };
 }
 
-function renderCollectionListing(slug: CollectionSlug) {
+function renderCollectionListing(slug: CollectionSlug, seo: PublicCollectionSeoPayload | null) {
   switch (slug) {
     case "rings":
-      return <RingsListing />;
+      return <RingsListing seo={seo} />;
     case "necklaces":
-      return <NecklacesListing />;
+      return <NecklacesListing seo={seo} />;
     case "bracelets":
-      return <BraceletsListing />;
+      return <BraceletsListing seo={seo} />;
     case "earrings":
-      return <EarringsListing />;
+      return <EarringsListing seo={seo} />;
     case "for-him":
-      return <ForHimListing />;
+      return <ForHimListing seo={seo} />;
   }
 }
 
@@ -106,10 +116,18 @@ export default async function CollectionPage({
       notFound();
     }
 
+    const path = getCategoryHref(slug);
+    const seo = await getPublicCollectionSeo(path);
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: collectionLabels[slug], path: getCategoryHref(slug) },
+      { name: collectionLabels[slug], path },
     ]);
+    const collectionJsonLd = buildCollectionPageJsonLd({
+      name: seo?.seoTitle || collectionLabels[slug],
+      path,
+      description: seo?.metaDescription || seo?.shortDescription || collectionMetadata[slug].description,
+      itemCount: collectionCatalogs[slug].length,
+    });
 
     return (
       <>
@@ -117,8 +135,12 @@ export default async function CollectionPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+        />
         <Header />
-        {renderCollectionListing(slug)}
+        {renderCollectionListing(slug, seo)}
         <Footer />
       </>
     );

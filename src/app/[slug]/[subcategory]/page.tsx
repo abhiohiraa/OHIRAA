@@ -6,7 +6,12 @@ import { EarringsListing } from "@/components/earrings-listing";
 import { ForHimListing } from "@/components/for-him-listing";
 import { NecklacesListing } from "@/components/necklaces-listing";
 import { RingsListing } from "@/components/rings-listing";
-import { collectionLabels, type CollectionSlug } from "@/lib/collection-catalogs";
+import { collectionCatalogs, collectionLabels, type CollectionSlug } from "@/lib/collection-catalogs";
+import {
+  buildCollectionPageJsonLd,
+  getPublicCollectionSeo,
+  mergeCollectionMetadata,
+} from "@/lib/collection-seo/server";
 import {
   buildBreadcrumbJsonLd,
   COLLECTION_SLUGS,
@@ -46,11 +51,12 @@ export async function generateMetadata({
   if (!route) return { title: "Collection not found | OHIRAA" };
 
   const parentLabel = collectionLabels[route.collection];
+  const path = getSubcategoryHref(route.collection, route.subcategory);
   const title = `${route.label} | ${parentLabel} | OHIRAA`;
   const description = `Explore OHIRAA ${route.label.toLowerCase()} in our ${parentLabel.toLowerCase()} collection — crafted in fine gold and conflict-free diamonds.`;
-  const canonical = getCanonicalUrl(getSubcategoryHref(route.collection, route.subcategory));
+  const canonical = getCanonicalUrl(path);
 
-  return {
+  const baseMeta: Metadata = {
     title,
     description,
     alternates: { canonical },
@@ -61,6 +67,8 @@ export async function generateMetadata({
       type: "website",
     },
   };
+  const seo = await getPublicCollectionSeo(path);
+  return mergeCollectionMetadata(baseMeta, seo, path);
 }
 
 export default async function SubcategoryPage({
@@ -83,13 +91,24 @@ export default async function SubcategoryPage({
     notFound();
   }
 
+  const path = getSubcategoryHref(route.collection, route.subcategory);
+  const seo = await getPublicCollectionSeo(path);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: collectionLabels[route.collection], path: getCategoryHref(route.collection) },
-    { name: route.label, path: getSubcategoryHref(route.collection, route.subcategory) },
+    { name: route.label, path },
   ]);
+  const itemCount = collectionCatalogs[route.collection].filter(
+    (p) => p.category === route.label,
+  ).length;
+  const collectionJsonLd = buildCollectionPageJsonLd({
+    name: seo?.seoTitle || route.label,
+    path,
+    description: seo?.metaDescription || seo?.shortDescription || undefined,
+    itemCount,
+  });
 
-  const listingProps = { initialCategory: route.subcategory };
+  const listingProps = { initialCategory: route.subcategory, seo };
   let listing;
   switch (route.collection) {
     case "rings":
@@ -114,6 +133,10 @@ export default async function SubcategoryPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
       />
       <Header />
       {listing}

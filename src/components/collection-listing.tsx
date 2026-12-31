@@ -1,35 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type {
-  CollectionAttributeGroup,
   CollectionPosterConfig,
-  CollectionPriceFilter,
   CollectionProduct,
   CollectionSlug,
 } from "@/lib/collection-catalogs";
-import { resolveCategoryFromParam, sharedCollectionAttributeGroups, slugifyCategory } from "@/lib/collection-catalogs";
+import { resolveCategoryFromParam, slugifyCategory } from "@/lib/collection-catalogs";
 import {
+  computePriceBounds,
   countActiveFilterSelections,
-  isCoreFilterCategory,
+  formatCurrencyExact,
+  isPriceRangeActive,
   parseFilterSearchParams,
   productMatchesAllFilters,
-  resolveFiltersForRoute,
+  resolveFiltersForCollection,
+  type PriceRangeValue,
 } from "@/lib/filter-config";
 import {
   getCategoryHref,
   getCategoryOrSubcategoryHref,
   getProductHref,
   getSubcategoryLabel,
-  resolveSubcategorySlug,
 } from "@/lib/subcategory-routes";
 import { CollectionFilterDrawer } from "./collection-filter-drawer";
 import { CollectionGridPoster, CollectionHeroPoster } from "./collection-hero-poster";
+import { CollectionSeoContent } from "./collection-seo-content";
 import { PolicySummarySection } from "./policy-summary-section";
 import { StorefrontProductCard } from "./storefront-product-card";
 import { ThemedSelect, type SelectOption } from "./themed-select";
+import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import styles from "./product-pages.module.css";
 
 const sortOptions: SelectOption[] = [
@@ -52,8 +53,6 @@ export type CollectionListingProps = {
     imageAlt: string;
   };
   categories: string[];
-  priceFilters?: CollectionPriceFilter[];
-  attributeGroups?: CollectionAttributeGroup[];
   products: CollectionProduct[];
   searchPlaceholder: string;
   emptyNoun: string;
@@ -61,20 +60,19 @@ export type CollectionListingProps = {
   initialCategory?: string;
   curatedPath?: string;
   customHero?: ReactNode;
+  seo?: PublicCollectionSeoPayload | null;
 };
 
-function matchesPriceFilter(price: number, selectedValue: string, filters: CollectionPriceFilter[]) {
-  if (selectedValue === "all") return true;
-  const active = filters.find((item) => item.value === selectedValue);
-  if (!active) return true;
-  if (active.min !== undefined && price < active.min) return false;
-  if (active.max !== undefined && price > active.max) return false;
-  return true;
-}
-
-function productMatchesCategory(product: CollectionProduct, collectionSlug: CollectionSlug, targetCategory: string, curatedPath?: string) {
+function productMatchesCategory(
+  product: CollectionProduct,
+  collectionSlug: CollectionSlug,
+  targetCategory: string,
+  curatedPath?: string,
+) {
   if (targetCategory === "All") return true;
-  if (curatedPath) return (product.primaryCategory ?? product.collectionSlug) === slugifyCategory(targetCategory);
+  if (curatedPath) {
+    return (product.primaryCategory ?? product.collectionSlug) === slugifyCategory(targetCategory);
+  }
   if (product.category === targetCategory) return true;
   return Boolean(
     product.additionalCategories?.some(
@@ -127,8 +125,6 @@ export function CollectionListing({
   wishlistPrefix,
   hero,
   categories,
-  priceFilters = [],
-  attributeGroups = sharedCollectionAttributeGroups,
   products,
   searchPlaceholder,
   emptyNoun,
@@ -136,23 +132,32 @@ export function CollectionListing({
   initialCategory,
   curatedPath,
   customHero,
+  seo,
 }: CollectionListingProps) {
-  const router = useRouter();
-  const useDynamicFilters = isCoreFilterCategory(collectionSlug);
+  const isCurated = Boolean(curatedPath);
 
   const category = useMemo(
     () => resolveCategoryFromParam(categories, initialCategory),
     [categories, initialCategory],
   );
-  const activeSubcategorySlug = useMemo(
-    () => (curatedPath || category === "All" ? undefined : resolveSubcategorySlug(collectionSlug, category)),
-    [curatedPath, collectionSlug, category],
+  const isSubcategoryPage = category !== "All";
+
+  const scopedProducts = useMemo(
+    () => products.filter((product) => productMatchesCategory(product, collectionSlug, category, curatedPath)),
+    [products, collectionSlug, category, curatedPath],
   );
 
-  // Dynamically resolve inherited parent + subcategory-specific filters for active route
+  const priceBounds = useMemo(() => computePriceBounds(scopedProducts), [scopedProducts]);
+
+  // Exact shortlisted filter groups from Filter Attribute final.xlsx
   const resolvedFilterGroups = useMemo(
-    () => (useDynamicFilters ? resolveFiltersForRoute(collectionSlug, activeSubcategorySlug) : []),
-    [useDynamicFilters, collectionSlug, activeSubcategorySlug],
+    () =>
+      resolveFiltersForCollection(collectionSlug, {
+        isCurated,
+        isSubcategoryPage,
+        fallbackCategories: categories,
+      }),
+    [collectionSlug, isCurated, isSubcategoryPage, categories],
   );
 
   const locationSearch = useSyncExternalStore(
@@ -161,125 +166,85 @@ export function CollectionListing({
     getServerLocationSearchSnapshot,
   );
 
-  const { search, sort, priceFilter, selectedAttributes } = useMemo(() => {
+  const { search, sort, selectedAttributes, priceRange } = useMemo(() => {
     const params = new URLSearchParams(locationSearch);
     const urlSort = normalizeSortValue(params.get("sort"));
     const urlQuery = params.get("q") ?? "";
+    const parsed = parseFilterSearchParams(locationSearch, resolvedFilterGroups, priceBounds);
+    return {
+      search: urlQuery,
+      sort: urlSort,
+      selectedAttributes: parsed.selectedAttributes,
+      priceRange: parsed.priceRange,
+    };
+  }, [locationSearch, resolvedFilterGroups, priceBounds]);
 
-    if (useDynamicFilters) {
-      const parsedDynamic = parseFilterSearchParams(locationSearch, resolvedFilterGroups);
-      return {
-        search: urlQuery,
-        sort: urlSort,
-        priceFilter: "all",
-        selectedAttributes: parsedDynamic,
-      };
-    }
-
-    const urlPrice = params.get("price");
-    const validPrice = urlPrice && priceFilters.some((item) => item.value === urlPrice) ? urlPrice : "all";
-    const parsedLegacy: Record<string, string[]> = {};
-    for (const group of attributeGroups) {
-      const raw = params.get(group.key);
-      if (!raw) continue;
-      const values = raw
-        .split(",")
-        .map((v) => v.trim())
-        .filter((v) => group.options.includes(v));
-      if (values.length > 0) parsedLegacy[group.key] = values;
-    }
-    return { search: urlQuery, sort: urlSort, priceFilter: validPrice, selectedAttributes: parsedLegacy };
-  }, [locationSearch, useDynamicFilters, resolvedFilterGroups, priceFilters, attributeGroups]);
+  const activePriceRange = priceRange ?? priceBounds;
 
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [draftCategory, setDraftCategory] = useState(category);
-  const [draftPriceFilter, setDraftPriceFilter] = useState(priceFilter);
   const [draftAttributes, setDraftAttributes] = useState<Record<string, string[]>>(selectedAttributes);
-
-  // Dynamically resolve groups inside the drawer when user switches Draft Category
-  const draftSubcategorySlug = useMemo(
-    () => (curatedPath || draftCategory === "All" ? undefined : resolveSubcategorySlug(collectionSlug, draftCategory)),
-    [curatedPath, collectionSlug, draftCategory],
-  );
-  const draftResolvedGroups = useMemo(
-    () => (useDynamicFilters ? resolveFiltersForRoute(collectionSlug, draftSubcategorySlug) : []),
-    [useDynamicFilters, collectionSlug, draftSubcategorySlug],
-  );
+  const [draftPriceRange, setDraftPriceRange] = useState<PriceRangeValue>(activePriceRange);
 
   const buildFilterQuery = useCallback(
     (
       nextSort: string,
-      nextPrice: string,
       nextSearch: string,
       nextAttributes: Record<string, string[]>,
-      targetGroups: { key: string; options: { value: string }[] }[],
+      nextPriceRange: PriceRangeValue | null,
     ) => {
       const params = new URLSearchParams();
 
       const sortParam = toUrlSortValue(nextSort);
       if (sortParam) params.set("sort", sortParam);
-
-      if (!useDynamicFilters && nextPrice && nextPrice !== "all") {
-        params.set("price", nextPrice);
-      }
-
       if (nextSearch.trim().length > 0) params.set("q", nextSearch);
 
-      for (const group of targetGroups) {
+      for (const group of resolvedFilterGroups) {
+        if (group.dataType === "price_range") continue;
         const valid = new Set(group.options.map((o) => o.value));
         const vals = (nextAttributes[group.key] ?? []).filter((v) => valid.has(v));
         if (vals.length > 0) params.set(group.key, vals.join(","));
       }
 
+      if (isPriceRangeActive(nextPriceRange, priceBounds) && nextPriceRange) {
+        if (nextPriceRange.min > priceBounds.min) params.set("minPrice", String(nextPriceRange.min));
+        if (nextPriceRange.max < priceBounds.max) params.set("maxPrice", String(nextPriceRange.max));
+      }
+
       const qs = params.toString();
       return qs ? `?${qs}` : "";
     },
-    [useDynamicFilters],
-  );
-
-  const activeGroupTargets = useMemo(
-    () =>
-      useDynamicFilters
-        ? resolvedFilterGroups.map((g) => ({ key: g.key, options: g.options }))
-        : attributeGroups.map((g) => ({ key: g.key, options: g.options.map((v) => ({ value: v })) })),
-    [useDynamicFilters, resolvedFilterGroups, attributeGroups],
+    [resolvedFilterGroups, priceBounds],
   );
 
   const syncQueryInUrl = useCallback(
     (
       nextSort: string,
-      nextPrice: string,
       nextSearch: string,
       nextAttributes: Record<string, string[]>,
+      nextPriceRange: PriceRangeValue | null,
     ) => {
-      const qs = buildFilterQuery(nextSort, nextPrice, nextSearch, nextAttributes, activeGroupTargets);
+      const qs = buildFilterQuery(nextSort, nextSearch, nextAttributes, nextPriceRange);
       const nextUrl = `${window.location.pathname}${qs}`;
       window.history.replaceState(null, "", nextUrl);
       window.dispatchEvent(new Event(URL_QUERY_CHANGE_EVENT));
     },
-    [buildFilterQuery, activeGroupTargets],
+    [buildFilterQuery],
   );
 
-  const handleAttributeToggle = useCallback(
-    (groupKey: string, value: string, inputType: "checkbox" | "radio") => {
-      setDraftAttributes((current) => {
-        const existing = current[groupKey] ?? [];
-        if (inputType === "radio") {
-          return { ...current, [groupKey]: [value] };
-        }
-        const nextValues = existing.includes(value)
-          ? existing.filter((item) => item !== value)
-          : [...existing, value];
-        if (nextValues.length === 0) {
-          const copy = { ...current };
-          delete copy[groupKey];
-          return copy;
-        }
-        return { ...current, [groupKey]: nextValues };
-      });
-    },
-    [],
-  );
+  const handleAttributeToggle = useCallback((groupKey: string, value: string) => {
+    setDraftAttributes((current) => {
+      const existing = current[groupKey] ?? [];
+      const nextValues = existing.includes(value)
+        ? existing.filter((item) => item !== value)
+        : [...existing, value];
+      if (nextValues.length === 0) {
+        const copy = { ...current };
+        delete copy[groupKey];
+        return copy;
+      }
+      return { ...current, [groupKey]: nextValues };
+    });
+  }, []);
 
   const handleClearDraftGroup = useCallback((groupKey: string) => {
     setDraftAttributes((current) => {
@@ -289,141 +254,86 @@ export function CollectionListing({
     });
   }, []);
 
-  const handleDraftCategoryChange = useCallback(
-    (nextCat: string) => {
-      setDraftCategory(nextCat);
-      if (useDynamicFilters) {
-        // Drop incompatible filter selections when changing draft subcategory
-        const nextSub = nextCat === "All" ? undefined : resolveSubcategorySlug(collectionSlug, nextCat);
-        const nextGroups = resolveFiltersForRoute(collectionSlug, nextSub);
-        setDraftAttributes((current) => {
-          const sanitized: Record<string, string[]> = {};
-          for (const g of nextGroups) {
-            const vals = current[g.key];
-            if (!vals || vals.length === 0) continue;
-            const validSet = new Set(g.options.map((o) => o.value));
-            const kept = vals.filter((v) => validSet.has(v));
-            if (kept.length > 0) sanitized[g.key] = kept;
-          }
-          return sanitized;
-        });
-      }
-    },
-    [useDynamicFilters, collectionSlug],
+  const searchScopedProducts = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return scopedProducts;
+    return scopedProducts.filter(
+      (product) =>
+        product.name.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query),
+    );
+  }, [scopedProducts, search]);
+
+  const draftMatchingCount = useMemo(
+    () =>
+      searchScopedProducts.filter((product) =>
+        productMatchesAllFilters(
+          product,
+          resolvedFilterGroups,
+          draftAttributes,
+          draftPriceRange,
+          priceBounds,
+          { isCurated },
+        ),
+      ).length,
+    [searchScopedProducts, resolvedFilterGroups, draftAttributes, draftPriceRange, priceBounds, isCurated],
   );
 
-  // Scoped products for live counts inside the drawer
-  const draftScopedProducts = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return products.filter((product) => {
-      const matchesCat = productMatchesCategory(product, collectionSlug, draftCategory, curatedPath);
-      const matchesSearch = !query || product.name.toLowerCase().includes(query) || product.category.toLowerCase().includes(query);
-      return matchesCat && matchesSearch;
-    });
-  }, [products, collectionSlug, curatedPath, draftCategory, search]);
-
-  const draftMatchingCount = useMemo(() => {
-    if (!useDynamicFilters) return undefined;
-    return draftScopedProducts.filter((product) =>
-      productMatchesAllFilters(product, draftResolvedGroups, draftAttributes),
-    ).length;
-  }, [useDynamicFilters, draftScopedProducts, draftResolvedGroups, draftAttributes]);
-
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const result = products.filter((product) => {
-      const matchesCat = productMatchesCategory(product, collectionSlug, category, curatedPath);
-      const matchesSearch = !query || product.name.toLowerCase().includes(query) || product.category.toLowerCase().includes(query);
-
-      if (useDynamicFilters) {
-        return matchesCat && matchesSearch && productMatchesAllFilters(product, resolvedFilterGroups, selectedAttributes);
-      }
-
-      const matchesPrice = matchesPriceFilter(product.price, priceFilter, priceFilters);
-      const matchesAttributes = attributeGroups.every((group) => {
-        const selectedValues = selectedAttributes[group.key];
-        if (!selectedValues || selectedValues.length === 0) return true;
-        const productValues = product.attributes?.[group.key] ?? [];
-        if (productValues.length === 0) return false;
-        return selectedValues.some((val) =>
-          productValues.some((pv) => pv.toLowerCase() === val.toLowerCase()),
-        );
-      });
-      return matchesCat && matchesSearch && matchesPrice && matchesAttributes;
-    });
+    const result = searchScopedProducts.filter((product) =>
+      productMatchesAllFilters(
+        product,
+        resolvedFilterGroups,
+        selectedAttributes,
+        priceRange,
+        priceBounds,
+        { isCurated },
+      ),
+    );
     if (sort === "price-low") result.sort((a, b) => a.price - b.price);
     if (sort === "price-high") result.sort((a, b) => b.price - a.price);
     if (sort === "name") result.sort((a, b) => a.name.localeCompare(b.name));
     return result;
-  }, [
-    collectionSlug,
-    curatedPath,
-    category,
-    search,
-    sort,
-    useDynamicFilters,
-    resolvedFilterGroups,
-    priceFilter,
-    priceFilters,
-    products,
-    attributeGroups,
-    selectedAttributes,
-  ]);
+  }, [searchScopedProducts, resolvedFilterGroups, selectedAttributes, priceRange, priceBounds, isCurated, sort]);
 
-  const activeFilterCount =
-    countActiveFilterSelections(selectedAttributes) + (!useDynamicFilters && priceFilter !== "all" ? 1 : 0);
+  const activeFilterCount = countActiveFilterSelections(selectedAttributes, priceRange, priceBounds);
 
   const activeChips = useMemo(() => {
-    const chips: { key: string; groupKey: string; groupTitle: string; value: string; label: string; isLegacyPrice?: boolean }[] = [];
-    if (useDynamicFilters) {
-      for (const group of resolvedFilterGroups) {
-        const selected = selectedAttributes[group.key] ?? [];
-        for (const val of selected) {
-          const opt = group.options.find((o) => o.value === val);
-          if (!opt) continue;
+    const chips: { key: string; groupKey: string; groupTitle: string; value: string; label: string; isPrice?: boolean }[] = [];
+    for (const group of resolvedFilterGroups) {
+      if (group.dataType === "price_range") {
+        if (isPriceRangeActive(priceRange, priceBounds) && priceRange) {
           chips.push({
-            key: `${group.key}:${val}`,
-            groupKey: group.key,
-            groupTitle: group.title,
-            value: val,
-            label: opt.label,
-          });
-        }
-      }
-    } else {
-      if (priceFilter !== "all") {
-        const match = priceFilters.find((p) => p.value === priceFilter);
-        if (match) {
-          chips.push({
-            key: `price:${match.value}`,
+            key: "price:range",
             groupKey: "price",
             groupTitle: "Price",
-            value: match.value,
-            label: match.label,
-            isLegacyPrice: true,
+            value: "range",
+            label: `${formatCurrencyExact(priceRange.min)} – ${formatCurrencyExact(priceRange.max)}`,
+            isPrice: true,
           });
         }
+        continue;
       }
-      for (const group of attributeGroups) {
-        const selected = selectedAttributes[group.key] ?? [];
-        for (const val of selected) {
-          chips.push({
-            key: `${group.key}:${val}`,
-            groupKey: group.key,
-            groupTitle: group.title,
-            value: val,
-            label: val,
-          });
-        }
+      const selected = selectedAttributes[group.key] ?? [];
+      for (const val of selected) {
+        const opt = group.options.find((o) => o.value === val);
+        if (!opt) continue;
+        chips.push({
+          key: `${group.key}:${val}`,
+          groupKey: group.key,
+          groupTitle: group.title,
+          value: val,
+          label: opt.label,
+        });
       }
     }
     return chips;
-  }, [useDynamicFilters, resolvedFilterGroups, selectedAttributes, priceFilter, priceFilters, attributeGroups]);
+  }, [resolvedFilterGroups, selectedAttributes, priceRange, priceBounds]);
 
   const handleRemoveChip = useCallback(
     (chip: (typeof activeChips)[number]) => {
-      if (chip.isLegacyPrice) {
-        syncQueryInUrl(sort, "all", search, selectedAttributes);
+      if (chip.isPrice) {
+        syncQueryInUrl(sort, search, selectedAttributes, null);
         return;
       }
       const existing = selectedAttributes[chip.groupKey] ?? [];
@@ -431,13 +341,13 @@ export function CollectionListing({
       const nextAttributes = { ...selectedAttributes };
       if (nextValues.length > 0) nextAttributes[chip.groupKey] = nextValues;
       else delete nextAttributes[chip.groupKey];
-      syncQueryInUrl(sort, priceFilter, search, nextAttributes);
+      syncQueryInUrl(sort, search, nextAttributes, priceRange);
     },
-    [selectedAttributes, sort, priceFilter, search, syncQueryInUrl],
+    [selectedAttributes, sort, search, priceRange, syncQueryInUrl],
   );
 
   const handleClearAll = useCallback(() => {
-    syncQueryInUrl(sort, "all", "", {});
+    syncQueryInUrl(sort, "", {}, null);
   }, [sort, syncQueryInUrl]);
 
   const showFirstPoster =
@@ -498,8 +408,17 @@ export function CollectionListing({
                 {category !== "All" && <><span>›</span><span aria-current="page">{category}</span></>}
               </nav>
             </div>
+            {seo?.shortDescription && (
+              <p className={styles.collectionIntro}>{seo.shortDescription}</p>
+            )}
           </div>
         </>
+      )}
+
+      {customHero && seo?.shortDescription && (
+        <p className={`${styles.collectionIntro} ${styles.collectionIntroCentered}`}>
+          {seo.shortDescription}
+        </p>
       )}
 
       <nav className={styles.categoryPills} aria-label={`Filter ${collectionName.toLowerCase()} by category`}>
@@ -524,9 +443,8 @@ export function CollectionListing({
           aria-expanded={filtersOpen}
           aria-controls="collection-filter-panel"
           onClick={() => {
-            setDraftCategory(category);
-            setDraftPriceFilter(priceFilter);
             setDraftAttributes(selectedAttributes);
+            setDraftPriceRange(activePriceRange);
             setFiltersOpen(true);
           }}
         >
@@ -548,7 +466,7 @@ export function CollectionListing({
           <input
             value={search}
             onChange={(event) => {
-              syncQueryInUrl(sort, priceFilter, event.target.value, selectedAttributes);
+              syncQueryInUrl(sort, event.target.value, selectedAttributes, priceRange);
             }}
             placeholder={searchPlaceholder}
           />
@@ -561,7 +479,7 @@ export function CollectionListing({
             options={curatedPath ? sortOptions.map((option) => option.value === "featured" ? { ...option, label: "Best Selling" } : option) : sortOptions}
             value={sort}
             onChange={(nextSort) => {
-              syncQueryInUrl(nextSort, priceFilter, search, selectedAttributes);
+              syncQueryInUrl(nextSort, search, selectedAttributes, priceRange);
             }}
             variant="inline"
           />
@@ -598,40 +516,25 @@ export function CollectionListing({
       <CollectionFilterDrawer
         open={filtersOpen}
         collectionName={collectionName}
-        categories={categories}
-        priceFilters={useDynamicFilters ? [] : priceFilters.map(({ label, value }) => ({ label, value }))}
-        attributeGroups={useDynamicFilters ? [] : attributeGroups}
-        resolvedFilterGroups={useDynamicFilters ? draftResolvedGroups : undefined}
-        scopedProducts={useDynamicFilters ? draftScopedProducts : undefined}
-        category={draftCategory}
-        priceFilter={draftPriceFilter}
+        activeCategoryLabel={category}
+        resolvedFilterGroups={resolvedFilterGroups}
+        scopedProducts={searchScopedProducts}
+        isCurated={isCurated}
         selectedAttributes={draftAttributes}
+        priceBounds={priceBounds}
+        priceRange={draftPriceRange}
         matchingCount={draftMatchingCount}
         resultNoun={emptyNoun}
-        onCategoryChange={handleDraftCategoryChange}
-        onPriceChange={setDraftPriceFilter}
         onAttributeToggle={handleAttributeToggle}
+        onPriceRangeChange={setDraftPriceRange}
         onClearGroup={handleClearDraftGroup}
         onReset={() => {
-          setDraftCategory(category !== "All" ? category : "All");
-          setDraftPriceFilter("all");
           setDraftAttributes({});
+          setDraftPriceRange(priceBounds);
         }}
         onApply={() => {
           setFiltersOpen(false);
-          const targetGroups = useDynamicFilters
-            ? draftResolvedGroups.map((g) => ({ key: g.key, options: g.options }))
-            : attributeGroups.map((g) => ({ key: g.key, options: g.options.map((v) => ({ value: v })) }));
-          const nextQuery = buildFilterQuery(sort, draftPriceFilter, search, draftAttributes, targetGroups);
-          if (draftCategory !== category) {
-            const targetPath = curatedPath
-              ? (draftCategory === "All" ? curatedPath : `${curatedPath}/${slugifyCategory(draftCategory)}`)
-              : getCategoryOrSubcategoryHref(collectionSlug, draftCategory);
-            router.push(`${targetPath}${nextQuery}`);
-          } else {
-            window.history.replaceState(null, "", `${window.location.pathname}${nextQuery}`);
-            window.dispatchEvent(new Event(URL_QUERY_CHANGE_EVENT));
-          }
+          syncQueryInUrl(sort, search, draftAttributes, draftPriceRange);
         }}
         onClose={() => setFiltersOpen(false)}
       />
@@ -655,6 +558,8 @@ export function CollectionListing({
           </div>
         )}
       </section>
+
+      <CollectionSeoContent seo={seo} />
 
       <PolicySummarySection />
     </main>

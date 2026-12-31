@@ -1,13 +1,20 @@
 "use client";
 
 import { braceletCatalog } from "@/lib/collection-catalogs";
+import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
 export { braceletCatalog };
 
 const categories = ["All", "Tennis Bracelets", "Cuff Bracelet / Bangles", "Chain Bracelets", "Charm Bracelets"];
 
-export function BraceletsListing({ initialCategory }: { initialCategory?: string }) {
+export function BraceletsListing({
+  initialCategory,
+  seo,
+}: {
+  initialCategory?: string;
+  seo?: PublicCollectionSeoPayload | null;
+}) {
   return (
     <CollectionListing
       collectionSlug="bracelets"
@@ -44,6 +51,7 @@ export function BraceletsListing({ initialCategory }: { initialCategory?: string
         },
       ]}
       initialCategory={initialCategory}
+      seo={seo}
     />
   );
 }

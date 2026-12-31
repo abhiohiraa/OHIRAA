@@ -135,6 +135,7 @@ export function CollectionEditor({ id }: { id?: string }) {
       <div className="adm-row-actions"><button className="adm-button" type="submit">Save session preview</button>
         <Link className="adm-secondary-button" href="/admin/collections" onClick={e => { if (dirty && !window.confirm("Discard unsaved preview changes?")) e.preventDefault(); }}>Cancel</Link>
         {initial?.sourcePath && <Link className="adm-secondary-button" href={initial.sourcePath}>View existing storefront</Link>}
+        {initial?.slug && <Link className="adm-secondary-button" href={`/admin/collections/${encodeURIComponent(initial.slug)}/seo`}>Edit Content &amp; SEO</Link>}
       </div>
     </form>
     <AdminConfirmationDialog open={Boolean(confirmType)} title="Change collection type?" onClose={() => setConfirmType(null)} onConfirm={() => {

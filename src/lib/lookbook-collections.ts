@@ -117,3 +117,56 @@ export const lookbookCopy: Record<LookbookSlug, LookbookCollectionCopy> = {
     href: "/lookbook/grace",
   },
 };
+
+export const lookbookProductSlugs: Record<LookbookSlug, readonly string[]> = {
+  bloom: [
+    "marquise-petal-diamond-ring",
+    "bloom-cluster-diamond-ring",
+    "petal-crown-cocktail-ring",
+    "celeste-marquise-trio-ring",
+    "bloom-floral-diamond-necklace",
+    "marquise-petal-diamond-pendant",
+    "fleur-layered-diamond-necklace",
+    "bloom-floral-tennis-bracelet",
+    "bloom-floral-diamond-studs",
+    "diamond-floral-stud-earrings",
+    "marquise-cascade-drop-earrings",
+    "pear-halo-drop-earrings",
+    "bow-drop-earrings",
+    "diamond-huggie-earrings",
+  ],
+  amore: [
+    "toi-et-moi-duo-ring",
+    "emerald-ribbed-statement-ring",
+    "verve-botanical-statement-necklace",
+    "lumiere-lattice-diamond-collar",
+    "solstice-triple-layered-necklace",
+    "noor-halo-diamond-mangalsutra",
+    "gold-huggie-hoop-earrings",
+    "knot-statement-earrings",
+    "twisted-sculptural-gold-hoops",
+  ],
+  grace: [
+    "eternal-solis-ring",
+    "celeste-diamond-eternity-band",
+    "sapphire-deco-cocktail-ring",
+    "aria-diamond-tennis-necklace",
+    "celeste-solitaire-pendant-necklace",
+    "eternal-round-diamond-tennis-bracelet",
+    "serene-twisted-gold-cuff",
+    "sculpted-gold-stack-bangles",
+    "solis-layered-gold-bracelet-trio",
+    "teardrop-drop-earrings",
+    "pearl-halo-stud-earrings",
+  ],
+};
+
+export function getProductLookbookCollections(productSlug: string): string[] {
+  const matches: string[] = [];
+  for (const slug of ["bloom", "grace", "amore"] as const) {
+    if (lookbookProductSlugs[slug].includes(productSlug)) {
+      matches.push(slug.toUpperCase());
+    }
+  }
+  return matches;
+}
