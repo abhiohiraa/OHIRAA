@@ -1,6 +1,6 @@
 "use client";
 
-import { necklaceCatalog } from "@/lib/collection-catalogs";
+import { mergeLiveWithStaticCatalog, necklaceCatalog, type CollectionProduct } from "@/lib/collection-catalogs";
 import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
@@ -21,9 +21,11 @@ const categories = [
 export function NecklacesListing({
   initialCategory,
   seo,
+  liveProducts,
 }: {
   initialCategory?: string;
   seo?: PublicCollectionSeoPayload | null;
+  liveProducts?: CollectionProduct[];
 }) {
   return (
     <CollectionListing
@@ -39,7 +41,7 @@ export function NecklacesListing({
         imageAlt: "18K yellow gold diamond tennis necklace and solitaire pendant draped on deep burgundy velvet",
       }}
       categories={categories}
-      products={necklaceCatalog}
+      products={mergeLiveWithStaticCatalog(liveProducts, necklaceCatalog)}
       searchPlaceholder="Search necklaces..."
       emptyNoun="necklaces"
       posters={[

@@ -7,6 +7,7 @@ import { ForHimListing } from "@/components/for-him-listing";
 import { NecklacesListing } from "@/components/necklaces-listing";
 import { RingsListing } from "@/components/rings-listing";
 import { collectionCatalogs, collectionLabels, type CollectionSlug } from "@/lib/collection-catalogs";
+import { getPublishedCollectionProducts } from "@/lib/storefront-products";
 import {
   buildCollectionPageJsonLd,
   getPublicCollectionSeo,
@@ -92,15 +93,18 @@ export default async function SubcategoryPage({
   }
 
   const path = getSubcategoryHref(route.collection, route.subcategory);
-  const seo = await getPublicCollectionSeo(path);
+  const [seo, liveProducts] = await Promise.all([
+    getPublicCollectionSeo(path),
+    getPublishedCollectionProducts(route.collection),
+  ]);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: collectionLabels[route.collection], path: getCategoryHref(route.collection) },
     { name: route.label, path },
   ]);
-  const itemCount = collectionCatalogs[route.collection].filter(
-    (p) => p.category === route.label,
-  ).length;
+  const itemCount =
+    collectionCatalogs[route.collection].filter((p) => p.category === route.label).length +
+    liveProducts.filter((p) => p.category === route.label).length;
   const collectionJsonLd = buildCollectionPageJsonLd({
     name: seo?.seoTitle || route.label,
     path,
@@ -108,7 +112,7 @@ export default async function SubcategoryPage({
     itemCount,
   });
 
-  const listingProps = { initialCategory: route.subcategory, seo };
+  const listingProps = { initialCategory: route.subcategory, seo, liveProducts };
   let listing;
   switch (route.collection) {
     case "rings":

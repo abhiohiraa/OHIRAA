@@ -1,6 +1,6 @@
 "use client";
 
-import { braceletCatalog } from "@/lib/collection-catalogs";
+import { braceletCatalog, mergeLiveWithStaticCatalog, type CollectionProduct } from "@/lib/collection-catalogs";
 import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
@@ -11,9 +11,11 @@ const categories = ["All", "Tennis Bracelets", "Cuff Bracelet / Bangles", "Chain
 export function BraceletsListing({
   initialCategory,
   seo,
+  liveProducts,
 }: {
   initialCategory?: string;
   seo?: PublicCollectionSeoPayload | null;
+  liveProducts?: CollectionProduct[];
 }) {
   return (
     <CollectionListing
@@ -29,7 +31,7 @@ export function BraceletsListing({
         imageAlt: "18K yellow gold diamond tennis bracelet and twisted open cuff bangle resting on deep burgundy velvet",
       }}
       categories={categories}
-      products={braceletCatalog}
+      products={mergeLiveWithStaticCatalog(liveProducts, braceletCatalog)}
       searchPlaceholder="Search bracelets..."
       emptyNoun="bracelets"
       posters={[

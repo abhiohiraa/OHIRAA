@@ -1,6 +1,6 @@
 "use client";
 
-import { earringCatalog } from "@/lib/collection-catalogs";
+import { earringCatalog, mergeLiveWithStaticCatalog, type CollectionProduct } from "@/lib/collection-catalogs";
 import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
@@ -11,9 +11,11 @@ const categories = ["All", "Stud Earrings", "Hoops & Huggies Earrings", "Drop & 
 export function EarringsListing({
   initialCategory,
   seo,
+  liveProducts,
 }: {
   initialCategory?: string;
   seo?: PublicCollectionSeoPayload | null;
+  liveProducts?: CollectionProduct[];
 }) {
   return (
     <CollectionListing
@@ -29,7 +31,7 @@ export function EarringsListing({
         imageAlt: "18K yellow gold huggie hoops and diamond stud earrings resting on deep burgundy velvet",
       }}
       categories={categories}
-      products={earringCatalog}
+      products={mergeLiveWithStaticCatalog(liveProducts, earringCatalog)}
       searchPlaceholder="Search earrings..."
       emptyNoun="earrings"
       posters={[

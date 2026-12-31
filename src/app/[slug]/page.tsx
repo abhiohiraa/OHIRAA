@@ -12,8 +12,10 @@ import {
   collectionCatalogs,
   collectionLabels,
   collectionMetadata,
+  type CollectionProduct,
   type CollectionSlug,
 } from "@/lib/collection-catalogs";
+import { getPublishedCollectionProducts } from "@/lib/storefront-products";
 import {
   buildCollectionPageJsonLd,
   getPublicCollectionSeo,
@@ -76,18 +78,22 @@ export async function generateMetadata({
   return { title: "Page not found | OHIRAA" };
 }
 
-function renderCollectionListing(slug: CollectionSlug, seo: PublicCollectionSeoPayload | null) {
+function renderCollectionListing(
+  slug: CollectionSlug,
+  seo: PublicCollectionSeoPayload | null,
+  liveProducts: CollectionProduct[],
+) {
   switch (slug) {
     case "rings":
-      return <RingsListing seo={seo} />;
+      return <RingsListing seo={seo} liveProducts={liveProducts} />;
     case "necklaces":
-      return <NecklacesListing seo={seo} />;
+      return <NecklacesListing seo={seo} liveProducts={liveProducts} />;
     case "bracelets":
-      return <BraceletsListing seo={seo} />;
+      return <BraceletsListing seo={seo} liveProducts={liveProducts} />;
     case "earrings":
-      return <EarringsListing seo={seo} />;
+      return <EarringsListing seo={seo} liveProducts={liveProducts} />;
     case "for-him":
-      return <ForHimListing seo={seo} />;
+      return <ForHimListing seo={seo} liveProducts={liveProducts} />;
   }
 }
 
@@ -117,7 +123,10 @@ export default async function CollectionPage({
     }
 
     const path = getCategoryHref(slug);
-    const seo = await getPublicCollectionSeo(path);
+    const [seo, liveProducts] = await Promise.all([
+      getPublicCollectionSeo(path),
+      getPublishedCollectionProducts(slug),
+    ]);
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: collectionLabels[slug], path },
@@ -126,7 +135,7 @@ export default async function CollectionPage({
       name: seo?.seoTitle || collectionLabels[slug],
       path,
       description: seo?.metaDescription || seo?.shortDescription || collectionMetadata[slug].description,
-      itemCount: collectionCatalogs[slug].length,
+      itemCount: collectionCatalogs[slug].length + liveProducts.length,
     });
 
     return (
@@ -140,7 +149,7 @@ export default async function CollectionPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
         />
         <Header />
-        {renderCollectionListing(slug, seo)}
+        {renderCollectionListing(slug, seo, liveProducts)}
         <Footer />
       </>
     );

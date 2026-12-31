@@ -123,6 +123,21 @@ export type CollectionPosterConfig = {
   ctaLabel: string;
 };
 
+export function mergeLiveWithStaticCatalog(
+  liveProducts: CollectionProduct[] | undefined,
+  staticCatalog: CollectionProduct[],
+): CollectionProduct[] {
+  if (!liveProducts || liveProducts.length === 0) return staticCatalog;
+  const seen = new Set<string>();
+  const merged: CollectionProduct[] = [];
+  for (const item of [...liveProducts, ...staticCatalog]) {
+    if (seen.has(item.slug)) continue;
+    seen.add(item.slug);
+    merged.push(item);
+  }
+  return merged;
+}
+
 export function slugifyCategory(value: string) {
   return value.toLowerCase().replaceAll(" ", "-").replaceAll("&", "and");
 }

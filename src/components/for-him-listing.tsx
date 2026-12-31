@@ -1,6 +1,6 @@
 "use client";
 
-import { forHimCatalog } from "@/lib/collection-catalogs";
+import { forHimCatalog, mergeLiveWithStaticCatalog, type CollectionProduct } from "@/lib/collection-catalogs";
 import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
@@ -20,9 +20,11 @@ const categories = [
 export function ForHimListing({
   initialCategory,
   seo,
+  liveProducts,
 }: {
   initialCategory?: string;
   seo?: PublicCollectionSeoPayload | null;
+  liveProducts?: CollectionProduct[];
 }) {
   return (
     <CollectionListing
@@ -38,7 +40,7 @@ export function ForHimListing({
         imageAlt: "Men's 18K yellow gold and black onyx interlocking link bracelet resting on warm champagne satin",
       }}
       categories={categories}
-      products={forHimCatalog}
+      products={mergeLiveWithStaticCatalog(liveProducts, forHimCatalog)}
       searchPlaceholder="Search men's jewellery..."
       emptyNoun="pieces"
       posters={[

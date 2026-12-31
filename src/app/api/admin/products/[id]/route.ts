@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin/auth";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/lib/admin/services/supabase-products";
 
 function revalidateAll(slug?: string) {
+  revalidateTag("storefront-products", { expire: 0 });
   revalidatePath("/");
   revalidatePath("/search");
   revalidatePath("/admin/products");

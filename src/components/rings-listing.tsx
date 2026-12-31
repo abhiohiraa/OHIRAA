@@ -1,6 +1,6 @@
 "use client";
 
-import { ringCatalog } from "@/lib/collection-catalogs";
+import { mergeLiveWithStaticCatalog, ringCatalog, type CollectionProduct } from "@/lib/collection-catalogs";
 import type { PublicCollectionSeoPayload } from "@/lib/collection-seo/types";
 import { CollectionListing } from "./collection-listing";
 
@@ -11,9 +11,11 @@ const categories = ["All", "Solitaire Rings", "Eternity Bands", "Fashion Rings",
 export function RingsListing({
   initialCategory,
   seo,
+  liveProducts,
 }: {
   initialCategory?: string;
   seo?: PublicCollectionSeoPayload | null;
+  liveProducts?: CollectionProduct[];
 }) {
   return (
     <CollectionListing
@@ -29,7 +31,7 @@ export function RingsListing({
         imageAlt: "18K yellow gold solitaire, eternity, and emerald-cut diamond rings arranged on deep burgundy velvet",
       }}
       categories={categories}
-      products={ringCatalog}
+      products={mergeLiveWithStaticCatalog(liveProducts, ringCatalog)}
       searchPlaceholder="Search rings..."
       emptyNoun="rings"
       posters={[

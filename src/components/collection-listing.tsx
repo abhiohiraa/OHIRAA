@@ -365,7 +365,10 @@ export function CollectionListing({
 
   const renderCard = (product: CollectionProduct, index: number) => {
     const href = getProductHref(product.slug);
-    const image = `/assets/${product.image}`;
+    const image =
+      /^https?:\/\//i.test(product.image) || product.image.startsWith("/")
+        ? product.image
+        : `/assets/${product.image}`;
     return (
       <StorefrontProductCard
         key={product.slug}

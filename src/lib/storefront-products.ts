@@ -1,7 +1,9 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { createSupabasePublicClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { sanitizeRichTextHtml } from "@/lib/sanitize-html";
-import type { CollectionSlug } from "@/lib/collection-catalogs";
-import type { JewelleryType, ProductSpecifications } from "@/lib/product-attributes";
+import type { CollectionProduct, CollectionSlug } from "@/lib/collection-catalogs";
+import type { JewelleryType, ProductSpecifications, ProductVariantOptions } from "@/lib/product-attributes";
+import { getSubcategoryLabel } from "@/lib/subcategory-routes";
 
 export type LiveStorefrontVariant = {
   id: string;
@@ -179,4 +181,130 @@ export async function getPublishedProductBySlug(
     seoTitle: data.seo_title || undefined,
     metaDescription: data.meta_description || undefined,
   };
+}
+
+const fetchPublishedProductsCached = unstable_cache(
+  async (): Promise<CollectionProduct[]> => {
+    const supabase = createSupabasePublicClient();
+    if (!supabase) return [];
+
+    const [prodRes, catRes, subRes] = await Promise.all([
+      supabase
+        .from("products")
+        .select(
+          "id, slug, title, price_minor, compare_at_price_minor, primary_category_id, primary_subcategory_id, jewellery_type, specifications, variant_options, status, online_store_published, created_at, product_media(public_url, is_featured, kind, sort_order), product_categories(category_id), product_variants(options, enabled)",
+        )
+        .eq("status", "active")
+        .eq("online_store_published", true)
+        .order("created_at", { ascending: false }),
+      supabase.from("categories").select("id, slug"),
+      supabase.from("subcategories").select("id, slug, name"),
+    ]);
+
+    if (prodRes.error) {
+      if (!isMissingTable(prodRes.error)) {
+        console.error("[storefront-products] Failed to load published products:", prodRes.error.code, prodRes.error.message);
+      }
+      return [];
+    }
+
+    const catSlugById = new Map<string, CollectionSlug>();
+    for (const c of catRes.data ?? []) {
+      catSlugById.set(c.id, c.slug as CollectionSlug);
+    }
+
+    const subById = new Map<string, { slug: string; name: string }>();
+    for (const s of subRes.data ?? []) {
+      subById.set(s.id, { slug: s.slug, name: s.name });
+    }
+
+    return (prodRes.data ?? []).flatMap((row): CollectionProduct[] => {
+      const primaryCatSlug = row.primary_category_id ? catSlugById.get(row.primary_category_id) : undefined;
+      if (!primaryCatSlug) return [];
+
+      const subRow = row.primary_subcategory_id ? subById.get(row.primary_subcategory_id) : undefined;
+      const resolvedLabel =
+        subRow?.slug
+          ? (getSubcategoryLabel(primaryCatSlug, subRow.slug) ?? subRow.name)
+          : (subRow?.name ?? "All");
+
+      const mediaList = Array.isArray(row.product_media) ? [...row.product_media] : [];
+      mediaList.sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+      const featuredImg =
+        mediaList.find((m: any) => m.is_featured && m.kind === "image")?.public_url ??
+        mediaList.find((m: any) => m.kind === "image")?.public_url ??
+        "/assets/megamenu/rings-solitaire.jpg";
+
+      const extraCats = Array.isArray(row.product_categories)
+        ? row.product_categories.flatMap((pc: any) => {
+            const extraSlug = catSlugById.get(pc.category_id);
+            return extraSlug && extraSlug !== primaryCatSlug ? [{ category: extraSlug }] : [];
+          })
+        : [];
+
+      const rawVariants = Array.isArray(row.product_variants) ? row.product_variants : [];
+      const metalColors = new Set<string>();
+      const metalPurities = new Set<string>();
+      const diamondClarities = new Set<string>();
+      for (const v of rawVariants) {
+        if (v.enabled === false || !v.options || typeof v.options !== "object") continue;
+        for (const [k, val] of Object.entries(v.options as Record<string, string>)) {
+          const lk = k.toLowerCase();
+          if (lk.includes("color") && val) metalColors.add(val);
+          if ((lk.includes("purity") || lk.includes("karat")) && val) metalPurities.add(val);
+          if (lk.includes("clarity") && val) diamondClarities.add(val);
+        }
+      }
+
+      const storedVo = (row.variant_options ?? {}) as ProductVariantOptions;
+      const variantOptions: ProductVariantOptions = {
+        ...storedVo,
+        ...(metalColors.size ? { metalColors: [...metalColors] } : {}),
+        ...(metalPurities.size ? { metalPurities: [...metalPurities] } : {}),
+        ...(diamondClarities.size ? { diamondClarities: [...diamondClarities] } : {}),
+      };
+
+      const price = Number(row.price_minor ?? 0) / 100;
+      const compareAt =
+        row.compare_at_price_minor !== null && row.compare_at_price_minor !== undefined
+          ? Number(row.compare_at_price_minor) / 100
+          : undefined;
+
+      return [
+        {
+          slug: row.slug,
+          name: row.title,
+          price,
+          ...(compareAt && compareAt > price ? { compareAtPrice: compareAt } : {}),
+          category: resolvedLabel,
+          image: featuredImg,
+          studio: false,
+          collectionSlug: primaryCatSlug,
+          primaryCategory: primaryCatSlug,
+          primarySubcategory: subRow?.slug,
+          jewelleryType: (row.jewellery_type ?? undefined) as JewelleryType | undefined,
+          additionalCategories: extraCats,
+          specifications: (row.specifications ?? {}) as ProductSpecifications,
+          variantOptions,
+        },
+      ];
+    });
+  },
+  ["public-storefront-products"],
+  {
+    tags: ["storefront-products"],
+    revalidate: 120,
+  },
+);
+
+export async function getPublishedCollectionProducts(
+  collectionSlug: CollectionSlug,
+): Promise<CollectionProduct[]> {
+  const allLive = await fetchPublishedProductsCached();
+  return allLive.filter(
+    (p) =>
+      p.primaryCategory === collectionSlug ||
+      p.collectionSlug === collectionSlug ||
+      Boolean(p.additionalCategories?.some((extra) => extra.category === collectionSlug)),
+  );
 }
