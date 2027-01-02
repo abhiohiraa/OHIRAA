@@ -37,6 +37,8 @@ export function AdminShell({
   const pathname = isSubdomain ? resolveAdminSubdomainRewrite(rawPathname) : rawPathname;
 
   const [collapsed, setCollapsed] = useState(false);
+  const [hoverExpanded, setHoverExpanded] = useState(false);
+  const [hoverSuppressed, setHoverSuppressed] = useState(false);
   const [sidebarPreferenceLoaded, setSidebarPreferenceLoaded] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [account, setAccount] = useState(false);
@@ -98,8 +100,27 @@ export function AdminShell({
   }, []);
 
   function toggle() {
-    if (window.matchMedia("(max-width: 900px)").matches) setDrawer((value) => !value);
-    else setCollapsed((value) => !value);
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      setDrawer((value) => !value);
+    } else {
+      setCollapsed((value) => {
+        const next = !value;
+        setHoverExpanded(false);
+        setHoverSuppressed(next);
+        return next;
+      });
+    }
+  }
+
+  function handleSidebarMouseEnter() {
+    if (!collapsed || hoverSuppressed) return;
+    if (window.matchMedia("(max-width: 900px)").matches) return;
+    setHoverExpanded(true);
+  }
+
+  function handleSidebarMouseLeave() {
+    setHoverExpanded(false);
+    setHoverSuppressed(false);
   }
 
   function isGroupOpen(label: string) {
@@ -108,8 +129,10 @@ export function AdminShell({
   }
 
   function toggleGroup(label: string) {
-    if (collapsed && !window.matchMedia("(max-width: 900px)").matches) {
+    if (collapsed && !hoverExpanded && !window.matchMedia("(max-width: 900px)").matches) {
       setCollapsed(false);
+      setHoverExpanded(false);
+      setHoverSuppressed(false);
       setGroupOverrides((prev) => ({ ...prev, [label]: true }));
       return;
     }
@@ -137,9 +160,15 @@ export function AdminShell({
   const accountLabel = isAuthenticated ? (session.email ?? "Staff account") : "Staff account";
 
   return (
-    <div className={`adm-workspace${collapsed ? " adm-collapsed" : ""}${drawer ? " adm-drawer-open" : ""}`}>
+    <div className={`adm-workspace${collapsed ? " adm-collapsed" : ""}${collapsed && hoverExpanded ? " adm-sidebar-hover" : ""}${drawer ? " adm-drawer-open" : ""}`}>
       {drawer && <button className="adm-scrim" aria-label="Close navigation" onClick={() => setDrawer(false)} />}
-      <aside id="admin-navigation" className="adm-sidebar" aria-label="Admin navigation">
+      <aside
+        id="admin-navigation"
+        className="adm-sidebar"
+        aria-label="Admin navigation"
+        onMouseEnter={handleSidebarMouseEnter}
+        onMouseLeave={handleSidebarMouseLeave}
+      >
         <div className="adm-sidebar-top">
           <AdminBrand isSubdomain={isSubdomain} />
           <button
@@ -255,15 +284,6 @@ export function AdminShell({
       </aside>
       <div className="adm-main">
         <header className="adm-header">
-          <button
-            className="adm-icon-button adm-mobile-menu-trigger"
-            onClick={toggle}
-            aria-label={drawer ? "Close navigation" : "Open navigation"}
-            aria-controls="admin-navigation"
-            aria-expanded={drawer}
-          >
-            <AdminIcon name="menu" />
-          </button>
           <nav className="adm-crumb" aria-label="Breadcrumb">
             <Link href={dashboardHref}>Workspace</Link>
             <AdminIcon name="chevron" />

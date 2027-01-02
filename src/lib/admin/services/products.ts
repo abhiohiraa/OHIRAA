@@ -9,6 +9,10 @@ import type {
   ProductSpecifications,
   ProductVariantOptions,
 } from "@/lib/product-attributes";
+import {
+  getProductAttributeDefinition,
+  resolveJewelleryTypeFromHierarchy,
+} from "@/lib/product-attributes";
 import { combinationKey, moneyMinor, validateVariant } from "./product-variants";
 
 export type ProductStatus = "draft" | "active" | "archived";
@@ -219,8 +223,21 @@ export function emptyProduct(): AdminProduct {
 export function validateProductForDraft(product: AdminProduct): string[] {
   const errors: string[] = [];
   if (!product.title.trim()) errors.push("Product title is required.");
+  if (product.shortDescription.length > 250) errors.push("Short description must be 250 characters or fewer.");
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.slug)) {
     errors.push("Use a URL slug with lowercase letters, numbers and hyphens.");
+  }
+  const jewelleryType =
+    product.jewelleryType || resolveJewelleryTypeFromHierarchy(product.category || undefined, product.subcategory || undefined);
+  const variantOptionKeys = new Set([
+    ...(product.variantOptions.axes ?? []).map((axis) => axis.key),
+    ...product.variants.flatMap((variant) => Object.keys(variant.options)),
+  ]);
+  for (const key of variantOptionKeys) {
+    const definition = getProductAttributeDefinition(key);
+    if (definition?.scope === "category" && (!jewelleryType || !definition.applicableTypes.includes(jewelleryType))) {
+      errors.push(`${definition.label} is not available for this product category. Remove or replace that variant option.`);
+    }
   }
   if (product.price.trim()) {
     const price = moneyMinor(product.price);

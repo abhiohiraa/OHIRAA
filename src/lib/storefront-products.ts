@@ -1,8 +1,13 @@
 import { unstable_cache } from "next/cache";
-import { createSupabasePublicClient, createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { sanitizeRichTextHtml } from "@/lib/sanitize-html";
 import type { CollectionProduct, CollectionSlug } from "@/lib/collection-catalogs";
-import type { JewelleryType, ProductSpecifications, ProductVariantOptions } from "@/lib/product-attributes";
+import {
+  resolveJewelleryTypeFromHierarchy,
+  type JewelleryType,
+  type ProductSpecifications,
+  type ProductVariantOptions,
+} from "@/lib/product-attributes";
 import { getSubcategoryLabel } from "@/lib/subcategory-routes";
 
 export type LiveStorefrontVariant = {
@@ -67,7 +72,7 @@ function isMissingTable(error: { code?: string; message?: string } | null | unde
 }
 
 export async function resolveProductSlugRedirect(oldSlug: string): Promise<string | null> {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("product_slug_redirects")
@@ -81,7 +86,7 @@ export async function resolveProductSlugRedirect(oldSlug: string): Promise<strin
 export async function getPublishedProductBySlug(
   slug: string,
 ): Promise<LiveStorefrontProduct | null> {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
   if (!supabase) return null;
 
   const { data, error } = await supabase
@@ -179,7 +184,9 @@ export async function getPublishedProductBySlug(
     categorySlug,
     subcategorySlug,
     subcategoryLabel,
-    jewelleryType: (data.jewellery_type ?? undefined) as JewelleryType | undefined,
+    jewelleryType:
+      resolveJewelleryTypeFromHierarchy(categorySlug, subcategorySlug) ??
+      ((data.jewellery_type ?? undefined) as JewelleryType | undefined),
     price: Number(data.price_minor ?? 0) / 100,
     compareAtPrice:
       data.compare_at_price_minor !== null && data.compare_at_price_minor !== undefined
@@ -208,7 +215,7 @@ const fetchPublishedProductsCached = unstable_cache(
       supabase
         .from("products")
         .select(
-          "id, slug, title, price_minor, compare_at_price_minor, primary_category_id, primary_subcategory_id, jewellery_type, specifications, variant_options, status, online_store_published, created_at, product_media(public_url, is_featured, kind, sort_order), product_categories(category_id), product_variants(options, enabled)",
+          "id, slug, title, price_minor, compare_at_price_minor, primary_category_id, primary_subcategory_id, jewellery_type, specifications, variant_options, status, online_store_published, created_at, product_media(public_url, is_featured, kind, sort_order), product_categories(category_id), product_variants(options, enabled, price_minor, compare_at_price_minor)",
         )
         .eq("status", "active")
         .eq("online_store_published", true)
@@ -280,10 +287,30 @@ const fetchPublishedProductsCached = unstable_cache(
         ...(diamondClarities.size ? { diamondClarities: [...diamondClarities] } : {}),
       };
 
-      const price = Number(row.price_minor ?? 0) / 100;
-      const compareAt =
+      const enabledPricedVariants = rawVariants
+        .filter((v: any) => v.enabled !== false && Number(v.price_minor ?? 0) > 0)
+        .sort((a: any, b: any) => Number(a.price_minor) - Number(b.price_minor));
+      const lowestVariant = enabledPricedVariants[0];
+
+      const parentPriceMinor = Number(row.price_minor ?? 0);
+      const effectivePriceMinor = parentPriceMinor > 0 ? parentPriceMinor : Number(lowestVariant?.price_minor ?? 0);
+      const price = effectivePriceMinor / 100;
+
+      const parentCompareMinor =
         row.compare_at_price_minor !== null && row.compare_at_price_minor !== undefined
-          ? Number(row.compare_at_price_minor) / 100
+          ? Number(row.compare_at_price_minor)
+          : null;
+      const variantCompareMinor =
+        lowestVariant?.compare_at_price_minor !== null && lowestVariant?.compare_at_price_minor !== undefined
+          ? Number(lowestVariant.compare_at_price_minor)
+          : null;
+      const effectiveCompareMinor =
+        parentPriceMinor > 0
+          ? parentCompareMinor
+          : (parentCompareMinor && parentCompareMinor > effectivePriceMinor ? parentCompareMinor : variantCompareMinor);
+      const compareAt =
+        effectiveCompareMinor !== null && effectiveCompareMinor > 0
+          ? effectiveCompareMinor / 100
           : undefined;
 
       return [
@@ -306,7 +333,7 @@ const fetchPublishedProductsCached = unstable_cache(
       ];
     });
   },
-  ["public-storefront-products"],
+  ["public-storefront-products-v2"],
   {
     tags: ["storefront-products"],
     revalidate: 120,

@@ -383,8 +383,27 @@ export async function getAdminProduct(idOrSlug: string): Promise<{
 }
 
 export function serializeProductPayload(product: AdminProduct) {
-  const priceMinor = product.price.trim() ? moneyMinor(product.price)?.toString() ?? "0" : "0";
-  const compareMinor = product.compareAtPrice.trim() ? moneyMinor(product.compareAtPrice)?.toString() ?? null : null;
+  const rawPriceMinor = product.price.trim() ? Number(moneyMinor(product.price) ?? 0) : 0;
+  const rawCompareMinor = product.compareAtPrice.trim() ? Number(moneyMinor(product.compareAtPrice) ?? 0) || null : null;
+
+  const pricedVariants = product.variants
+    .filter((v) => v.enabled !== false && v.price.trim())
+    .map((v) => ({
+      price: Number(moneyMinor(v.price) ?? 0),
+      compare: v.compareAtPrice?.trim() ? Number(moneyMinor(v.compareAtPrice) ?? 0) || null : null,
+    }))
+    .filter((v) => v.price > 0)
+    .sort((a, b) => a.price - b.price);
+  const lowestVariant = pricedVariants[0];
+
+  const effectivePriceMinor = rawPriceMinor > 0 ? rawPriceMinor : lowestVariant?.price ?? 0;
+  const priceMinor = String(effectivePriceMinor);
+  const compareMinor =
+    rawCompareMinor !== null
+      ? String(rawCompareMinor)
+      : lowestVariant?.compare !== null && lowestVariant?.compare !== undefined && lowestVariant.compare > effectivePriceMinor
+        ? String(lowestVariant.compare)
+        : null;
   const costMinor = product.costPerItem.trim() ? moneyMinor(product.costPerItem)?.toString() ?? null : null;
 
   // Build storefront-compatible variantOptions from active variant axes

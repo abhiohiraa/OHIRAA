@@ -12,8 +12,13 @@ export type JewelleryType =
 
 export type ProductAttributeKey =
   | "gross_weight"
+  | "net_metal_weight"
   | "metal_color"
   | "metal_purity"
+  | "metal_type"
+  | "stone_type"
+  | "jewelry_finish"
+  | "certification"
   | "total_diamond_weight"
   | "center_stone_weight"
   | "diamond_color"
@@ -30,6 +35,28 @@ export type ProductAttributeKey =
   | "bracelet_width"
   | "earrings_length"
   | "earrings_width"
+  | "earring_style"
+  | "earring_back_type"
+  | "single_or_pair"
+  | "hoop_diameter"
+  | "pair_quantity"
+  | "chain_type"
+  | "chain_length"
+  | "chain_width"
+  | "pendant_type"
+  | "pendant_dimensions"
+  | "clasp_type"
+  | "wrist_size"
+  | "bracelet_style"
+  | "setting_type"
+  | "band_type"
+  | "setting_height"
+  | "case_diameter"
+  | "band_material"
+  | "movement_type"
+  | "water_resistance"
+  | "dimensions"
+  | "set_count"
   | "reference";
 
 export type ProductSpecifications = Partial<
@@ -94,6 +121,22 @@ export const DEFAULT_RING_SIZES: readonly string[] = [
   "8.5",
 ];
 
+export const DEFAULT_NECKLACE_LENGTHS: readonly string[] = [
+  "14 in",
+  "16 in",
+  "18 in",
+  "20 in",
+  "22 in",
+];
+
+export const DEFAULT_BRACELET_LENGTHS: readonly string[] = [
+  "6 in",
+  "6.5 in",
+  "7 in",
+  "7.5 in",
+  "8 in",
+];
+
 /**
  * Authoritative attribute configuration derived from
  * "Product Attributes final.xlsx".
@@ -133,6 +176,57 @@ export const PRODUCT_ATTRIBUTE_REGISTRY: readonly ProductAttributeDefinition[] =
     scope: "common",
     applicableTypes: CORE_JEWELLERY_TYPES,
     order: 30,
+    supportsVariants: true,
+    showInAccordion: true,
+  },
+  {
+    key: "net_metal_weight",
+    label: "Metal Weight",
+    dataType: "decimal",
+    unit: "gm",
+    scope: "common",
+    applicableTypes: CORE_JEWELLERY_TYPES,
+    order: 35,
+    supportsVariants: true,
+    showInAccordion: true,
+  },
+  {
+    key: "metal_type",
+    label: "Jewellery Material",
+    dataType: "enum",
+    scope: "common",
+    applicableTypes: ALL_PRODUCT_TYPES,
+    order: 36,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "stone_type",
+    label: "Stone Type",
+    dataType: "enum",
+    scope: "common",
+    applicableTypes: ALL_PRODUCT_TYPES,
+    order: 37,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "jewelry_finish",
+    label: "Finish",
+    dataType: "enum",
+    scope: "common",
+    applicableTypes: ALL_PRODUCT_TYPES,
+    order: 38,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "certification",
+    label: "Certification",
+    dataType: "enum",
+    scope: "common",
+    applicableTypes: ALL_PRODUCT_TYPES,
+    order: 39,
     supportsVariants: false,
     showInAccordion: true,
   },
@@ -144,7 +238,7 @@ export const PRODUCT_ATTRIBUTE_REGISTRY: readonly ProductAttributeDefinition[] =
     scope: "common",
     applicableTypes: CORE_JEWELLERY_TYPES,
     order: 40,
-    supportsVariants: false,
+    supportsVariants: true,
     showInAccordion: true,
   },
   {
@@ -185,7 +279,7 @@ export const PRODUCT_ATTRIBUTE_REGISTRY: readonly ProductAttributeDefinition[] =
     scope: "common",
     applicableTypes: CORE_JEWELLERY_TYPES,
     order: 80,
-    supportsVariants: false,
+    supportsVariants: true,
     showInAccordion: true,
   },
   {
@@ -242,6 +336,37 @@ export const PRODUCT_ATTRIBUTE_REGISTRY: readonly ProductAttributeDefinition[] =
     supportsVariants: false,
     showInAccordion: true,
   },
+  {
+    key: "setting_type",
+    label: "Setting Type",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["ring", "bracelet", "earring"],
+    order: 135,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "band_type",
+    label: "Band Type",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["ring"],
+    order: 136,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "setting_height",
+    label: "Setting Height",
+    dataType: "decimal",
+    unit: "mm",
+    scope: "category",
+    applicableTypes: ["ring"],
+    order: 137,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
   // Necklace-specific
   {
     key: "necklace_length",
@@ -262,6 +387,70 @@ export const PRODUCT_ATTRIBUTE_REGISTRY: readonly ProductAttributeDefinition[] =
     scope: "category",
     applicableTypes: ["necklace"],
     order: 150,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "chain_type",
+    label: "Chain Type",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["necklace"],
+    order: 151,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "chain_length",
+    label: "Chain Length",
+    dataType: "decimal",
+    unit: "inches",
+    scope: "category",
+    applicableTypes: ["necklace"],
+    order: 152,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "chain_width",
+    label: "Chain Width",
+    dataType: "decimal",
+    unit: "mm",
+    scope: "category",
+    applicableTypes: ["necklace"],
+    order: 153,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "pendant_type",
+    label: "Pendant Type",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["necklace"],
+    order: 154,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "pendant_dimensions",
+    label: "Pendant Dimensions",
+    dataType: "string",
+    unit: "mm",
+    scope: "category",
+    applicableTypes: ["necklace"],
+    order: 155,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "clasp_type",
+    label: "Clasp Type",
+    labelsByType: { necklace: "Clasp Type", bracelet: "Clasp Type" },
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["necklace", "bracelet"],
+    order: 156,
     supportsVariants: false,
     showInAccordion: true,
   },
@@ -288,6 +477,26 @@ export const PRODUCT_ATTRIBUTE_REGISTRY: readonly ProductAttributeDefinition[] =
     supportsVariants: false,
     showInAccordion: true,
   },
+  {
+    key: "wrist_size",
+    label: "Wrist Size",
+    dataType: "string",
+    scope: "category",
+    applicableTypes: ["bracelet"],
+    order: 171,
+    supportsVariants: true,
+    showInAccordion: true,
+  },
+  {
+    key: "bracelet_style",
+    label: "Bracelet Style",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["bracelet"],
+    order: 172,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
   // Earring-specific
   {
     key: "earrings_length",
@@ -308,6 +517,119 @@ export const PRODUCT_ATTRIBUTE_REGISTRY: readonly ProductAttributeDefinition[] =
     scope: "category",
     applicableTypes: ["earring"],
     order: 190,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "earring_style",
+    label: "Earring Type",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["earring"],
+    order: 191,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "earring_back_type",
+    label: "Earring Back Type",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["earring"],
+    order: 192,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "hoop_diameter",
+    label: "Hoop Diameter",
+    dataType: "decimal",
+    unit: "mm",
+    scope: "category",
+    applicableTypes: ["earring"],
+    order: 193,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "pair_quantity",
+    label: "Pair Quantity",
+    dataType: "integer",
+    scope: "category",
+    applicableTypes: ["earring"],
+    order: 194,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "single_or_pair",
+    label: "Sold As",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["earring", "cufflinks"],
+    order: 195,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "dimensions",
+    label: "Dimensions",
+    dataType: "string",
+    unit: "mm",
+    scope: "category",
+    applicableTypes: ["brooch", "cufflinks", "shirt-studs"],
+    order: 196,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "set_count",
+    label: "Pieces in Set",
+    dataType: "integer",
+    scope: "category",
+    applicableTypes: ["shirt-studs"],
+    order: 197,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "case_diameter",
+    label: "Case Diameter",
+    dataType: "decimal",
+    unit: "mm",
+    scope: "category",
+    applicableTypes: ["watch"],
+    order: 198,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "band_material",
+    label: "Band Material",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["watch"],
+    order: 199,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "movement_type",
+    label: "Movement Type",
+    dataType: "enum",
+    scope: "category",
+    applicableTypes: ["watch"],
+    order: 200,
+    supportsVariants: false,
+    showInAccordion: true,
+  },
+  {
+    key: "water_resistance",
+    label: "Water Resistance",
+    dataType: "string",
+    scope: "category",
+    applicableTypes: ["watch"],
+    order: 201,
     supportsVariants: false,
     showInAccordion: true,
   },
@@ -368,6 +690,21 @@ export function getAttributeLabel(
     return definition.labelsByType[jewelleryType]!;
   }
   return definition.label;
+}
+
+export function getProductAttributeDefinition(key: string): ProductAttributeDefinition | undefined {
+  const rawKey = key.trim().toLowerCase().replace(/-/g, "_");
+  const aliases: Record<string, ProductAttributeKey> = {
+    color: "metal_color",
+    colour: "metal_color",
+    metal_colour: "metal_color",
+    gold_karat: "metal_purity",
+    karat: "metal_purity",
+    purity: "metal_purity",
+    size: "ring_size",
+  };
+  const normalizedKey = aliases[rawKey] ?? rawKey;
+  return PRODUCT_ATTRIBUTE_REGISTRY.find((definition) => definition.key === normalizedKey);
 }
 
 export function formatAttributeValue(
@@ -464,15 +801,27 @@ export type SizeSelectorConfig = {
   options: string[];
 };
 
+function parseSpecList(raw: string | number | null | undefined): string[] {
+  if (raw === undefined || raw === null) return [];
+  return String(raw)
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
 export function getProductSizeSelectorConfig(
   jewelleryType: JewelleryType | undefined,
   variantOptions?: ProductVariantOptions,
+  specifications?: ProductSpecifications,
 ): SizeSelectorConfig | null {
   switch (jewelleryType) {
     case "ring": {
+      const fromSpecs = parseSpecList(specifications?.ring_size);
       const options = variantOptions?.ringSize?.length
         ? variantOptions.ringSize
-        : [...DEFAULT_RING_SIZES];
+        : fromSpecs.length
+          ? fromSpecs
+          : [...DEFAULT_RING_SIZES];
       return {
         key: "ring_size",
         label: "Ring Size",
@@ -482,23 +831,33 @@ export function getProductSizeSelectorConfig(
       };
     }
     case "necklace": {
-      if (!variantOptions?.necklaceLength?.length) return null;
+      const fromSpecs = parseSpecList(specifications?.necklace_length);
+      const options = variantOptions?.necklaceLength?.length
+        ? variantOptions.necklaceLength
+        : fromSpecs.length
+          ? fromSpecs
+          : [...DEFAULT_NECKLACE_LENGTHS];
       return {
         key: "necklace_length",
         label: "Necklace Length",
         prefix: "",
         suffix: "",
-        options: variantOptions.necklaceLength,
+        options,
       };
     }
     case "bracelet": {
-      if (!variantOptions?.braceletLength?.length) return null;
+      const fromSpecs = parseSpecList(specifications?.bracelet_length);
+      const options = variantOptions?.braceletLength?.length
+        ? variantOptions.braceletLength
+        : fromSpecs.length
+          ? fromSpecs
+          : [...DEFAULT_BRACELET_LENGTHS];
       return {
         key: "bracelet_length",
         label: "Bracelet Length",
         prefix: "",
         suffix: "",
-        options: variantOptions.braceletLength,
+        options,
       };
     }
     default:

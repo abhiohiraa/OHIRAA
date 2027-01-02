@@ -23,6 +23,7 @@ import {
 } from "@/lib/subcategory-routes";
 
 export const dynamicParams = true;
+export const revalidate = 120;
 
 export function generateStaticParams() {
   return allCollectionProducts

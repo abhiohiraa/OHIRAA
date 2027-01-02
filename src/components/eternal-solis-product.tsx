@@ -383,7 +383,11 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
   const activeCollectionSlug = categorySlug ?? "rings";
   const activeCollectionCatalog = collectionCatalogs[activeCollectionSlug];
   const jewelleryType = resolveProductJewelleryType(activeProduct);
-  const sizeSelector = getProductSizeSelectorConfig(jewelleryType, activeProduct.variantOptions);
+  const sizeSelector = getProductSizeSelectorConfig(
+    jewelleryType,
+    activeProduct.variantOptions,
+    activeProduct.specifications,
+  );
   const supportsDiamondClarity =
     jewelleryType === "ring" ||
     jewelleryType === "necklace" ||
@@ -939,7 +943,15 @@ export function EternalSolisProduct({ selectedSlug }: { selectedSlug?: string })
             >
               {added ? "ADDED TO CART ✓" : "ADD TO CART"}
             </button>
-            <a className={styles.whatsapp} href="https://wa.me/" target="_blank" rel="noreferrer">
+            <a
+              className={styles.whatsapp}
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `Hi OHIRAA, I would like to inquire about the ${activeProduct.name} (${selectedVariantSummary.join(" · ")}) — ${formatUsd(activeProduct.price)}.`,
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Inquire about ${activeProduct.name} on WhatsApp`}
+            >
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" fill="#25D366" />
                 <path d="M16.2 14.3c-.2-.1-1.3-.6-1.5-.7-.2-.1-.3-.1-.5.1-.1.2-.6.7-.7.9-.1.1-.3.2-.5.1-.2-.1-.9-.3-1.8-1.1-.7-.6-1.1-1.3-1.2-1.5-.1-.2 0-.3.1-.4.1-.1.2-.3.3-.4.1-.1.1-.2.2-.3.1-.1 0-.3 0-.4-.1-.1-.5-1.2-.7-1.6-.2-.4-.4-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9 0 1.1.8 2.2.9 2.3.1.2 1.6 2.5 3.9 3.4.5.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.3-.5 1.5-1 .2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z" fill="#fff" />

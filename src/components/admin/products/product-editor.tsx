@@ -261,7 +261,7 @@ export function ProductEditor({
 
   // Clean collapsible disclosure matching the reference page
   const [mediaDrawerOpen, setMediaDrawerOpen] = useState(false);
-  const [shortDescOpen, setShortDescOpen] = useState(false);
+  const [baseSkuOpen, setBaseSkuOpen] = useState(false);
   const [colorMediaOpen, setColorMediaOpen] = useState(false);
   const [catMetaOpen, setCatMetaOpen] = useState(true);
   const [editingCatMetaKey, setEditingCatMetaKey] = useState<string | null>(null);
@@ -425,15 +425,43 @@ export function ProductEditor({
 
   function handleCategoryChange(categorySlug: CollectionSlug | "") {
     const nextType = resolveJewelleryTypeFromHierarchy(categorySlug || undefined) ?? "";
+    const currentType =
+      draft.jewelleryType ||
+      resolveJewelleryTypeFromHierarchy(draft.category || undefined, draft.subcategory || undefined);
+    const incompatibleFields = PRODUCT_ATTRIBUTE_REGISTRY.filter(
+      (definition) =>
+        definition.scope === "category" &&
+        (!nextType || !definition.applicableTypes.includes(nextType)) &&
+        String((draft.specifications as Record<string, unknown>)[definition.key] ?? "").trim(),
+    );
+    const incompatibleOptions = (draft.variantOptions.axes ?? []).filter((axis) => {
+      const definition = PRODUCT_ATTRIBUTE_REGISTRY.find((item) => item.key === axis.key);
+      return definition?.scope === "category" && (!nextType || !definition.applicableTypes.includes(nextType));
+    });
+    if ((incompatibleFields.length || incompatibleOptions.length) && currentType !== nextType) {
+      const details = [
+        incompatibleFields.length ? `saved details: ${incompatibleFields.map((item) => item.label).join(", ")}` : "",
+        incompatibleOptions.length ? `variant options: ${incompatibleOptions.map((item) => item.label || item.key).join(", ")}` : "",
+      ].filter(Boolean).join("; ");
+      if (!window.confirm(`Changing the category will affect ${details}. Continue?`)) return;
+    }
+
+    const specifications = { ...draft.specifications };
+    for (const field of incompatibleFields) delete specifications[field.key];
     setDraft((prev) => ({
       ...prev,
       category: categorySlug,
       subcategory: "",
       jewelleryType: nextType,
       productType: prev.productType || nextType,
+      specifications,
     }));
     setDirty(true);
-    setNotice("");
+    setNotice(
+      incompatibleOptions.length
+        ? `Category changed. Review and remove incompatible variant option(s): ${incompatibleOptions.map((item) => item.label || item.key).join(", ")}.`
+        : "",
+    );
     setErrors([]);
   }
 
@@ -833,6 +861,28 @@ export function ProductEditor({
               />
             </div>
 
+            <div className="adm-ed-short-description">
+              <AdminFormField label="Short Description" htmlFor="product-short">
+                <AdminTextarea
+                  id="product-short"
+                  rows={2}
+                  maxLength={250}
+                  placeholder="A brief product summary displayed below the title on the storefront."
+                  value={draft.shortDescription}
+                  onChange={(e) => update("shortDescription", e.target.value)}
+                  aria-describedby="product-short-help product-short-count"
+                />
+              </AdminFormField>
+              <div className="adm-ed-short-description-meta">
+                <span id="product-short-help" className="adm-field-hint">
+                  A brief product summary displayed below the product title on the storefront. Recommended: 100–250 characters.
+                </span>
+                <span id="product-short-count" className="adm-field-hint" aria-live="polite">
+                  {draft.shortDescription.length}/250
+                </span>
+              </div>
+            </div>
+
             <div className="adm-ed-desc-block">
               <RichTextEditor
                 id="product-desc"
@@ -943,14 +993,14 @@ export function ProductEditor({
               </div>
             )}
 
-            {/* Subtle inline link strip for Short Description + Base SKU + Default pricing */}
+            {/* Subtle inline link strip for base SKU and default pricing */}
             <div className="adm-ed-sublinks">
               <button
                 type="button"
                 className="adm-ed-subtle-btn"
-                onClick={() => setShortDescOpen((v) => !v)}
+                onClick={() => setBaseSkuOpen((v) => !v)}
               >
-                {shortDescOpen ? "− Hide short description & base SKU" : "+ Short description & base SKU"}
+                {baseSkuOpen ? "− Hide base SKU" : "+ Base SKU"}
               </button>
               <button
                 type="button"
@@ -972,17 +1022,8 @@ export function ProductEditor({
               )}
             </div>
 
-            {shortDescOpen && (
+            {baseSkuOpen && (
               <div className="adm-ed-expand-box">
-                <AdminFormField label="Short description" htmlFor="product-short">
-                  <AdminTextarea
-                    id="product-short"
-                    rows={2}
-                    placeholder="Brief one-line luxury summary displayed near the title."
-                    value={draft.shortDescription}
-                    onChange={(e) => update("shortDescription", e.target.value)}
-                  />
-                </AdminFormField>
                 <div className="adm-field-grid">
                   <AdminFormField label="Base SKU prefix" htmlFor="product-sku">
                     <AdminInput

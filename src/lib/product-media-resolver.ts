@@ -167,7 +167,7 @@ export function stableComboKey(options: Record<string, string>): string {
  *  1. Exact variant-specific media (`variant_option_key === 'variant_key'` matching combo key,
  *     or variant's single `imageUrl` override)
  *  2. Metal colour-specific media gallery (`isColorOptionKey(variant_option_key)` matching selected colour)
- *  3. Default product media (unassigned items first; falls back to all images only if none unassigned)
+ *  3. Unassigned product media, which is shared across variants by definition.
  *
  * Guarantees colour isolation: White Gold images are never shown under Yellow Gold when Yellow Gold
  * media exists.
@@ -315,9 +315,6 @@ export function resolveVariantMediaGallery<T extends ResolvableMediaItem>(
     };
   }
 
-  // Final fallback if literally every image was assigned to other colours
-  return {
-    items: sortFeaturedFirst(pool),
-    source: "product",
-  };
+  // Never leak another colour's media when the selected colour has no gallery.
+  return { items: [], source: "product" };
 }
