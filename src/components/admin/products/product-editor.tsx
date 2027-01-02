@@ -3,12 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { collectionLabels, type CollectionSlug } from "@/lib/collection-catalogs";
 import {
+  PRODUCT_ATTRIBUTE_REGISTRY,
   resolveJewelleryTypeFromHierarchy,
   type JewelleryType,
   type ProductAttributeKey,
+  type ProductOptionAxisMeta,
 } from "@/lib/product-attributes";
 import {
   duplicateProductDraft,
@@ -16,65 +18,173 @@ import {
   validateProductForDraft,
   validateProductForPublish,
   type AdminProduct,
+  type ProductMedia,
   type ProductStatus,
 } from "@/lib/admin/services/products";
+import { combinationKey } from "@/lib/admin/services/product-variants";
 import type { AdminBackendStatus, TaxonomySnapshot } from "@/lib/admin/services/supabase-products";
 import { sanitizeRichTextHtml, stripHtmlToPlainText } from "@/lib/sanitize-html";
 import { formatUsd } from "@/lib/currency";
+import { SHORTLISTED_COMMON_FILTERS } from "@/lib/filter-config";
+import {
+  getMetalSwatchStyle,
+  isColorOptionKey,
+  isKaratOptionKey,
+  normalizeToken,
+  resolveVariantMediaGallery,
+} from "@/lib/product-media-resolver";
 import { RichTextEditor } from "./rich-text-editor";
-import { MediaManager } from "./media-manager";
+import { ColorMediaManager, MediaManager } from "./media-manager";
 import { VariantEditor } from "./variant-editor";
-import { PRODUCT_ATTRIBUTE_REGISTRY } from "@/lib/product-attributes";
-import { AdminFormField, AdminInput, AdminSelect, AdminStatusBadge, AdminTextarea } from "../admin-ui";
+import { AdminFormField, AdminInput, AdminSelect, AdminTextarea } from "../admin-ui";
 
-type AttrFieldDef = {
+type CategoryMetaRow = {
   key: string;
   label: string;
-  type: "text" | "number" | "select";
-  options?: string[];
-  unit?: string;
+  options: string[];
+  isColor?: boolean;
+  isPurity?: boolean;
+  multiSelect?: boolean;
+  readOnlyFromVariants?: boolean;
 };
 
-const COMMON_ATTR_FIELDS: AttrFieldDef[] = [
-  { key: "metal_type", label: "Metal type", type: "select", options: ["Gold", "Platinum", "Silver"] },
-  { key: "metal_color", label: "Metal color", type: "select", options: ["Yellow Gold", "White Gold", "Rose Gold", "Platinum", "Silver"] },
-  { key: "metal_purity", label: "Gold purity / Karat", type: "select", options: ["9K", "12K", "14K", "18K", "22K", "925 Silver", "Platinum 950"] },
-  { key: "gross_weight", label: "Gross weight", type: "number", unit: "g" },
-  { key: "net_metal_weight", label: "Net metal weight", type: "number", unit: "g" },
-  { key: "total_diamond_weight", label: "Diamond weight", type: "number", unit: "ct" },
-  { key: "stone_type", label: "Stone type", type: "select", options: ["Lab-Grown Diamond", "Natural Diamond", "Gemstone", "Pearl", "None"] },
-  { key: "diamond_shape", label: "Stone shape", type: "select", options: ["Round", "Oval", "Emerald", "Pear", "Princess", "Marquise", "Cushion", "Radiant", "Heart", "Asscher"] },
-  { key: "diamond_clarity", label: "Stone clarity", type: "select", options: ["FL", "IF", "VVS1", "VVS2", "VS1", "VS2", "SI1", "SI2"] },
-  { key: "diamond_color", label: "Stone color", type: "select", options: ["D", "E", "F", "G", "H", "I", "J", "Fancy"] },
-  { key: "stone_setting", label: "Stone setting", type: "select", options: ["Prong", "Bezel", "Pavé", "Channel", "Halo", "Tension", "Flush"] },
-  { key: "certification", label: "Certification", type: "select", options: ["IGI", "GIA", "SGL", "In-House Spec Sheet", "Pending"] },
-  { key: "jewelry_finish", label: "Jewelry finish", type: "select", options: ["High Polish", "Matte / Brushed", "Satin", "Hammered", "Vintage"] },
+const CATEGORY_META_ROWS: CategoryMetaRow[] = [
+  { key: "metal_color", label: "Metal colour", options: ["Yellow Gold", "White Gold", "Rose Gold", "Platinum", "Silver"], isColor: true, multiSelect: true, readOnlyFromVariants: true },
+  { key: "metal_purity", label: "Gold purity", options: ["9K", "12K", "14K", "18K", "22K", "Platinum 950", "925 Silver"], isPurity: true, multiSelect: true, readOnlyFromVariants: true },
+  { key: "metal_type", label: "Jewellery material", options: ["Gold", "White gold", "Rose gold", "Platinum", "Silver", "Diamond"], multiSelect: true },
+  { key: "stone_type", label: "Stone type", options: ["Lab-Grown Diamond", "Natural Diamond", "Gemstone", "Pearl", "None"], multiSelect: true },
+  { key: "jewelry_finish", label: "Finish", options: ["High Polish", "Matte / Brushed", "Satin", "Hammered", "Vintage"], multiSelect: false },
+  { key: "certification", label: "Certification", options: ["IGI", "GIA", "SGL", "In-House Spec Sheet", "Pending"], multiSelect: false },
 ];
 
-const CATEGORY_ATTR_FIELDS: Partial<Record<JewelleryType, AttrFieldDef[]>> = {
+function normalizePurityToken(value: string): string {
+  const clean = value.trim().toUpperCase().replace(/\s+/g, "");
+  const match = /^(\d+)KT?$/.exec(clean);
+  if (match) return `${match[1]}K`;
+  return value.trim().toLowerCase();
+}
+
+function formatPurityLabel(value: string): string {
+  const clean = value.trim().toUpperCase().replace(/\s+/g, "");
+  const match = /^(\d+)KT?$/.exec(clean);
+  if (match) return `${match[1]}K`;
+  return value.trim();
+}
+
+function parseMultiSpec(raw: string): string[] {
+  return raw
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
+function extractPuritiesFromDraft(product?: AdminProduct): string[] {
+  const values: string[] = [];
+  const push = (val: string) => {
+    const label = formatPurityLabel(val);
+    if (label && !values.some((v) => normalizePurityToken(v) === normalizePurityToken(label))) {
+      values.push(label);
+    }
+  };
+  const axis = product?.variantOptions?.axes?.find((a) => isKaratOptionKey(a.key));
+  if (axis) axis.values.forEach(push);
+  (product?.variantOptions?.metalPurities ?? []).forEach(push);
+  (product?.variants ?? []).forEach((v) => {
+    if (v.enabled === false) return;
+    Object.entries(v.options).forEach(([k, val]) => {
+      if (isKaratOptionKey(k)) push(val);
+    });
+  });
+  return values;
+}
+
+function getFilterOptionsForKeys(keys: string[]): string[] {
+  const labels: string[] = [];
+  for (const key of keys) {
+    const group = SHORTLISTED_COMMON_FILTERS.find((g) => g.key === key);
+    if (!group) continue;
+    for (const opt of group.options) {
+      if (!labels.some((existing) => existing.toLowerCase() === opt.label.toLowerCase())) {
+        labels.push(opt.label);
+      }
+    }
+  }
+  return labels;
+}
+
+const DIAMOND_SHAPE_OPTIONS = getFilterOptionsForKeys(["diamondShape", "centerStoneShape"]);
+const DIAMOND_CLARITY_OPTIONS = getFilterOptionsForKeys(["diamondClarity"]);
+const DIAMOND_COLOR_OPTIONS = getFilterOptionsForKeys(["diamondColor"]);
+const STONE_SETTING_OPTIONS = getFilterOptionsForKeys(["stoneSetting"]);
+
+type ProductMetaFieldDef = {
+  key: string;
+  label: string;
+  placeholder: string;
+  type?: "text" | "number";
+  suffix?: string;
+  options?: string[];
+  multiSelect?: boolean;
+};
+
+const PRODUCT_META_FIELDS: ProductMetaFieldDef[] = [
+  { key: "net_metal_weight", label: "Metal Weight", placeholder: "e.g. 3.82", type: "number", suffix: "g" },
+  { key: "gross_weight", label: "Product Weight (Gross)", placeholder: "e.g. 4.35", type: "number", suffix: "g" },
+  { key: "total_diamond_weight", label: "Total Diamond Weight", placeholder: "e.g. 1.13", type: "number", suffix: "ct" },
+  { key: "diamond_count", label: "Total No of Diamonds", placeholder: "e.g. 24", type: "number" },
+  { key: "diamond_shape", label: "Diamond Shape", placeholder: "Select shape", options: DIAMOND_SHAPE_OPTIONS, multiSelect: true },
+  { key: "diamond_clarity", label: "Diamond Clarity", placeholder: "Select clarity", options: DIAMOND_CLARITY_OPTIONS, multiSelect: true },
+  { key: "diamond_color", label: "Diamond Color", placeholder: "Select color", options: DIAMOND_COLOR_OPTIONS, multiSelect: true },
+  { key: "stone_setting", label: "Stone Setting", placeholder: "Select setting", options: STONE_SETTING_OPTIONS, multiSelect: true },
+];
+
+const CATEGORY_SPECIFIC_META_FIELDS: Record<JewelleryType, ProductMetaFieldDef[]> = {
   ring: [
-    { key: "ring_size", label: "Ring size", type: "text" },
-    { key: "ring_width", label: "Ring width", type: "number", unit: "mm" },
-    { key: "band_width", label: "Band width", type: "number", unit: "mm" },
-    { key: "setting_type", label: "Setting type", type: "select", options: ["Cathedral", "Low Profile", "High Set", "Flush", "Bezel", "Solitaire"] },
+    { key: "ring_size", label: "Ring Size", placeholder: "Select sizes", options: ["5", "5.5", "6", "6.5", "7", "7.5", "8", "8.5", "9", "9.5", "10"], multiSelect: true },
+    { key: "ring_width", label: "Ring Width", placeholder: "e.g. 2.1", type: "number", suffix: "mm" },
+    { key: "ring_length", label: "Ring Length", placeholder: "e.g. 18.5", type: "number", suffix: "mm" },
+    { key: "band_width", label: "Band Width", placeholder: "e.g. 1.8", type: "number", suffix: "mm" },
+    { key: "setting_type", label: "Setting Type", placeholder: "Select setting", options: ["Cathedral", "Low Profile", "High Set", "Flush", "Bezel", "Solitaire"] },
   ],
   necklace: [
-    { key: "necklace_length", label: "Necklace length", type: "text", unit: "in" },
-    { key: "chain_type", label: "Chain type", type: "select", options: ["Cable", "Box", "Curb", "Rope", "Snake", "Figaro", "Tennis"] },
-    { key: "chain_length", label: "Chain length", type: "text", unit: "in" },
-    { key: "pendant_dimensions", label: "Pendant dimensions", type: "text", unit: "mm" },
-    { key: "clasp_type", label: "Clasp type", type: "select", options: ["Lobster", "Spring Ring", "Box Clasp", "Magnetic", "Toggle"] },
+    { key: "necklace_length", label: "Necklace Length", placeholder: "Select lengths", options: ["14 in", "16 in", "18 in", "20 in", "22 in", "24 in"], multiSelect: true },
+    { key: "necklace_width", label: "Necklace Width", placeholder: "e.g. 2.5", type: "number", suffix: "mm" },
+    { key: "chain_type", label: "Chain Type", placeholder: "Select chain", options: ["Cable", "Box", "Curb", "Rope", "Snake", "Figaro", "Tennis"] },
+    { key: "chain_length", label: "Chain Length", placeholder: "e.g. 18", suffix: "in" },
+    { key: "pendant_dimensions", label: "Pendant Dimensions", placeholder: "e.g. 12 × 8", suffix: "mm" },
+    { key: "clasp_type", label: "Clasp Type", placeholder: "Select clasp", options: ["Lobster", "Spring Ring", "Box Clasp", "Magnetic", "Toggle"] },
   ],
   bracelet: [
-    { key: "bracelet_length", label: "Bracelet length", type: "text", unit: "in" },
-    { key: "bracelet_width", label: "Bracelet width", type: "number", unit: "mm" },
-    { key: "clasp_type", label: "Clasp type", type: "select", options: ["Box with Safety", "Lobster", "Hinged", "Toggle", "Open Cuff"] },
+    { key: "bracelet_length", label: "Bracelet Length", placeholder: "Select lengths", options: ["6 in", "6.5 in", "7 in", "7.5 in", "8 in", "8.5 in"], multiSelect: true },
+    { key: "bracelet_width", label: "Bracelet Width", placeholder: "e.g. 3.2", type: "number", suffix: "mm" },
+    { key: "clasp_type", label: "Clasp Type", placeholder: "Select clasp", options: ["Box with Safety", "Lobster", "Hinged", "Toggle", "Open Cuff"] },
   ],
   earring: [
-    { key: "earring_style", label: "Earring style", type: "select", options: ["Stud", "Hoop", "Huggie", "Drop", "Dangle", "Chandelier", "Statement"] },
-    { key: "earring_back_type", label: "Earring back type", type: "select", options: ["Push Back", "Screw Back", "La Poussette", "Hinged Snap", "French Hook"] },
-    { key: "earring_dimensions", label: "Earring dimensions", type: "text", unit: "mm" },
-    { key: "single_or_pair", label: "Single or pair", type: "select", options: ["Pair", "Single"] },
+    { key: "earrings_length", label: "Earring Length", placeholder: "e.g. 14", type: "number", suffix: "mm" },
+    { key: "earrings_width", label: "Earring Width", placeholder: "e.g. 6.5", type: "number", suffix: "mm" },
+    { key: "earring_style", label: "Earring Style", placeholder: "Select style", options: ["Stud", "Hoop", "Huggie", "Drop", "Dangle", "Chandelier", "Statement"] },
+    { key: "earring_back_type", label: "Earring Backing", placeholder: "Select backing", options: ["Push Back", "Screw Back", "La Poussette", "Hinged Snap", "French Hook"] },
+    { key: "single_or_pair", label: "Single or Pair", placeholder: "Select", options: ["Pair", "Single"] },
+  ],
+  watch: [
+    { key: "case_diameter", label: "Case Diameter", placeholder: "e.g. 38", type: "number", suffix: "mm" },
+    { key: "band_material", label: "Band Material", placeholder: "Select material", options: ["18K Gold", "Leather", "Stainless Steel", "Two-Tone"] },
+    { key: "movement_type", label: "Movement Type", placeholder: "Select movement", options: ["Quartz", "Automatic", "Manual Wind"] },
+    { key: "water_resistance", label: "Water Resistance", placeholder: "e.g. 5 ATM" },
+  ],
+  brooch: [
+    { key: "dimensions", label: "Dimensions", placeholder: "e.g. 42 × 28", suffix: "mm" },
+    { key: "clasp_type", label: "Pin / Backing Type", placeholder: "Select backing", options: ["Safety Roll Clasp", "Trombone Clasp", "C-Clasp"] },
+  ],
+  cufflinks: [
+    { key: "dimensions", label: "Dimensions", placeholder: "e.g. 16 × 12", suffix: "mm" },
+    { key: "clasp_type", label: "Backing Type", placeholder: "Select backing", options: ["Whale Back", "Bullet Back", "Chain Link", "Stud / Fixed"] },
+    { key: "single_or_pair", label: "Single or Pair", placeholder: "Select", options: ["Pair", "Single"] },
+  ],
+  "shirt-studs": [
+    { key: "dimensions", label: "Diameter / Dimensions", placeholder: "e.g. 8", suffix: "mm" },
+    { key: "clasp_type", label: "Backing Type", placeholder: "Select backing", options: ["Flip Back", "Flat Back", "Spring Lock"] },
+    { key: "set_count", label: "Pieces in Set", placeholder: "e.g. 4", type: "number" },
   ],
 };
 
@@ -97,18 +207,23 @@ function slugify(value: string) {
     .replace(/^-|-$/g, "");
 }
 
-function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
-  return (
-    <section className="adm-panel adm-editor-section">
-      <div className="adm-panel-head">
-        <div>
-          <h2>{title}</h2>
-          {subtitle && <p className="adm-card-sub">{subtitle}</p>}
-        </div>
-      </div>
-      <div className="adm-editor-body">{children}</div>
-    </section>
-  );
+function extractColorsFromDraft(product?: AdminProduct): string[] {
+  const colors: string[] = [];
+  const push = (val: string) => {
+    const clean = val.trim();
+    if (clean && !colors.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+      colors.push(clean);
+    }
+  };
+  const axis = product?.variantOptions?.axes?.find((a) => isColorOptionKey(a.key));
+  if (axis) axis.values.forEach(push);
+  (product?.variantOptions?.metalColors ?? []).forEach(push);
+  (product?.variants ?? []).forEach((v) => {
+    Object.entries(v.options).forEach(([k, val]) => {
+      if (isColorOptionKey(k)) push(val);
+    });
+  });
+  return colors;
 }
 
 export function ProductEditor({
@@ -123,6 +238,8 @@ export function ProductEditor({
   taxonomy: TaxonomySnapshot;
 }) {
   const router = useRouter();
+  const quickFileInputRef = useRef<HTMLInputElement>(null);
+
   const [draft, setDraft] = useState<AdminProduct>(() =>
     product
       ? duplicate
@@ -140,20 +257,28 @@ export function ProductEditor({
   const [saving, setSaving] = useState<null | "draft" | "save" | "publish">(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState<string>("");
-  const [catQuery, setCatQuery] = useState("");
+  const [quickUploading, setQuickUploading] = useState(false);
+
+  // Clean collapsible disclosure matching the reference page
+  const [mediaDrawerOpen, setMediaDrawerOpen] = useState(false);
+  const [shortDescOpen, setShortDescOpen] = useState(false);
+  const [colorMediaOpen, setColorMediaOpen] = useState(false);
+  const [catMetaOpen, setCatMetaOpen] = useState(true);
+  const [editingCatMetaKey, setEditingCatMetaKey] = useState<string | null>(null);
+  const [prodMetaOpen, setProdMetaOpen] = useState(true);
+  const [additionalMetaOpen, setAdditionalMetaOpen] = useState(true);
+  const [editingMetaKey, setEditingMetaKey] = useState<string | null>(null);
+  const [pricingOpen, setPricingOpen] = useState(false);
+  const [seoEditing, setSeoEditing] = useState(false);
+  const [colPickerOpen, setColPickerOpen] = useState(false);
   const [colQuery, setColQuery] = useState("");
+  const [tagPickerOpen, setTagPickerOpen] = useState(false);
   const [tagInput, setTagInput] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewColor, setPreviewColor] = useState<string>(() => extractColorsFromDraft(product)[0] ?? "");
   const [previewVariantIdx, setPreviewVariantIdx] = useState(0);
-  const [variantColors, setVariantColors] = useState<string[]>(() => {
-    const colors = new Set<string>();
-    (product?.variants ?? []).forEach((v) => {
-      Object.entries(v.options).forEach(([k, val]) => {
-        if (k.toLowerCase().includes("color") && val.trim()) colors.add(val.trim());
-      });
-    });
-    return [...colors];
-  });
+  const [previewThumbIdx, setPreviewThumbIdx] = useState(0);
+  const [variantColors, setVariantColors] = useState<string[]>(() => extractColorsFromDraft(product));
 
   const canPersist = backendStatus.configured && backendStatus.schemaReady && backendStatus.isAdmin;
 
@@ -175,7 +300,57 @@ export function ProductEditor({
     setDirty(true);
   }
 
-  // Unsaved changes browser warning
+  function handleAxesChange(axes: ProductOptionAxisMeta[]) {
+    setDraft((prev) => ({
+      ...prev,
+      variantOptions: { ...prev.variantOptions, axes },
+    }));
+    setDirty(true);
+  }
+
+  function handleAxesColorsChange(colors: string[]) {
+    setVariantColors(colors);
+    if (colors.length > 0 && !colors.some((c) => normalizeToken(c) === normalizeToken(previewColor))) {
+      setPreviewColor(colors[0]);
+      setPreviewThumbIdx(0);
+    }
+  }
+
+  async function handleQuickUpload(files: FileList | null) {
+    if (!files?.length) return;
+    setQuickUploading(true);
+    setErrors([]);
+    try {
+      const uploaded: ProductMedia[] = [];
+      for (const file of Array.from(files)) {
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await fetch("/api/admin/media", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok || !data.path) {
+          setErrors([data.error || `Failed to upload ${file.name}.`]);
+          continue;
+        }
+        uploaded.push({
+          path: data.path,
+          storagePath: data.storagePath,
+          alt: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
+          kind: data.kind === "video" ? "video" : "image",
+          mimeType: data.mimeType,
+          byteSize: data.byteSize,
+          isFeatured: draft.media.length === 0 && uploaded.length === 0 && data.kind !== "video",
+        });
+      }
+      if (uploaded.length) {
+        update("media", [...draft.media, ...uploaded]);
+      }
+    } catch {
+      setErrors(["Network error while uploading media."]);
+    } finally {
+      setQuickUploading(false);
+    }
+  }
+
   useEffect(() => {
     if (!dirty) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -185,7 +360,6 @@ export function ProductEditor({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
 
-  // Live slug uniqueness check
   useEffect(() => {
     const slug = draft.slug.trim();
     if (!slug) return;
@@ -208,7 +382,6 @@ export function ProductEditor({
     ? slugState
     : { checking: false, available: null as boolean | null, reason: "" };
 
-  // Profit & margin calculation
   const pricingStats = useMemo(() => {
     const sell = Number(draft.price);
     const cost = Number(draft.costPerItem);
@@ -216,8 +389,7 @@ export function ProductEditor({
       return { profit: "—", margin: "—" };
     }
     const profit = sell - cost;
-    const margin = (profit / sell) * 100;
-    return { profit: formatUsd(profit), margin: `${margin.toFixed(1)}%` };
+    return { profit: formatUsd(profit), margin: `${((profit / sell) * 100).toFixed(1)}%` };
   }, [draft.price, draft.costPerItem]);
 
   const subcategoriesForSelected = useMemo(
@@ -225,17 +397,26 @@ export function ProductEditor({
     [taxonomy.subcategories, draft.category],
   );
 
-  const filteredCategories = useMemo(() => {
-    const q = catQuery.trim().toLowerCase();
-    return taxonomy.categories.filter((c) => !q || c.name.toLowerCase().includes(q) || c.slug.includes(q));
-  }, [taxonomy.categories, catQuery]);
-
   const filteredCollections = useMemo(() => {
     const q = colQuery.trim().toLowerCase();
     return taxonomy.collections.filter((c) => !q || c.title.toLowerCase().includes(q) || c.slug.includes(q));
   }, [taxonomy.collections, colQuery]);
 
-  const categorySpecificFields = draft.jewelleryType ? (CATEGORY_ATTR_FIELDS[draft.jewelleryType] ?? []) : [];
+  const colorMediaStatus = useMemo(() => {
+    if (!variantColors.length) return { total: 0, covered: 0, missing: 0 };
+    const covered = variantColors.filter((color) =>
+      draft.media.some(
+        (m) =>
+          m.kind === "image" &&
+          Boolean(m.variantOptionKey) &&
+          isColorOptionKey(m.variantOptionKey ?? "") &&
+          normalizeToken(m.variantOptionValue) === normalizeToken(color),
+      ),
+    ).length;
+    return { total: variantColors.length, covered, missing: variantColors.length - covered };
+  }, [variantColors, draft.media]);
+
+  const activeVariants = useMemo(() => draft.variants.filter((v) => v.enabled !== false), [draft.variants]);
 
   const publishChecklist = useMemo(() => {
     const issues = validateProductForPublish(draft);
@@ -254,30 +435,6 @@ export function ProductEditor({
     setDirty(true);
     setNotice("");
     setErrors([]);
-  }
-
-  function handleSubcategoryChange(subcategorySlug: string) {
-    setDraft((prev) => ({
-      ...prev,
-      subcategory: subcategorySlug,
-      jewelleryType:
-        resolveJewelleryTypeFromHierarchy(prev.category || undefined, subcategorySlug) ?? prev.jewelleryType,
-    }));
-    setDirty(true);
-  }
-
-  function assignColorImageToVariants(colorValue: string, imageUrl: string) {
-    setDraft((prev) => ({
-      ...prev,
-      variants: prev.variants.map((v) => {
-        const matchesColor = Object.entries(v.options).some(
-          ([k, val]) =>
-            k.toLowerCase().includes("color") && val.trim().toLowerCase() === colorValue.trim().toLowerCase(),
-        );
-        return matchesColor ? { ...v, imagePaths: [imageUrl] } : v;
-      }),
-    }));
-    setDirty(true);
   }
 
   function applyBasePriceToAllVariants() {
@@ -343,7 +500,11 @@ export function ProductEditor({
       const res = await fetch(endpoint, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ product: candidate, intent, action: intent === "publish" ? "publish" : undefined }),
+        body: JSON.stringify({
+          product: candidate,
+          intent,
+          action: intent === "publish" ? "publish" : undefined,
+        }),
       });
 
       const data = await res.json();
@@ -379,60 +540,240 @@ export function ProductEditor({
     void submitProduct("save");
   }
 
+  const activePreviewVariant = useMemo(() => {
+    if (!draft.variants.length) return undefined;
+    if (previewColor) {
+      const matchColor = draft.variants.find(
+        (v, idx) =>
+          idx === previewVariantIdx &&
+          Object.entries(v.options).some(
+            ([k, val]) => isColorOptionKey(k) && normalizeToken(val) === normalizeToken(previewColor),
+          ),
+      );
+      if (matchColor) return matchColor;
+      const firstOfColor = draft.variants.find((v) =>
+        Object.entries(v.options).some(
+          ([k, val]) => isColorOptionKey(k) && normalizeToken(val) === normalizeToken(previewColor),
+        ),
+      );
+      if (firstOfColor) return firstOfColor;
+    }
+    return draft.variants[previewVariantIdx] ?? draft.variants[0];
+  }, [draft.variants, previewColor, previewVariantIdx]);
+
+  const previewGallery = useMemo(() => {
+    const resolvable = draft.media.map((m) => ({
+      url: m.path,
+      alt: m.alt || draft.title || "Product preview",
+      kind: m.kind,
+      isFeatured: m.isFeatured,
+      variantOptionKey: m.variantOptionKey,
+      variantOptionValue: m.variantOptionValue,
+    }));
+    const selectedOpts = activePreviewVariant?.options ?? (previewColor ? { metal_color: previewColor } : undefined);
+    return resolveVariantMediaGallery(resolvable, {
+      selectedOptions: selectedOpts,
+      variantComboKey: activePreviewVariant ? combinationKey(activePreviewVariant.options) : undefined,
+      variantImageUrl: activePreviewVariant?.imagePaths?.[0],
+    });
+  }, [draft.media, draft.title, activePreviewVariant, previewColor]);
+
   const featuredImg = draft.media.find((m) => m.kind === "image" && m.path.trim())?.path;
-  const activePreviewVariant = draft.variants[previewVariantIdx];
-  const previewImg = activePreviewVariant?.imagePaths?.[0] || featuredImg;
+  const previewImg = previewGallery.items[Math.min(previewThumbIdx, Math.max(0, previewGallery.items.length - 1))]?.url;
   const previewPrice = activePreviewVariant?.price || draft.price || "0.00";
+  const previewCompare = activePreviewVariant?.compareAtPrice || draft.compareAtPrice;
+  const previewInStock = activePreviewVariant
+    ? !activePreviewVariant.trackInventory ||
+      Number(activePreviewVariant.inventoryQuantity || 0) > 0 ||
+      Boolean(activePreviewVariant.continueSelling)
+    : !draft.trackInventory || Number(draft.inventoryQuantity || 0) > 0 || draft.continueSelling;
+
   const seoTitleText = draft.seoTitle || draft.title || "Product title";
   const seoMetaText =
     draft.metaDescription ||
     draft.shortDescription ||
     stripHtmlToPlainText(draft.description).slice(0, 160) ||
-    "Add a compelling description to improve search visibility.";
+    "Add a concise description to preview how this piece appears in search results.";
+
+  const activeMetaType: JewelleryType | undefined =
+    draft.jewelleryType ||
+    resolveJewelleryTypeFromHierarchy(draft.category || undefined, draft.subcategory || undefined);
+  const additionalMetaFields = activeMetaType ? CATEGORY_SPECIFIC_META_FIELDS[activeMetaType] : [];
+  const activeMetaTypeLabel = activeMetaType
+    ? `${activeMetaType.charAt(0).toUpperCase()}${activeMetaType.slice(1).replace(/-/g, " ")}`
+    : "";
+
+  function renderMetaFieldRow(field: ProductMetaFieldDef) {
+    const val = String((draft.specifications as Record<string, unknown>)[field.key] ?? "");
+    const isEditing = editingMetaKey === field.key;
+    const hasOptions = Boolean(field.options?.length);
+    const selectedValues = hasOptions ? parseMultiSpec(val) : [];
+
+    function toggleFieldOption(opt: string) {
+      if (!field.multiSelect) {
+        updateSpec(field.key, normalizeToken(val) === normalizeToken(opt) ? "" : opt);
+        setEditingMetaKey(null);
+        return;
+      }
+      const exists = selectedValues.some((v) => normalizeToken(v) === normalizeToken(opt));
+      const next = exists
+        ? selectedValues.filter((v) => normalizeToken(v) !== normalizeToken(opt))
+        : [...selectedValues, opt];
+      updateSpec(field.key, next.join(", "));
+    }
+
+    return (
+      <div
+        className={`adm-ed-meta-row${hasOptions ? " is-clickable" : ""}${hasOptions && isEditing ? " is-editing" : ""}`}
+        key={field.key}
+        onClick={() => hasOptions && !isEditing && setEditingMetaKey(field.key)}
+      >
+        <span className="adm-ed-meta-key">{field.label}</span>
+        {hasOptions ? (
+          <div className="adm-ed-pill-choices">
+            {isEditing ? (
+              <>
+                {field.options!.map((opt) => {
+                  const isSelected = selectedValues.some((v) => normalizeToken(v) === normalizeToken(opt));
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      aria-pressed={isSelected}
+                      className={`adm-ed-meta-chip${isSelected ? " is-active" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFieldOption(opt);
+                      }}
+                    >
+                      <span>{opt}</span>
+                      {isSelected && <span className="adm-ed-chip-check" aria-hidden="true">✓</span>}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  className="adm-link-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingMetaKey(null);
+                  }}
+                >
+                  Done
+                </button>
+              </>
+            ) : selectedValues.length > 0 ? (
+              <>
+                {selectedValues.map((item) => (
+                  <span key={item} className="adm-ed-meta-chip is-selected-plain">
+                    {item}
+                  </span>
+                ))}
+                <button
+                  type="button"
+                  className="adm-ed-meta-add-btn"
+                  aria-label={`Add or edit ${field.label}`}
+                  title={`Add or edit ${field.label}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingMetaKey(field.key);
+                  }}
+                >
+                  +
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="adm-ed-empty-val">Select…</span>
+                <button
+                  type="button"
+                  className="adm-ed-meta-add-btn"
+                  aria-label={`Select ${field.label}`}
+                  title={`Select ${field.label}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingMetaKey(field.key);
+                  }}
+                >
+                  +
+                </button>
+              </>
+            )}
+          </div>
+        ) : isEditing ? (
+          <div className="adm-inline-add" style={{ maxWidth: 260 }}>
+            <AdminInput
+              autoFocus
+              type={field.type ?? "text"}
+              step={field.type === "number" ? "0.01" : undefined}
+              placeholder={field.placeholder}
+              value={val}
+              onChange={(e) => updateSpec(field.key, e.target.value)}
+              onBlur={() => setEditingMetaKey(null)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") setEditingMetaKey(null);
+              }}
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={`adm-sp-meta-val${!val ? " is-empty" : ""}`}
+            onClick={() => setEditingMetaKey(field.key)}
+          >
+            {val ? `${val}${field.suffix ? ` ${field.suffix}` : ""}` : "No value"}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const statusTone =
+    draft.status === "active" ? "is-active" : draft.status === "archived" ? "is-archived" : "is-draft";
 
   return (
-    <form onSubmit={handleFormSubmit} className="adm-shopify-form">
-      {/* Sticky Top Action Bar */}
-      <div className="adm-sticky-bar">
-        <div className="adm-sticky-left">
-          <Link href="/admin/products" className="adm-back-link">← Products</Link>
-          <h1>{duplicate ? "Duplicate product" : product ? (draft.title || "Edit product") : "Add product"}</h1>
-          <AdminStatusBadge>
-            {draft.status === "active"
-              ? "Active"
-              : draft.status === "archived"
-                ? "Archived"
-                : "Draft"}
-          </AdminStatusBadge>
-          {dirty && <span className="adm-unsaved-pill">Unsaved changes</span>}
+    <form onSubmit={handleFormSubmit} className={`adm-shopify-form adm-ed-page${!product ? " is-new-product" : ""}`}>
+      {/* Slim Top Breadcrumb & Action Bar (matching reference screenshot) */}
+      <header className="adm-ed-topbar">
+        <div className="adm-ed-topbar-left">
+          <Link href="/admin/products" className="adm-ed-back-icon" aria-label="Back to products" title="Back to products">
+            ‹
+          </Link>
+          <Link href="/admin/products" className="adm-ed-crumb">Products</Link>
+          <span className="adm-ed-crumb-sep" aria-hidden="true">/</span>
+          <strong className="adm-ed-topbar-title">
+            {duplicate ? "Duplicate product" : draft.title || (product ? "Edit product" : "Add new product")}
+          </strong>
+          {dirty && <span className="adm-unsaved-pill">Unsaved</span>}
         </div>
-        <div className="adm-sticky-actions">
-          <button type="button" className="adm-secondary-button" onClick={() => setPreviewOpen(true)}>
-            Preview product
+
+        <div className="adm-ed-topbar-actions">
+          <button type="button" className="adm-ed-pill-btn" onClick={() => setPreviewOpen(true)}>
+            View
           </button>
           <button
             type="button"
-            className="adm-secondary-button"
+            className="adm-ed-pill-btn"
             disabled={Boolean(saving)}
             onClick={() => void submitProduct("draft")}
           >
-            {saving === "draft" ? "Saving…" : "Save as draft"}
+            {saving === "draft" ? "Saving…" : "Save draft"}
           </button>
-          <button type="submit" className="adm-secondary-button" disabled={Boolean(saving)}>
-            {saving === "save" ? "Saving…" : "Save product"}
+          <button type="submit" className="adm-ed-pill-btn" disabled={Boolean(saving)}>
+            {saving === "save" ? "Saving…" : "Save"}
           </button>
           <button
             type="button"
-            className="adm-button"
+            className="adm-ed-pill-btn is-primary"
             disabled={Boolean(saving)}
             onClick={() => void submitProduct("publish")}
           >
             {saving === "publish" ? "Publishing…" : "Publish"}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Real Connection Status Banner */}
+      {/* Banners */}
       {!canPersist && (
         <div className="adm-product-notice" role="status">
           <strong>{!backendStatus.schemaReady ? "Migration required" : "Staff sign-in required"}</strong>
@@ -467,15 +808,18 @@ export function ProductEditor({
         </div>
       )}
 
-      {/* Two-column Shopify-inspired Layout (70% / 30%) */}
-      <div className="adm-shopify-grid">
-        {/* MAIN COLUMN (~70%) */}
-        <div className="adm-editor-main">
-          <Card title="Product information">
-            <AdminFormField label="Product title" htmlFor="product-title">
-              <AdminInput
+      {/* Open Two-Column Editorial Layout (matching reference screenshot) */}
+      <div className="adm-ed-grid">
+        {/* ==================== LEFT MAIN COLUMN (~70%) ==================== */}
+        <div className="adm-ed-main">
+          {/* 1. Unified Product Information Card (Title + Description + URL Slug) */}
+          <section className="adm-ed-card adm-ed-info-card">
+            <div className="adm-ed-title-block">
+              <label htmlFor="product-title" className="adm-ed-micro-label">Product title</label>
+              <input
                 id="product-title"
-                placeholder="e.g. Eternal Solitaire Ring"
+                className="adm-ed-title-input"
+                placeholder="Bezel set round cut lab diamond tennis bracelet"
                 value={draft.title}
                 onChange={(e) => {
                   const title = e.target.value;
@@ -487,381 +831,261 @@ export function ProductEditor({
                   setDirty(true);
                 }}
               />
-            </AdminFormField>
+            </div>
 
-            <AdminFormField label="Short description" htmlFor="product-short">
-              <AdminTextarea
-                id="product-short"
-                rows={2}
-                placeholder="Brief one-line luxury summary displayed near the title."
-                value={draft.shortDescription}
-                onChange={(e) => update("shortDescription", e.target.value)}
-              />
-            </AdminFormField>
-
-            <AdminFormField label="Full description" htmlFor="product-desc">
+            <div className="adm-ed-desc-block">
               <RichTextEditor
                 id="product-desc"
                 value={draft.description}
                 onChange={(html) => update("description", html)}
               />
-            </AdminFormField>
+            </div>
 
-            <div className="adm-field-grid">
-              <AdminFormField label="Product handle / URL slug" htmlFor="product-slug">
-                <AdminInput
+            <div className="adm-ed-slug-section">
+              <div className="adm-ed-slug-head">
+                <label htmlFor="product-slug" className="adm-ed-micro-label">Product handle / URL slug</label>
+                <span
+                  className={`adm-ed-slug-status${
+                    displayedSlugState.available === true
+                      ? " is-available"
+                      : displayedSlugState.available === false
+                        ? " is-taken"
+                        : ""
+                  }`}
+                >
+                  {displayedSlugState.checking
+                    ? "Checking…"
+                    : displayedSlugState.available === true
+                      ? "Available"
+                      : displayedSlugState.available === false
+                        ? displayedSlugState.reason || "Unavailable"
+                        : "Auto-generated from title"}
+                </span>
+              </div>
+              <div className="adm-ed-slug-box">
+                <span className="adm-ed-slug-prefix">ohiraa.com/products/</span>
+                <input
                   id="product-slug"
-                  placeholder="eternal-solitaire-ring"
+                  className="adm-ed-slug-input"
+                  placeholder="product-slug"
                   value={draft.slug}
                   onChange={(e) => {
                     setSlugEdited(true);
                     update("slug", slugify(e.target.value));
                   }}
                 />
-                <small className={displayedSlugState.available === false ? "adm-inline-error" : "adm-field-hint"}>
-                  {displayedSlugState.checking
-                    ? "Checking availability…"
-                    : displayedSlugState.available === true
-                      ? `Available · ohiraa.com/products/${draft.slug}`
-                      : displayedSlugState.available === false
-                        ? displayedSlugState.reason
-                        : `URL: ohiraa.com/products/${draft.slug || "product-slug"}`}
-                </small>
-              </AdminFormField>
-
-              <AdminFormField label="Product type" htmlFor="product-type-label">
-                <AdminInput
-                  id="product-type-label"
-                  placeholder="e.g. Fine Ring, Tennis Bracelet"
-                  value={draft.productType}
-                  onChange={(e) => update("productType", e.target.value)}
-                />
-              </AdminFormField>
-            </div>
-          </Card>
-
-          <Card
-            title="Product media"
-            subtitle="Drag to reorder. The first image is the featured image. Map images to metal colors to auto-switch on the storefront."
-          >
-            <MediaManager
-              media={draft.media}
-              metalColorOptions={variantColors}
-              onChange={(media) => update("media", media)}
-              onAssignColorImage={assignColorImageToVariants}
-              canUpload={canPersist}
-            />
-          </Card>
-
-          <Card
-            title="Category & jewelry attributes"
-            subtitle="Relevant specification fields appear automatically based on the selected category."
-          >
-            <div className="adm-field-grid">
-              <AdminFormField label="Search & select category" htmlFor="cat-search">
-                <AdminInput
-                  id="cat-search"
-                  placeholder="Filter categories..."
-                  value={catQuery}
-                  onChange={(e) => setCatQuery(e.target.value)}
-                />
-                <AdminSelect
-                  id="product-category"
-                  value={draft.category}
-                  onChange={(e) => handleCategoryChange(e.target.value as CollectionSlug | "")}
-                >
-                  <option value="">Select category</option>
-                  {filteredCategories.map((c) => (
-                    <option key={c.slug} value={c.slug}>{c.name}</option>
-                  ))}
-                </AdminSelect>
-              </AdminFormField>
-
-              <AdminFormField label="Subcategory" htmlFor="product-subcategory">
-                <AdminSelect
-                  id="product-subcategory"
-                  value={draft.subcategory}
-                  disabled={!draft.category}
-                  onChange={(e) => handleSubcategoryChange(e.target.value)}
-                >
-                  <option value="">Select subcategory</option>
-                  {subcategoriesForSelected.map((sub) => (
-                    <option key={sub.slug} value={sub.slug}>{sub.name}</option>
-                  ))}
-                </AdminSelect>
-              </AdminFormField>
-            </div>
-
-            <div className="adm-field-grid">
-              <AdminFormField label="Jewellery type" htmlFor="product-jtype">
-                <AdminSelect
-                  id="product-jtype"
-                  value={draft.jewelleryType}
-                  onChange={(e) => update("jewelleryType", e.target.value as JewelleryType | "")}
-                >
-                  <option value="">Select type</option>
-                  {jewelleryTypes.map((type) => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </AdminSelect>
-              </AdminFormField>
-              <div className="adm-check-align">
-                <label className="adm-check-label">
-                  <input
-                    type="checkbox"
-                    checked={draft.hasDiamonds}
-                    onChange={(e) => update("hasDiamonds", e.target.checked)}
-                  />
-                  Contains diamonds
-                </label>
               </div>
             </div>
+          </section>
 
-            <fieldset className="adm-checkbox-group">
-              <legend>Additional categories</legend>
-              {Object.entries(collectionLabels)
-                .filter(([key]) => key !== draft.category)
-                .map(([key, label]) => (
-                  <label key={key}>
-                    <input
-                      type="checkbox"
-                      checked={draft.additionalCategories.includes(key as CollectionSlug)}
-                      onChange={(e) =>
-                        update(
-                          "additionalCategories",
-                          e.target.checked
-                            ? [...draft.additionalCategories, key as CollectionSlug]
-                            : draft.additionalCategories.filter((v) => v !== key),
-                        )
-                      }
-                    />
-                    {label}
-                  </label>
-                ))}
-            </fieldset>
-
-            <h3 className="adm-subsection-title">Common jewelry attributes</h3>
-            <div className="adm-field-grid adm-attr-grid">
-              {COMMON_ATTR_FIELDS.map((field) => (
-                <AdminFormField
-                  key={field.key}
-                  label={`${field.label}${field.unit ? ` (${field.unit})` : ""}`}
-                  htmlFor={`attr-${field.key}`}
+          {/* Media Strip (directly beneath the Title/Description/Slug card) */}
+          <section className="adm-ed-hero">
+            <div className="adm-ed-media-strip">
+              {draft.media.map((item, idx) => (
+                <button
+                  key={`${item.path}-${idx}`}
+                  type="button"
+                  className={`adm-ed-media-tile${idx === 0 && item.kind === "image" ? " is-featured" : ""}`}
+                  title={item.alt || "Edit media"}
+                  onClick={() => setMediaDrawerOpen(true)}
                 >
-                  {field.type === "select" ? (
-                    <AdminSelect
-                      id={`attr-${field.key}`}
-                      value={String((draft.specifications as Record<string, unknown>)[field.key] ?? "")}
-                      onChange={(e) => updateSpec(field.key, e.target.value)}
-                    >
-                      <option value="">Select...</option>
-                      {field.options?.map((opt) => (
-                        <option key={opt} value={opt}>{opt}</option>
-                      ))}
-                    </AdminSelect>
+                  {item.kind === "video" ? (
+                    <video src={item.path} muted playsInline />
                   ) : (
-                    <AdminInput
-                      id={`attr-${field.key}`}
-                      type={field.type === "number" ? "number" : "text"}
-                      step={field.type === "number" ? "0.01" : undefined}
-                      value={String((draft.specifications as Record<string, unknown>)[field.key] ?? "")}
-                      onChange={(e) => updateSpec(field.key, e.target.value)}
-                    />
+                    <Image src={item.path} alt={item.alt || "Product media"} fill sizes="120px" unoptimized />
                   )}
-                </AdminFormField>
+                  {item.variantOptionValue && (
+                    <span className="adm-ed-tile-tag">{item.variantOptionValue}</span>
+                  )}
+                </button>
               ))}
+
+              <input
+                ref={quickFileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
+                multiple
+                hidden
+                onChange={(e) => {
+                  void handleQuickUpload(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                className="adm-ed-media-add"
+                disabled={quickUploading}
+                onClick={() => quickFileInputRef.current?.click()}
+                title="Upload product images"
+              >
+                {quickUploading ? "…" : "+"}
+                <span>{draft.media.length === 0 ? "Add media" : "Upload"}</span>
+              </button>
+
+              <button
+                type="button"
+                className="adm-ed-media-manage"
+                onClick={() => setMediaDrawerOpen((v) => !v)}
+              >
+                {mediaDrawerOpen ? "Close manager" : draft.media.length ? "Manage media" : "Library"}
+              </button>
             </div>
 
-            {categorySpecificFields.length > 0 && (
-              <>
-                <h3 className="adm-subsection-title">
-                  {draft.jewelleryType.charAt(0).toUpperCase() + draft.jewelleryType.slice(1)}-specific attributes
-                </h3>
-                <div className="adm-field-grid adm-attr-grid">
-                  {categorySpecificFields.map((field) => (
-                    <AdminFormField
-                      key={field.key}
-                      label={`${field.label}${field.unit ? ` (${field.unit})` : ""}`}
-                      htmlFor={`attr-${field.key}`}
-                    >
-                      {field.type === "select" ? (
-                        <AdminSelect
-                          id={`attr-${field.key}`}
-                          value={String((draft.specifications as Record<string, unknown>)[field.key] ?? "")}
-                          onChange={(e) => updateSpec(field.key, e.target.value)}
-                        >
-                          <option value="">Select...</option>
-                          {field.options?.map((opt) => (
-                            <option key={opt} value={opt}>{opt}</option>
-                          ))}
-                        </AdminSelect>
-                      ) : (
-                        <AdminInput
-                          id={`attr-${field.key}`}
-                          type={field.type === "number" ? "number" : "text"}
-                          step={field.type === "number" ? "0.01" : undefined}
-                          value={String((draft.specifications as Record<string, unknown>)[field.key] ?? "")}
-                          onChange={(e) => updateSpec(field.key, e.target.value)}
-                        />
-                      )}
-                    </AdminFormField>
-                  ))}
-                </div>
-              </>
+            {mediaDrawerOpen && (
+              <div className="adm-ed-media-drawer">
+                <MediaManager
+                  media={draft.media}
+                  metalColorOptions={variantColors}
+                  variants={draft.variants}
+                  onChange={(media) => update("media", media)}
+                  canUpload={canPersist}
+                />
+              </div>
             )}
-          </Card>
 
-          <Card title="Pricing">
-            <div className="adm-pricing-grid">
-              <AdminFormField label="Selling price" htmlFor="product-price">
-                <AdminInput
-                  id="product-price"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={draft.price}
-                  onChange={(e) => update("price", e.target.value)}
-                />
-              </AdminFormField>
-              <AdminFormField label="Compare-at price" htmlFor="product-compare">
-                <AdminInput
-                  id="product-compare"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={draft.compareAtPrice}
-                  onChange={(e) => update("compareAtPrice", e.target.value)}
-                />
-              </AdminFormField>
-              <AdminFormField label="Cost per item" htmlFor="product-cost">
-                <AdminInput
-                  id="product-cost"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={draft.costPerItem}
-                  onChange={(e) => update("costPerItem", e.target.value)}
-                />
-              </AdminFormField>
-              <AdminFormField label="Currency" htmlFor="product-currency">
-                <AdminSelect id="product-currency" value={draft.currency} disabled>
-                  <option value="USD">USD</option>
-                </AdminSelect>
-              </AdminFormField>
-            </div>
-
-            <div className="adm-profit-row">
-              <div>
-                <span className="adm-eyebrow">Profit</span>
-                <strong>{pricingStats.profit}</strong>
-              </div>
-              <div>
-                <span className="adm-eyebrow">Margin</span>
-                <strong>{pricingStats.margin}</strong>
-              </div>
-              <label className="adm-check-label">
-                <input
-                  type="checkbox"
-                  checked={draft.taxable}
-                  onChange={(e) => update("taxable", e.target.checked)}
-                />
-                Charge tax on this product
-              </label>
-              {draft.variants.length > 0 && (
+            {/* Subtle inline link strip for Short Description + Base SKU + Default pricing */}
+            <div className="adm-ed-sublinks">
+              <button
+                type="button"
+                className="adm-ed-subtle-btn"
+                onClick={() => setShortDescOpen((v) => !v)}
+              >
+                {shortDescOpen ? "− Hide short description & base SKU" : "+ Short description & base SKU"}
+              </button>
+              <button
+                type="button"
+                className="adm-ed-subtle-btn"
+                onClick={() => setPricingOpen((v) => !v)}
+              >
+                {pricingOpen ? "− Hide default pricing & stock" : `Default price: ${draft.price ? formatUsd(Number(draft.price)) : "Not set"}`}
+              </button>
+              {variantColors.length > 0 && (
                 <button
                   type="button"
-                  className="adm-secondary-button"
-                  onClick={applyBasePriceToAllVariants}
+                  className="adm-ed-subtle-btn"
+                  onClick={() => setColorMediaOpen((v) => !v)}
                 >
-                  Apply to all variants
+                  {colorMediaStatus.missing > 0
+                    ? `⚠ Colour galleries (${colorMediaStatus.covered}/${colorMediaStatus.total})`
+                    : `Colour galleries (${colorMediaStatus.covered}/${colorMediaStatus.total})`}
                 </button>
               )}
             </div>
-          </Card>
 
-          <Card title="Inventory">
-            <div className="adm-field-grid">
-              <AdminFormField label="Base SKU (product prefix)" htmlFor="product-sku">
-                <AdminInput
-                  id="product-sku"
-                  placeholder="001"
-                  value={draft.sku}
-                  onChange={(e) => update("sku", e.target.value)}
-                />
-              </AdminFormField>
-              <AdminFormField label="Barcode (ISBN, UPC, GTIN)" htmlFor="product-barcode">
-                <AdminInput
-                  id="product-barcode"
-                  placeholder="Optional"
-                  value={draft.barcode}
-                  onChange={(e) => update("barcode", e.target.value)}
-                />
-              </AdminFormField>
-            </div>
-
-            <div className="adm-field-grid">
-              <AdminFormField label="Available quantity" htmlFor="product-qty">
-                <AdminInput
-                  id="product-qty"
-                  type="number"
-                  min="0"
-                  step="1"
-                  disabled={!draft.trackInventory}
-                  value={draft.inventoryQuantity}
-                  onChange={(e) => update("inventoryQuantity", e.target.value)}
-                />
-              </AdminFormField>
-              <AdminFormField label="Low-stock threshold" htmlFor="product-lowstock">
-                <AdminInput
-                  id="product-lowstock"
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={draft.lowStockThreshold}
-                  onChange={(e) => update("lowStockThreshold", e.target.value)}
-                />
-              </AdminFormField>
-            </div>
-
-            <div className="adm-field-grid">
-              <AdminFormField label="Inventory location" htmlFor="product-location">
-                <AdminInput
-                  id="product-location"
-                  value={draft.inventoryLocation}
-                  onChange={(e) => update("inventoryLocation", e.target.value)}
-                />
-              </AdminFormField>
-              <div className="adm-check-stack">
-                <label className="adm-check-label">
-                  <input
-                    type="checkbox"
-                    checked={draft.trackInventory}
-                    onChange={(e) => update("trackInventory", e.target.checked)}
+            {shortDescOpen && (
+              <div className="adm-ed-expand-box">
+                <AdminFormField label="Short description" htmlFor="product-short">
+                  <AdminTextarea
+                    id="product-short"
+                    rows={2}
+                    placeholder="Brief one-line luxury summary displayed near the title."
+                    value={draft.shortDescription}
+                    onChange={(e) => update("shortDescription", e.target.value)}
                   />
-                  Track inventory quantity
-                </label>
-                <label className="adm-check-label">
-                  <input
-                    type="checkbox"
-                    checked={draft.continueSelling}
-                    onChange={(e) => update("continueSelling", e.target.checked)}
-                  />
-                  Continue selling when out of stock
-                </label>
+                </AdminFormField>
+                <div className="adm-field-grid">
+                  <AdminFormField label="Base SKU prefix" htmlFor="product-sku">
+                    <AdminInput
+                      id="product-sku"
+                      placeholder="001"
+                      value={draft.sku}
+                      onChange={(e) => update("sku", e.target.value)}
+                    />
+                  </AdminFormField>
+                </div>
               </div>
-            </div>
-          </Card>
+            )}
 
-          <Card
-            title="Variants"
-            subtitle="Add options like Ring Size, Gold Karat, and Metal Color to auto-generate combinations with unique SKUs."
-          >
+            {pricingOpen && (
+              <div className="adm-ed-expand-box">
+                <div className="adm-pricing-grid">
+                  <AdminFormField label="Default price" htmlFor="product-price">
+                    <AdminInput
+                      id="product-price"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={draft.price}
+                      onChange={(e) => update("price", e.target.value)}
+                    />
+                  </AdminFormField>
+                  <AdminFormField label="Compare-at" htmlFor="product-compare">
+                    <AdminInput
+                      id="product-compare"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={draft.compareAtPrice}
+                      onChange={(e) => update("compareAtPrice", e.target.value)}
+                    />
+                  </AdminFormField>
+                  <AdminFormField label="Cost per item" htmlFor="product-cost">
+                    <AdminInput
+                      id="product-cost"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={draft.costPerItem}
+                      onChange={(e) => update("costPerItem", e.target.value)}
+                    />
+                  </AdminFormField>
+                  <AdminFormField label="Single-item qty" htmlFor="product-qty">
+                    <AdminInput
+                      id="product-qty"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={draft.inventoryQuantity}
+                      onChange={(e) => update("inventoryQuantity", e.target.value)}
+                    />
+                  </AdminFormField>
+                </div>
+                <div className="adm-profit-row">
+                  <div>
+                    <span className="adm-eyebrow">Profit</span>
+                    <strong>{pricingStats.profit}</strong>
+                  </div>
+                  <div>
+                    <span className="adm-eyebrow">Margin</span>
+                    <strong>{pricingStats.margin}</strong>
+                  </div>
+                  <label className="adm-check-label">
+                    <input
+                      type="checkbox"
+                      checked={draft.taxable}
+                      onChange={(e) => update("taxable", e.target.checked)}
+                    />
+                    Charge tax
+                  </label>
+                  <label className="adm-check-label">
+                    <input
+                      type="checkbox"
+                      checked={draft.trackInventory}
+                      onChange={(e) => update("trackInventory", e.target.checked)}
+                    />
+                    Track inventory
+                  </label>
+                  {draft.variants.length > 0 && (
+                    <button type="button" className="adm-secondary-button" onClick={applyBasePriceToAllVariants}>
+                      Apply to all variants
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* 2. Split-Pane Options & Variants (exact Shopify reference layout) */}
+          <section className="adm-ed-variants-block">
             <VariantEditor
+              productTitle={draft.title}
               rows={draft.variants}
+              initialAxes={draft.variantOptions.axes}
               onChange={(rows) => update("variants", rows)}
+              onAxesChange={handleAxesChange}
               attributes={PRODUCT_ATTRIBUTE_REGISTRY.filter((def) => def.supportsVariants)}
               jewelleryType={draft.jewelleryType}
               category={draft.category}
@@ -869,210 +1093,772 @@ export function ProductEditor({
               price={draft.price}
               compareAtPrice={draft.compareAtPrice}
               costPerItem={draft.costPerItem}
+              taxable={draft.taxable}
+              onTaxableChange={(val) => update("taxable", val)}
+              baseProduct={{
+                sku: draft.sku,
+                barcode: draft.barcode,
+                trackInventory: draft.trackInventory,
+                inventoryQuantity: draft.inventoryQuantity,
+                continueSelling: draft.continueSelling,
+                onPatch: (p) => {
+                  setDraft((prev) => ({
+                    ...prev,
+                    ...(p.price !== undefined ? { price: p.price } : {}),
+                    ...(p.compareAtPrice !== undefined ? { compareAtPrice: p.compareAtPrice } : {}),
+                    ...(p.costPerItem !== undefined ? { costPerItem: p.costPerItem } : {}),
+                    ...(p.sku !== undefined ? { sku: p.sku } : {}),
+                    ...(p.barcode !== undefined ? { barcode: p.barcode } : {}),
+                    ...(p.trackInventory !== undefined ? { trackInventory: p.trackInventory } : {}),
+                    ...(p.inventoryQuantity !== undefined ? { inventoryQuantity: p.inventoryQuantity } : {}),
+                    ...(p.continueSelling !== undefined ? { continueSelling: p.continueSelling } : {}),
+                  }));
+                  setDirty(true);
+                },
+              }}
+              shipping={{
+                requiresShipping: draft.requiresShipping,
+                weight: draft.shippingWeight,
+                weightUnit: draft.shippingWeightUnit,
+                length: draft.shippingDimensions?.length,
+                width: draft.shippingDimensions?.width,
+                height: draft.shippingDimensions?.height,
+              }}
+              onShippingChange={(patch) => {
+                setDraft((prev) => ({
+                  ...prev,
+                  ...(patch.requiresShipping !== undefined ? { requiresShipping: patch.requiresShipping } : {}),
+                  ...(patch.weight !== undefined ? { shippingWeight: patch.weight } : {}),
+                  ...(patch.weightUnit !== undefined ? { shippingWeightUnit: patch.weightUnit } : {}),
+                  shippingDimensions: {
+                    ...prev.shippingDimensions,
+                    ...(patch.length !== undefined ? { length: patch.length } : {}),
+                    ...(patch.width !== undefined ? { width: patch.width } : {}),
+                    ...(patch.height !== undefined ? { height: patch.height } : {}),
+                  },
+                }));
+                setDirty(true);
+              }}
               media={draft.media}
-              onAxesColorsChange={setVariantColors}
+              onAxesColorsChange={handleAxesColorsChange}
+              onJumpToVariantMedia={() => {
+                setColorMediaOpen(true);
+                window.setTimeout(() => {
+                  document.getElementById("ohiraa-variant-media-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 40);
+              }}
             />
-          </Card>
+          </section>
 
-          <Card title="Search engine listing">
-            <AdminFormField label={`SEO page title (${draft.seoTitle.length}/70)`} htmlFor="product-seo-title">
-              <AdminInput
-                id="product-seo-title"
-                maxLength={70}
-                placeholder={draft.title || "Eternal Solitaire Ring | OHIRAA"}
-                value={draft.seoTitle}
-                onChange={(e) => update("seoTitle", e.target.value)}
-              />
-            </AdminFormField>
-            <AdminFormField
-              label={`Meta description (${draft.metaDescription.length}/160)`}
-              htmlFor="product-seo-meta"
+          {/* Colour-specific multi-image galleries (collapsible, open when toggled or when missing images) */}
+          {(colorMediaOpen || (variantColors.length > 0 && colorMediaStatus.missing > 0)) && (
+            <section id="ohiraa-variant-media-section" className="adm-ed-card">
+              <button
+                type="button"
+                className="adm-ed-card-head"
+                onClick={() => setColorMediaOpen((v) => !v)}
+              >
+                <div className="adm-ed-card-head-left">
+                  <h2>Colour-specific media galleries</h2>
+                  <span className={`adm-summary-pill${colorMediaStatus.missing > 0 ? " is-warn" : " is-ok"}`}>
+                    {colorMediaStatus.covered}/{colorMediaStatus.total} assigned
+                  </span>
+                </div>
+                <span className="adm-ed-caret">{colorMediaOpen ? "⌃" : "⌄"}</span>
+              </button>
+              <div className="adm-ed-card-body">
+                <ColorMediaManager
+                  media={draft.media}
+                  colors={variantColors}
+                  variants={draft.variants}
+                  productTitle={draft.title}
+                  onChange={(media) => update("media", media)}
+                  canUpload={canPersist}
+                />
+              </div>
+            </section>
+          )}
+
+          {/* 3. Category Metafields Card (exact horizontal pill rows from screenshot) */}
+          <section className="adm-ed-card">
+            <button
+              type="button"
+              className="adm-ed-card-head"
+              aria-expanded={catMetaOpen}
+              onClick={() => setCatMetaOpen((v) => !v)}
             >
-              <AdminTextarea
-                id="product-seo-meta"
-                rows={3}
-                maxLength={160}
-                placeholder="Write a concise summary for search engines."
-                value={draft.metaDescription}
-                onChange={(e) => update("metaDescription", e.target.value)}
-              />
-            </AdminFormField>
-            <div className="adm-search-preview">
-              <small>Search preview</small>
-              <strong>{seoTitleText}</strong>
-              <span className="adm-search-url">https://ohiraa.com/products/{draft.slug || "product-slug"}</span>
-              <p>{seoMetaText}</p>
+              <div className="adm-ed-card-head-left">
+                <h2>Category metafields</h2>
+                <span className="adm-ed-head-sub">
+                  {draft.category ? `${collectionLabels[draft.category]} in Jewellery` : "Select category in sidebar"}
+                </span>
+              </div>
+              <span className="adm-ed-caret" style={{ transform: catMetaOpen ? "rotate(0deg)" : "rotate(180deg)" }}>⌃</span>
+            </button>
+
+            {catMetaOpen && (
+              <div className="adm-ed-meta-table">
+                {CATEGORY_META_ROWS.map((row) => {
+                  const currentVal = String((draft.specifications as Record<string, unknown>)[row.key] ?? "");
+                  const isColorRow = Boolean(row.isColor);
+                  const isPurityRow = Boolean(row.isPurity);
+                  const isMulti = Boolean(row.multiSelect);
+                  const isReadOnly = Boolean(row.readOnlyFromVariants);
+                  const isOpen = !isReadOnly && editingCatMetaKey === row.key;
+                  const matchToken = (a: string, b: string) =>
+                    isPurityRow ? normalizePurityToken(a) === normalizePurityToken(b) : normalizeToken(a) === normalizeToken(b);
+
+                  const specValues = parseMultiSpec(currentVal);
+                  const syncedValues = isColorRow
+                    ? variantColors
+                    : isPurityRow
+                      ? extractPuritiesFromDraft(draft)
+                      : [];
+
+                  const selectedValues: string[] = [];
+                  const sourcePool = isReadOnly ? syncedValues : [...syncedValues, ...specValues];
+                  for (const val of sourcePool) {
+                    if (!selectedValues.some((existing) => matchToken(existing, val))) {
+                      selectedValues.push(isPurityRow ? formatPurityLabel(val) : val);
+                    }
+                  }
+
+                  function toggleMetaOption(opt: string) {
+                    if (isReadOnly) return;
+                    if (!isMulti) {
+                      updateSpec(row.key, matchToken(currentVal, opt) ? "" : opt);
+                      return;
+                    }
+                    const existsInSpec = specValues.some((v) => matchToken(v, opt));
+                    const nextSpec = existsInSpec
+                      ? specValues.filter((v) => !matchToken(v, opt))
+                      : [...specValues, opt];
+                    updateSpec(row.key, nextSpec.join(", "));
+                  }
+
+                  return (
+                    <div
+                      className={`adm-ed-meta-row${isReadOnly ? "" : " is-clickable"}${isOpen ? " is-editing" : ""}`}
+                      key={row.key}
+                      onClick={() => !isReadOnly && !isOpen && setEditingCatMetaKey(row.key)}
+                    >
+                      <span className="adm-ed-meta-key">{row.label}</span>
+                      <div className="adm-ed-pill-choices">
+                        {isReadOnly ? (
+                          selectedValues.length > 0 ? (
+                            <>
+                              {selectedValues.map((val) => {
+                                const swatch = isColorRow ? getMetalSwatchStyle(val) : null;
+                                return (
+                                  <span key={val} className="adm-ed-meta-chip is-selected-plain">
+                                    {swatch && (
+                                      <span
+                                        className="adm-swatch-dot"
+                                        style={{ width: 14, height: 14, background: swatch.background, borderColor: swatch.borderColor }}
+                                      />
+                                    )}
+                                    <span>{val}</span>
+                                  </span>
+                                );
+                              })}
+                              <span className="adm-ed-empty-val" style={{ marginLeft: 4 }}>
+                                Synced from variants above
+                              </span>
+                            </>
+                          ) : (
+                            <span className="adm-ed-empty-val">Set in options above</span>
+                          )
+                        ) : isOpen ? (
+                          <>
+                            {row.options.map((opt) => {
+                              const isSelected = selectedValues.some((v) => matchToken(v, opt));
+                              const isSyncedFromVariant = syncedValues.some((v) => matchToken(v, opt));
+                              const swatch = isColorRow ? getMetalSwatchStyle(opt) : null;
+                              return (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  aria-pressed={isSelected}
+                                  title={
+                                    isSyncedFromVariant
+                                      ? "Synced from product variants above"
+                                      : isSelected
+                                        ? "Click to remove"
+                                        : "Click to select"
+                                  }
+                                  className={`adm-ed-meta-chip${isSelected ? " is-active" : ""}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleMetaOption(opt);
+                                  }}
+                                >
+                                  {swatch && (
+                                    <span
+                                      className="adm-swatch-dot"
+                                      style={{ width: 13, height: 13, background: swatch.background, borderColor: swatch.borderColor }}
+                                    />
+                                  )}
+                                  <span>{opt}</span>
+                                  {isSelected && <span className="adm-ed-chip-check" aria-hidden="true">✓</span>}
+                                </button>
+                              );
+                            })}
+                            <button
+                              type="button"
+                              className="adm-link-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingCatMetaKey(null);
+                              }}
+                            >
+                              Done
+                            </button>
+                          </>
+                        ) : selectedValues.length > 0 ? (
+                          <>
+                            {selectedValues.map((val) => {
+                              const swatch = isColorRow ? getMetalSwatchStyle(val) : null;
+                              return (
+                                <span key={val} className="adm-ed-meta-chip is-selected-plain">
+                                  {swatch && (
+                                    <span
+                                      className="adm-swatch-dot"
+                                      style={{ width: 14, height: 14, background: swatch.background, borderColor: swatch.borderColor }}
+                                    />
+                                  )}
+                                  <span>{val}</span>
+                                </span>
+                              );
+                            })}
+                            <button
+                              type="button"
+                              className="adm-ed-meta-add-btn"
+                              aria-label={`Add or edit ${row.label}`}
+                              title={`Add or edit ${row.label}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingCatMetaKey(row.key);
+                              }}
+                            >
+                              +
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <span className="adm-ed-empty-val">Select…</span>
+                            <button
+                              type="button"
+                              className="adm-ed-meta-add-btn"
+                              aria-label={`Add ${row.label}`}
+                              title={`Add ${row.label}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingCatMetaKey(row.key);
+                              }}
+                            >
+                              +
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+                <div
+                  className={`adm-ed-meta-row is-clickable${editingCatMetaKey === "additional_categories" ? " is-editing" : ""}`}
+                  onClick={() => editingCatMetaKey !== "additional_categories" && setEditingCatMetaKey("additional_categories")}
+                >
+                  <span className="adm-ed-meta-key">Additional categories</span>
+                  <div className="adm-ed-pill-choices">
+                    {editingCatMetaKey === "additional_categories" ? (
+                      <>
+                        {Object.entries(collectionLabels)
+                          .filter(([key]) => key !== draft.category)
+                          .map(([key, label]) => {
+                            const checked = draft.additionalCategories.includes(key as CollectionSlug);
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                aria-pressed={checked}
+                                className={`adm-ed-meta-chip${checked ? " is-active" : ""}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  update(
+                                    "additionalCategories",
+                                    checked
+                                      ? draft.additionalCategories.filter((v) => v !== key)
+                                      : [...draft.additionalCategories, key as CollectionSlug],
+                                  );
+                                }}
+                              >
+                                <span>{label}</span>
+                                {checked && <span className="adm-ed-chip-check" aria-hidden="true">✓</span>}
+                              </button>
+                            );
+                          })}
+                        <button
+                          type="button"
+                          className="adm-link-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingCatMetaKey(null);
+                          }}
+                        >
+                          Done
+                        </button>
+                      </>
+                    ) : draft.additionalCategories.length > 0 ? (
+                      <>
+                        {draft.additionalCategories.map((slug) => (
+                          <span key={slug} className="adm-ed-meta-chip is-selected-plain">
+                            {collectionLabels[slug]}
+                          </span>
+                        ))}
+                        <button
+                          type="button"
+                          className="adm-ed-meta-add-btn"
+                          aria-label="Add or edit additional categories"
+                          title="Add or edit additional categories"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingCatMetaKey("additional_categories");
+                          }}
+                        >
+                          +
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="adm-ed-empty-val">None</span>
+                        <button
+                          type="button"
+                          className="adm-ed-meta-add-btn"
+                          aria-label="Add additional categories"
+                          title="Add additional categories"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingCatMetaKey("additional_categories");
+                          }}
+                        >
+                          +
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* 4. Product Metafields Card (common core attributes shared by all jewellery) */}
+          <section className="adm-ed-card">
+            <button
+              type="button"
+              className="adm-ed-card-head"
+              aria-expanded={prodMetaOpen}
+              onClick={() => setProdMetaOpen((v) => !v)}
+            >
+              <h2>Product metafields</h2>
+              <span className="adm-ed-caret" style={{ transform: prodMetaOpen ? "rotate(0deg)" : "rotate(180deg)" }}>⌃</span>
+            </button>
+
+            {prodMetaOpen && (
+              <div className="adm-ed-meta-table">
+                {PRODUCT_META_FIELDS.map(renderMetaFieldRow)}
+                <div className="adm-ed-meta-row">
+                  <span className="adm-ed-meta-key">Contains diamonds</span>
+                  <label className="adm-check-label">
+                    <input
+                      type="checkbox"
+                      checked={draft.hasDiamonds}
+                      onChange={(e) => update("hasDiamonds", e.target.checked)}
+                    />
+                    <span>{draft.hasDiamonds ? "Yes" : "No"}</span>
+                  </label>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* 4b. Additional Product Metafields (dynamic per selected category / jewellery type) */}
+          <section className="adm-ed-card">
+            <button
+              type="button"
+              className="adm-ed-card-head"
+              aria-expanded={additionalMetaOpen}
+              onClick={() => setAdditionalMetaOpen((v) => !v)}
+            >
+              <div className="adm-ed-card-head-left">
+                <h2>Additional product metafields</h2>
+                <span className="adm-ed-head-sub">
+                  {activeMetaTypeLabel ? `${activeMetaTypeLabel} attributes` : "Select category in sidebar"}
+                </span>
+              </div>
+              <span className="adm-ed-caret" style={{ transform: additionalMetaOpen ? "rotate(0deg)" : "rotate(180deg)" }}>⌃</span>
+            </button>
+
+            {additionalMetaOpen && (
+              additionalMetaFields.length > 0 ? (
+                <div className="adm-ed-meta-table">
+                  {additionalMetaFields.map(renderMetaFieldRow)}
+                </div>
+              ) : (
+                <div className="adm-ed-card-body">
+                  <p className="adm-editor-note">
+                    Select a category or jewellery type in the right sidebar to see category-specific fields (e.g. Ring Size &amp; Width for Rings, Necklace Length &amp; Chain Type for Necklaces, Bracelet Length for Bracelets, or Earring Style &amp; Backing for Earrings).
+                  </p>
+                </div>
+              )
+            )}
+          </section>
+
+          {/* 5. Search Engine Listing Card (exact Google preview + right thumbnail) */}
+          <section className="adm-ed-card">
+            <div className="adm-ed-card-head">
+              <h2>Search engine listing</h2>
+              <button
+                type="button"
+                className="adm-ed-head-link"
+                onClick={() => setSeoEditing((v) => !v)}
+              >
+                {seoEditing ? "Done" : "Edit"}
+              </button>
             </div>
-          </Card>
+            <div className="adm-ed-card-body">
+              <div className="adm-ed-seo-card" onClick={() => !seoEditing && setSeoEditing(true)}>
+                <div className="adm-ed-seo-copy">
+                  <strong>{seoTitleText}</strong>
+                  <p>{seoMetaText}</p>
+                  <div className="adm-ed-seo-domain">
+                    <span className="adm-ed-seo-favicon">O</span>
+                    <div>
+                      <span className="adm-ed-seo-site">{draft.vendor || "OHIRAA"}</span>
+                      <span className="adm-ed-seo-url">https://ohiraa.com/products/{draft.slug || "product-slug"}</span>
+                    </div>
+                  </div>
+                </div>
+                {featuredImg && (
+                  <div className="adm-ed-seo-thumb">
+                    <Image src={featuredImg} alt="" fill sizes="108px" unoptimized />
+                  </div>
+                )}
+              </div>
+
+              {seoEditing && (
+                <div className="adm-ed-expand-box" style={{ marginTop: 12 }}>
+                  <AdminFormField label={`SEO page title (${draft.seoTitle.length}/70)`} htmlFor="product-seo-title">
+                    <AdminInput
+                      id="product-seo-title"
+                      maxLength={70}
+                      placeholder={draft.title || "Aurora Oval Halo Ring | OHIRAA"}
+                      value={draft.seoTitle}
+                      onChange={(e) => update("seoTitle", e.target.value)}
+                    />
+                  </AdminFormField>
+                  <AdminFormField label={`Meta description (${draft.metaDescription.length}/160)`} htmlFor="product-seo-meta">
+                    <AdminTextarea
+                      id="product-seo-meta"
+                      rows={3}
+                      maxLength={160}
+                      placeholder="Write a concise summary for search engines."
+                      value={draft.metaDescription}
+                      onChange={(e) => update("metaDescription", e.target.value)}
+                    />
+                  </AdminFormField>
+                </div>
+              )}
+            </div>
+          </section>
         </div>
 
-        {/* RIGHT SIDEBAR (~30%) */}
-        <aside className="adm-editor-side">
-          <Card title="Product status">
-            <AdminFormField label="Status" htmlFor="product-status">
-              <AdminSelect
-                id="product-status"
+        {/* ==================== RIGHT SIDEBAR (~30%) ==================== */}
+        <aside className="adm-ed-side">
+          {/* Status + Publishing */}
+          <section className="adm-ed-side-block">
+            <div className="adm-ed-status-row">
+              <span className={`adm-ed-status-dot ${statusTone}`} />
+              <select
+                aria-label="Product status"
+                className="adm-ed-status-select"
                 value={draft.status ?? "draft"}
                 onChange={(e) => update("status", e.target.value as ProductStatus)}
               >
                 <option value="draft">Draft</option>
                 <option value="active">Active</option>
                 <option value="archived">Archived</option>
-              </AdminSelect>
-            </AdminFormField>
-            <p className="adm-editor-note">
-              {draft.status === "active"
-                ? "Active products are eligible to display on the storefront when Online Store is enabled."
-                : draft.status === "archived"
-                  ? "Archived products are hidden from public listings."
-                  : "Drafts are saved privately and hidden from the public storefront."}
-            </p>
-          </Card>
+              </select>
+            </div>
 
-          <Card title="Publishing">
-            <label className="adm-check-label">
+            <label className="adm-ed-channel-row">
               <input
                 type="checkbox"
                 checked={draft.onlineStorePublished}
                 onChange={(e) => update("onlineStorePublished", e.target.checked)}
               />
-              Online Store
+              <span>Online Store</span>
             </label>
-            <div className="adm-publish-checklist">
-              <span className="adm-eyebrow">Publish checklist</span>
-              {publishChecklist.ready ? (
-                <p className="adm-inline-success">Ready to publish to OHIRAA.</p>
-              ) : (
-                <ul>
-                  {publishChecklist.issues.slice(0, 5).map((issue) => (
-                    <li key={issue}>{issue}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </Card>
 
-          <Card title="Product organization">
-            <AdminFormField label="Vendor / Brand" htmlFor="product-vendor">
-              <AdminInput
-                id="product-vendor"
+            <p className="adm-ed-side-note">
+              {publishChecklist.ready
+                ? "Ready to publish to OHIRAA."
+                : `${publishChecklist.issues.length} item${publishChecklist.issues.length === 1 ? "" : "s"} needed to publish: ${publishChecklist.issues[0]}`}
+            </p>
+          </section>
+
+          {/* Compact Organization Key-Value Block */}
+          <section className="adm-ed-side-block adm-ed-kv-list">
+            <div className="adm-ed-kv-row">
+              <span>Category</span>
+              <select
+                aria-label="Category"
+                value={draft.category}
+                onChange={(e) => handleCategoryChange(e.target.value as CollectionSlug | "")}
+              >
+                <option value="">None</option>
+                {taxonomy.categories.map((c) => (
+                  <option key={c.slug} value={c.slug}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            {draft.category && (
+              <div className="adm-ed-kv-row">
+                <span>Subcategory</span>
+                <select
+                  aria-label="Subcategory"
+                  value={draft.subcategory}
+                  onChange={(e) => {
+                    const sub = e.target.value;
+                    setDraft((prev) => ({
+                      ...prev,
+                      subcategory: sub,
+                      jewelleryType:
+                        resolveJewelleryTypeFromHierarchy(prev.category || undefined, sub) ?? prev.jewelleryType,
+                    }));
+                    setDirty(true);
+                  }}
+                >
+                  <option value="">None</option>
+                  {subcategoriesForSelected.map((s) => (
+                    <option key={s.slug} value={s.slug}>{s.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="adm-ed-kv-row">
+              <span>Type</span>
+              <select
+                aria-label="Jewellery type"
+                value={draft.jewelleryType}
+                onChange={(e) => update("jewelleryType", e.target.value as JewelleryType | "")}
+              >
+                <option value="">None</option>
+                {jewelleryTypes.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+            <div className="adm-ed-kv-row">
+              <span>Vendor</span>
+              <input
+                aria-label="Vendor"
                 value={draft.vendor}
                 onChange={(e) => update("vendor", e.target.value)}
               />
-            </AdminFormField>
-
-            <div className="adm-org-block">
-              <span className="adm-field-label">Collections</span>
-              <AdminInput
-                placeholder="Search collections..."
-                value={colQuery}
-                onChange={(e) => setColQuery(e.target.value)}
-              />
-              <div className="adm-scroll-checklist">
-                {filteredCollections.map((col) => (
-                  <label key={col.slug} className="adm-check-label">
-                    <input
-                      type="checkbox"
-                      checked={draft.collectionSlugs.includes(col.slug)}
-                      onChange={(e) =>
-                        update(
-                          "collectionSlugs",
-                          e.target.checked
-                            ? [...draft.collectionSlugs, col.slug]
-                            : draft.collectionSlugs.filter((s) => s !== col.slug),
-                        )
-                      }
-                    />
-                    {col.title}
-                  </label>
-                ))}
-              </div>
             </div>
+          </section>
 
-            <div className="adm-org-block">
-              <span className="adm-field-label">Tags</span>
-              <div className="adm-inline-add">
-                <AdminInput
-                  placeholder="Add tag & press Enter"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      addTag(tagInput);
-                    }
-                  }}
-                />
-                <button type="button" className="adm-secondary-button" onClick={() => addTag(tagInput)}>
-                  Add
-                </button>
-              </div>
-              {draft.tags.length > 0 && (
-                <div className="adm-chip-list">
-                  {draft.tags.map((tag) => (
-                    <span className="adm-value-chip" key={tag}>
-                      <span>{tag}</span>
+          {/* Collections */}
+          <section className="adm-ed-side-block">
+            <div className="adm-ed-side-head">
+              <h3>Collections</h3>
+              <button
+                type="button"
+                className="adm-ed-plus-btn"
+                aria-label="Manage collections"
+                onClick={() => setColPickerOpen((v) => !v)}
+              >
+                +
+              </button>
+            </div>
+            {draft.collectionSlugs.length > 0 ? (
+              <div className="adm-ed-chip-wrap">
+                {draft.collectionSlugs.map((slug) => {
+                  const col = taxonomy.collections.find((c) => c.slug === slug);
+                  return (
+                    <span className="adm-ed-side-chip" key={slug}>
+                      {col?.title ?? slug}
                       <button
                         type="button"
-                        className="adm-chip-remove"
-                        onClick={() => update("tags", draft.tags.filter((t) => t !== tag))}
-                        aria-label={`Remove tag ${tag}`}
+                        aria-label={`Remove ${slug}`}
+                        onClick={() => update("collectionSlugs", draft.collectionSlugs.filter((s) => s !== slug))}
                       >
                         ×
                       </button>
                     </span>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="adm-ed-side-note">No collections assigned</p>
+            )}
+            {colPickerOpen && (
+              <div className="adm-ed-side-picker">
+                <AdminInput
+                  placeholder="Search collections..."
+                  value={colQuery}
+                  onChange={(e) => setColQuery(e.target.value)}
+                />
+                <div className="adm-scroll-checklist">
+                  {filteredCollections.map((col) => (
+                    <label key={col.slug} className="adm-check-label">
+                      <input
+                        type="checkbox"
+                        checked={draft.collectionSlugs.includes(col.slug)}
+                        onChange={(e) =>
+                          update(
+                            "collectionSlugs",
+                            e.target.checked
+                              ? [...draft.collectionSlugs, col.slug]
+                              : draft.collectionSlugs.filter((s) => s !== col.slug),
+                          )
+                        }
+                      />
+                      {col.title}
+                    </label>
                   ))}
                 </div>
-              )}
-              {taxonomy.tags.length > 0 && (
-                <div className="adm-preset-row">
-                  {taxonomy.tags
-                    .filter((t) => !draft.tags.includes(t))
-                    .slice(0, 6)
-                    .map((t) => (
-                      <button key={t} type="button" className="adm-preset-pill" onClick={() => addTag(t)}>
-                        + {t}
-                      </button>
-                    ))}
-                </div>
-              )}
-            </div>
-          </Card>
+              </div>
+            )}
+          </section>
 
-          <Card title="Storefront preview">
-            <div className="adm-draft-preview">
-              {featuredImg ? (
-                <div className="adm-preview-thumb">
-                  <Image src={featuredImg} alt={draft.title || "Product"} fill sizes="280px" unoptimized />
-                </div>
-              ) : (
-                <div className="adm-preview-empty">No featured image yet</div>
-              )}
-              <strong>{draft.title || "Untitled product"}</strong>
-              <span className="adm-preview-price">
-                {draft.price ? formatUsd(Number(draft.price)) : "Price not set"}
-              </span>
-              <p>{draft.shortDescription || "Add a short description to preview here."}</p>
+          {/* Tags */}
+          <section className="adm-ed-side-block">
+            <div className="adm-ed-side-head">
+              <h3>Tags</h3>
               <button
                 type="button"
-                className="adm-secondary-button"
-                style={{ width: "100%" }}
+                className="adm-ed-plus-btn"
+                aria-label="Add tags"
+                onClick={() => setTagPickerOpen((v) => !v)}
+              >
+                +
+              </button>
+            </div>
+            {draft.tags.length > 0 ? (
+              <div className="adm-ed-chip-wrap">
+                {draft.tags.map((tag) => (
+                  <span className="adm-ed-side-chip" key={tag}>
+                    {tag}
+                    <button
+                      type="button"
+                      aria-label={`Remove tag ${tag}`}
+                      onClick={() => update("tags", draft.tags.filter((t) => t !== tag))}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="adm-ed-side-note">No tags yet</p>
+            )}
+            {tagPickerOpen && (
+              <div className="adm-ed-side-picker">
+                <div className="adm-inline-add">
+                  <AdminInput
+                    placeholder="Add tag & Enter"
+                    value={tagInput}
+                    onChange={(e) => setTagInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addTag(tagInput);
+                      }
+                    }}
+                  />
+                  <button type="button" className="adm-secondary-button" onClick={() => addTag(tagInput)}>
+                    Add
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Compact Storefront Preview */}
+          <section className="adm-ed-side-block">
+            <div className="adm-ed-side-head">
+              <h3>Storefront preview</h3>
+              <span className="adm-ed-side-note" style={{ margin: 0 }}>
+                {activeVariants.length > 0 ? `${activeVariants.length} var` : "Single"}
+              </span>
+            </div>
+            <div className="adm-draft-preview" style={{ marginTop: 8 }}>
+              {previewImg ? (
+                <div className="adm-preview-thumb">
+                  <Image src={previewImg} alt={draft.title || "Product"} fill sizes="260px" unoptimized />
+                </div>
+              ) : (
+                <div className="adm-preview-empty">No image yet</div>
+              )}
+              {variantColors.length > 0 && (
+                <div className="adm-swatch-row">
+                  {variantColors.map((color) => {
+                    const swatch = getMetalSwatchStyle(color);
+                    const isActive = normalizeToken(color) === normalizeToken(previewColor);
+                    return (
+                      <button
+                        key={color}
+                        type="button"
+                        title={color}
+                        className={`adm-swatch-btn${isActive ? " is-active" : ""}`}
+                        onClick={() => {
+                          setPreviewColor(color);
+                          setPreviewThumbIdx(0);
+                        }}
+                      >
+                        <span className="adm-swatch-inner" style={{ background: swatch.background }} />
+                      </button>
+                    );
+                  })}
+                  <span className="adm-field-hint" style={{ margin: 0 }}>{previewColor}</span>
+                </div>
+              )}
+              <span className="adm-preview-price">
+                {previewPrice ? formatUsd(Number(previewPrice)) : "Price not set"}
+                {previewCompare && Number(previewCompare) > Number(previewPrice) && (
+                  <del>{formatUsd(Number(previewCompare))}</del>
+                )}
+              </span>
+              <button
+                type="button"
+                className="adm-ed-pill-btn"
+                style={{ width: "100%", justifyContent: "center" }}
                 onClick={() => setPreviewOpen(true)}
               >
                 Open full preview
               </button>
             </div>
-          </Card>
+          </section>
         </aside>
       </div>
 
-      {/* Storefront Preview Modal (renders actual storefront structure + sanitized HTML) */}
+      {/* Private Storefront Preview Modal */}
       {previewOpen && (
-        <div className="adm-modal-backdrop" role="dialog" aria-modal="true" aria-label="Storefront product preview">
-          <div className="adm-modal-card adm-modal-storefront">
+        <div
+          className="adm-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Storefront product preview"
+          onClick={() => setPreviewOpen(false)}
+        >
+          <div className="adm-modal-card adm-modal-storefront" onClick={(e) => e.stopPropagation()}>
             <div className="adm-modal-head">
               <div>
-                <span className="adm-eyebrow">Storefront preview ({draft.status ?? "draft"})</span>
+                <span className="adm-eyebrow">
+                  Private storefront preview ({draft.status ?? "draft"}
+                  {!draft.onlineStorePublished ? " · not public" : ""})
+                </span>
                 <h3>{draft.title || "Untitled product"}</h3>
               </div>
               <button type="button" className="adm-secondary-button" onClick={() => setPreviewOpen(false)}>
@@ -1081,28 +1867,91 @@ export function ProductEditor({
             </div>
 
             <div className="adm-storefront-preview-grid">
-              <div className="adm-storefront-preview-media">
-                {previewImg ? (
-                  <Image src={previewImg} alt={draft.title || "Preview"} fill sizes="460px" unoptimized />
-                ) : (
-                  <div className="adm-preview-empty">Upload an image to preview</div>
+              <div className="adm-storefront-preview-gallery">
+                <div className="adm-storefront-preview-media">
+                  {previewImg ? (
+                    <Image src={previewImg} alt={draft.title || "Preview"} fill sizes="460px" unoptimized />
+                  ) : (
+                    <div className="adm-preview-empty">Upload an image to preview</div>
+                  )}
+                </div>
+                {previewGallery.items.length > 1 && (
+                  <div className="adm-preview-thumbs">
+                    {previewGallery.items.map((img, i) => (
+                      <button
+                        key={`${img.url}-${i}`}
+                        type="button"
+                        className={i === previewThumbIdx ? "is-active" : ""}
+                        onClick={() => setPreviewThumbIdx(i)}
+                      >
+                        <Image src={img.url} alt="" fill sizes="56px" unoptimized />
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
+
               <div className="adm-storefront-preview-info">
                 <p className="adm-preview-crumb">
                   Home › {draft.category ? collectionLabels[draft.category] : "Category"}
-                  {draft.subcategory ? ` › ${draft.subcategory}` : ""} › {draft.title || "Product"}
+                  {draft.subcategory ? ` › ${draft.subcategory.replace(/-/g, " ")}` : ""} › {draft.title || "Product"}
                 </p>
                 <h2>{draft.title || "Untitled product"}</h2>
-                <p className="adm-preview-price-lg">{formatUsd(Number(previewPrice) || 0)}</p>
-                {draft.shortDescription && <p>{draft.shortDescription}</p>}
+                <p className="adm-preview-price-lg">
+                  {formatUsd(Number(previewPrice) || 0)}
+                  {previewCompare && Number(previewCompare) > Number(previewPrice) && (
+                    <del>{formatUsd(Number(previewCompare))}</del>
+                  )}
+                </p>
+                <p className={previewInStock ? "adm-inline-success" : "adm-inline-error"} style={{ margin: 0 }}>
+                  {previewInStock ? "In stock" : "Out of stock"}
+                  {activePreviewVariant?.sku ? ` · SKU: ${activePreviewVariant.sku}` : ""}
+                </p>
+                {draft.shortDescription && <p className="adm-rte-preview">{draft.shortDescription}</p>}
+
+                {variantColors.length > 0 && (
+                  <div>
+                    <span className="adm-field-label" style={{ marginBottom: 8 }}>
+                      Metal Colour: {previewColor}
+                    </span>
+                    <div className="adm-swatch-row">
+                      {variantColors.map((color) => {
+                        const swatch = getMetalSwatchStyle(color);
+                        const isActive = normalizeToken(color) === normalizeToken(previewColor);
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            className={`adm-swatch-btn${isActive ? " is-active" : ""}`}
+                            onClick={() => {
+                              setPreviewColor(color);
+                              setPreviewThumbIdx(0);
+                            }}
+                            title={color}
+                          >
+                            <span className="adm-swatch-inner" style={{ background: swatch.background }} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {draft.variants.length > 0 && (
                   <AdminFormField label="Preview variant" htmlFor="preview-variant-select">
                     <AdminSelect
                       id="preview-variant-select"
-                      value={String(previewVariantIdx)}
-                      onChange={(e) => setPreviewVariantIdx(Number(e.target.value))}
+                      value={String(draft.variants.indexOf(activePreviewVariant ?? draft.variants[0]))}
+                      onChange={(e) => {
+                        const idx = Number(e.target.value);
+                        setPreviewVariantIdx(idx);
+                        const v = draft.variants[idx];
+                        if (v) {
+                          const cEntry = Object.entries(v.options).find(([k]) => isColorOptionKey(k));
+                          if (cEntry) setPreviewColor(cEntry[1]);
+                        }
+                        setPreviewThumbIdx(0);
+                      }}
                     >
                       {draft.variants.map((v, i) => (
                         <option key={v.sku || i} value={i}>

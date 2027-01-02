@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Footer, Header } from "@/components/chrome";
 import { BlogCard } from "@/components/blog-card";
 import { BlogWriterCard } from "@/components/blog-writer-card";
@@ -11,6 +11,11 @@ import { allCollectionProducts } from "@/lib/collection-catalogs";
 import { getBlogArticle, blogArticles, type BlogProductPick, type BlogSectionBlock } from "@/lib/blog-articles";
 import { BlogContents } from "./blog-contents";
 import styles from "./blog-detail.module.css";
+import { CmsBlogArticle } from "@/components/blog/cms-blog-article";
+import { getBlogRedirect, getPublishedBlog } from "@/lib/admin/blog/public";
+import "../cms-blog.css";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return blogArticles.map((article) => ({ slug: article.id }));
@@ -18,6 +23,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  const saved = await getPublishedBlog(slug);
+  if (saved) return { title: saved.document.seoTitle || `${saved.title} | The OHIRAA Blog`, description: saved.document.metaDescription || saved.document.excerpt };
   const article = getBlogArticle(slug);
   if (!article) {
     return { title: "The OHIRAA Blog" };
@@ -78,6 +85,10 @@ function ProductShelf({ title, items }: { title: string; items: BlogProductPick[
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const saved = await getPublishedBlog(slug);
+  if (saved) return <CmsBlogArticle post={saved} />;
+  const target = await getBlogRedirect(slug);
+  if (target) permanentRedirect(`/blog/${target}`);
   const article = getBlogArticle(slug);
 
   if (!article) {

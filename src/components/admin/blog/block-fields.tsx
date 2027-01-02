@@ -12,8 +12,18 @@ function Field({ label, id, value, onChange, multiline = false }: { label: strin
 }
 export function ImageFields({ image, assets, id, onChange }: { image: BlogImage; assets: LocalAsset[]; id: string; onChange: (image: BlogImage) => void }) {
   const [query,setQuery] = useState("");
+  const [uploading,setUploading] = useState(false);
+  const [uploadError,setUploadError] = useState("");
   const options = assets.filter(a => a.type === "image" && (a.path === image.src || a.path === image.mobileSrc || a.name.toLowerCase().includes(query.toLowerCase())));
   return <div className="adm-editor-subrow">
+    <AdminFormField label="Upload or choose an image" htmlFor={id + "-upload"}><AdminInput id={id + "-upload"} type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading} onChange={async e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      setUploading(true); setUploadError("");
+      try { const body = new FormData(); body.append("file",file); const response = await fetch("/api/admin/media",{ method:"POST",body }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Image upload failed."); onChange({ ...image,src:data.path,alt:image.alt || file.name.replace(/\.[^.]+$/,"") }); }
+      catch (error) { setUploadError(error instanceof Error ? error.message : "Image upload failed."); }
+      finally { setUploading(false); e.target.value = ""; }
+    }} /></AdminFormField>
+    {uploading && <p role="status">Uploading image…</p>}{uploadError && <p role="alert">{uploadError}</p>}
     <AdminFormField label="Search images" htmlFor={id + "-search"}><AdminInput id={id + "-search"} type="search" value={query} onChange={e => setQuery(e.target.value)} /></AdminFormField>
     <AdminFormField label="Image reference" htmlFor={id + "-src"}><AdminSelect id={id + "-src"} value={image.src} onChange={e => onChange({ ...image,src:e.target.value })}>
       <option value="">Choose image</option>{options.map(a => <option key={a.path} value={a.path}>{a.path}</option>)}

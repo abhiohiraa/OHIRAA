@@ -9,6 +9,12 @@ const ALLOWED_TAGS = new Set([
   "h2",
   "h3",
   "h4",
+  "blockquote",
+  "s",
+  "strike",
+  "del",
+  "img",
+  "video",
   "ul",
   "ol",
   "li",
@@ -31,7 +37,7 @@ function escapeAttr(value: string): string {
 function sanitizeHref(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith("/") || trimmed.startsWith("#")) return trimmed;
+  if ((trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) || trimmed.startsWith("#")) return trimmed;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "mailto:") {
@@ -79,6 +85,17 @@ export function sanitizeRichTextHtml(input: string): string {
           keptAttrs.push(`target="_blank"`, `rel="noopener noreferrer"`);
         }
       }
+    }
+
+    if (tag === "img" || tag === "video") {
+      const srcMatch = /src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(rawAttrs);
+      const src = srcMatch?.[1] ?? srcMatch?.[2] ?? srcMatch?.[3] ?? "";
+      if ((src.startsWith("/") && !src.startsWith("//") && !src.startsWith("/\\")) || /^https:\/\//i.test(src)) keptAttrs.push(`src="${escapeAttr(src)}"`);
+      const altMatch = /alt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(rawAttrs);
+      if (tag === "img" && altMatch) keptAttrs.push(`alt="${escapeAttr(altMatch[1] ?? altMatch[2] ?? altMatch[3] ?? "")}"`);
+      if (tag === "video") keptAttrs.push("controls", "preload=\"metadata\"");
+      if (tag === "img") return keptAttrs.length ? `<img ${keptAttrs.join(" ")} />` : "";
+      return `<video ${keptAttrs.join(" ")}>`;
     }
 
     const styleMatch = /style\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(rawAttrs);

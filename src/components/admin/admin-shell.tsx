@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { adminNavigation, findAdminItem } from "@/lib/admin/navigation";
 import { resolveAdminSubdomainRewrite, toAdminHref } from "@/lib/admin/domain";
 import type { AdminClientSession } from "@/lib/admin/auth";
@@ -37,6 +37,7 @@ export function AdminShell({
   const pathname = isSubdomain ? resolveAdminSubdomainRewrite(rawPathname) : rawPathname;
 
   const [collapsed, setCollapsed] = useState(false);
+  const [sidebarPreferenceLoaded, setSidebarPreferenceLoaded] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [account, setAccount] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -47,6 +48,10 @@ export function AdminShell({
     item?.label ??
     (pathname === "/admin/products/new"
       ? "Add product"
+      : pathname === "/admin/orders/drafts"
+        ? "Drafts"
+        : pathname === "/admin/orders/drafts/new"
+          ? "Create order"
       : pathname.startsWith("/admin/products/")
         ? "Edit product"
         : pathname === "/admin/stories/reels/new"
@@ -57,10 +62,29 @@ export function AdminShell({
     group.items.some(
       (link) =>
         link.path === pathname ||
+        (pathname.startsWith("/admin/orders/") && link.path === "/admin/orders") ||
         (pathname.startsWith("/admin/products/") && link.path === "/admin/products") ||
         (pathname.startsWith("/admin/stories/") && link.path === "/admin/stories"),
     ),
   )?.label;
+
+  useEffect(() => {
+    try {
+      setCollapsed(window.localStorage.getItem("ohiraa-admin-sidebar-collapsed") === "true");
+    } catch {
+      // Keep the expanded sidebar if browser storage is unavailable.
+    }
+    setSidebarPreferenceLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarPreferenceLoaded) return;
+    try {
+      window.localStorage.setItem("ohiraa-admin-sidebar-collapsed", String(collapsed));
+    } catch {
+      // The sidebar remains usable for this session without persistence.
+    }
+  }, [collapsed, sidebarPreferenceLoaded]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -115,8 +139,33 @@ export function AdminShell({
   return (
     <div className={`adm-workspace${collapsed ? " adm-collapsed" : ""}${drawer ? " adm-drawer-open" : ""}`}>
       {drawer && <button className="adm-scrim" aria-label="Close navigation" onClick={() => setDrawer(false)} />}
-      <aside className="adm-sidebar" aria-label="Admin navigation">
-        <AdminBrand isSubdomain={isSubdomain} />
+      <aside id="admin-navigation" className="adm-sidebar" aria-label="Admin navigation">
+        <div className="adm-sidebar-top">
+          <AdminBrand isSubdomain={isSubdomain} />
+          <button
+            type="button"
+            className="adm-sidebar-toggle"
+            onClick={toggle}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="M9 4v16" />
+            </svg>
+          </button>
+        </div>
         <button className="adm-mobile-close adm-icon-button" onClick={() => setDrawer(false)} aria-label="Close navigation">
           <AdminIcon name="close" />
         </button>
@@ -164,18 +213,30 @@ export function AdminShell({
                         (pathname.startsWith("/admin/products/") && link.path === "/admin/products") ||
                         (pathname.startsWith("/admin/stories/") && link.path === "/admin/stories");
                       return (
-                        <Link
-                          key={link.path}
-                          href={toAdminHref(link.path, isSubdomain)}
-                          title={link.label}
-                          aria-current={active ? "page" : undefined}
-                          className={`adm-nav-sublink${active ? " adm-sub-active" : ""}`}
-                          onClick={() => { setDrawer(false); setAccount(false); }}
-                        >
-                          <AdminIcon name={link.icon} className="adm-nav-subicon" />
-                          <span>{link.label}</span>
-                          {active && <span className="adm-nav-dot" aria-hidden="true" />}
-                        </Link>
+                        <Fragment key={link.path}>
+                          <Link
+                            href={toAdminHref(link.path, isSubdomain)}
+                            title={link.label}
+                            aria-current={active ? "page" : undefined}
+                            className={`adm-nav-sublink${active ? " adm-sub-active" : ""}`}
+                            onClick={() => { setDrawer(false); setAccount(false); }}
+                          >
+                            <AdminIcon name={link.icon} className="adm-nav-subicon" />
+                            <span>{link.label}</span>
+                            {active && <span className="adm-nav-dot" aria-hidden="true" />}
+                          </Link>
+                          {link.path === "/admin/orders" && <Link
+                            href={toAdminHref("/admin/orders/drafts", isSubdomain)}
+                            title="Drafts"
+                            aria-current={pathname.startsWith("/admin/orders/drafts") ? "page" : undefined}
+                            className={`adm-nav-sublink adm-nav-orders-draft${pathname.startsWith("/admin/orders/drafts") ? " adm-sub-active" : ""}`}
+                            onClick={() => { setDrawer(false); setAccount(false); }}
+                          >
+                            <AdminIcon name="orders" className="adm-nav-subicon" />
+                            <span>Drafts</span>
+                            {pathname.startsWith("/admin/orders/drafts") && <span className="adm-nav-dot" aria-hidden="true" />}
+                          </Link>}
+                        </Fragment>
                       );
                     })}
                   </div>
@@ -194,7 +255,13 @@ export function AdminShell({
       </aside>
       <div className="adm-main">
         <header className="adm-header">
-          <button className="adm-icon-button" onClick={toggle} aria-label="Toggle sidebar">
+          <button
+            className="adm-icon-button adm-mobile-menu-trigger"
+            onClick={toggle}
+            aria-label={drawer ? "Close navigation" : "Open navigation"}
+            aria-controls="admin-navigation"
+            aria-expanded={drawer}
+          >
             <AdminIcon name="menu" />
           </button>
           <nav className="adm-crumb" aria-label="Breadcrumb">

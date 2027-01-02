@@ -36,6 +36,12 @@ export type ProductSpecifications = Partial<
   Record<ProductAttributeKey, string | number | null | undefined>
 >;
 
+export type ProductOptionAxisMeta = {
+  key: string;
+  label?: string;
+  values: string[];
+};
+
 export type ProductVariantOptions = {
   metalColors?: string[];
   metalPurities?: string[];
@@ -43,6 +49,7 @@ export type ProductVariantOptions = {
   ringSize?: string[];
   necklaceLength?: string[];
   braceletLength?: string[];
+  axes?: ProductOptionAxisMeta[];
 };
 
 export type ProductAttributeDefinition = {

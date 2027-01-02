@@ -1,39 +1,25 @@
 # Blog CMS implementation
 
-## Status
+## Architecture
 
-The blog workspace is available at `/admin/blog` as an in-memory editor. It is a working structured-document editor and preview. It does not save to Supabase or publish to the storefront. Reloading or leaving the page discards its drafts.
+`/admin/blog` is the OHIRAA admin workspace for durable CMS posts. The page keeps the existing admin shell and token system. The editor supports a rich text article body, the existing structured content blocks and image library, SEO fields, metadata, preview, save as draft, publish, unpublish by saving back to draft, duplication, and deletion.
 
-The public journal and its three existing articles retain their original rendering and URLs. No production content or database records were changed.
+Admin mutations use `/api/admin/blog` and `requireAdminApi({ permission: "blog" })`. Product search is server paginated through `/api/admin/blog/products`; it reads the product catalogue rather than shipping the catalogue to the browser. It supports name and base/variant SKU search, category, subcategory, collection and availability filters. Uploaded blog images reuse `/api/admin/media` and the existing `product-media` Supabase Storage bucket.
 
-## Audit
+Posts are stored in `public.blog_posts`. The editor document is JSONB to retain the established block format and rich text HTML. Product blocks retain live catalog UUID references. `public.blog_post_products` provides relational references and editor display settings. The storefront filters public reads to `status = 'published'`, resolves product prices, images and slugs from `public.products`, and drops inactive or unpublished products. Old published slugs are recorded in `public.blog_slug_redirects`.
 
-The existing journal uses `src/lib/journal-articles.ts`, `src/app/journal/page.tsx` and `src/app/journal/[slug]/page.tsx`. The detail page includes editorial sections, images, product shelves, FAQs, a contents rail and writer information. `StorefrontProductCard` and `JournalContents` are reused in the preview.
+The existing three static posts remain available at their current URLs and are not copied into the database. The admin can create a new draft from a static article; this creates a new CMS post. Their legacy display remains the fallback when there is no published CMS post for the slug.
 
-The media library reads project assets. Product selection uses the existing local product reader and canonical product paths. The deployed database schema was not verified in the preceding work because the Supabase connector failed to refresh its session. The checked-in migrations cover taxonomy, accounts and policies.
+## Setup
 
-## Editor workflow
+Apply `supabase/migrations/20270102000000_create_blog_cms.sql` to the existing Supabase project after the product management migration. This is additive and does not reset existing data. Supabase URL and publishable key configuration already follows the project conventions. Admin write access uses the existing `is_admin()` RLS helper; public reads only expose published posts and their published product references.
 
-Create a draft or open an existing article as a session draft. Insert blocks at a selected position, edit their fields, duplicate or remove blocks, and move them with the up/down controls. Product blocks store IDs and resolve current catalog information for the preview. Missing references are omitted from the preview and reported during validation.
+## Known scope limits
 
-The editor supports headings, structured text spans and list items, images, galleries, image/text layouts, product recommendations, featured products, quotes, information boxes, tables, FAQs, video references, dividers and calls to action. Images are selected from existing project assets. Uploads are unavailable.
+The rich text editor supports paragraphs, headings, emphasis, lists, alignment, quotes, links, image URLs and HTTPS video URLs. Product blocks are inserted at the chosen structured-block insertion position, rather than as a custom editor node at the active text caret. Shop the Look has an independent product list and display settings. Scheduled publishing, an author registry, category management, social image settings, per-block CTA customization and drag-and-drop image upload are not implemented. Uploads use the existing 15 MB media endpoint.
 
-Draft changes autosave to page memory after a short delay. The explicit save action validates the draft. Desktop, tablet and mobile preview widths are available. Metadata, tags, related articles and search snippets can be edited locally.
-
-## Document structure
-
-`src/lib/admin/blog/model.ts` defines the document and ordered blocks. Block IDs remain stable when reordered and determine contents anchors. Rich text is represented as text spans with formatting and optional links. Product blocks keep product IDs and display settings.
-
-`src/lib/admin/blog/legacy.ts` converts the existing article data to editable documents in memory. Existing unmatched product picks become links to their original destinations. The conversion is for preview and has not migrated the source or database. The original journal layout and source remain authoritative.
-
-## Database and publishing
-
-A future integration needs a reconciled schema for posts, blocks, product references, categories, authors, tags, revisions, related posts and redirects. Preserve existing URLs and review the deployed records before creating migrations. No migrations or policies were created or applied.
-
-Live publishing, durable autosave, revisions, scheduling, uploads, public database rendering, sitemap updates and cache revalidation remain unimplemented. Staff access and publishing require independent review before connecting private data. No new environment variables or deployment steps are required for the local preview. No scheduled publishing service is configured.
+The migration has not been applied to the connected Supabase database in this workspace. Run it before using persistent admin or storefront CMS functionality.
 
 ## Verification
 
-Run `node --test scripts/test-blog-model.cjs` for conversion, anchor and validation tests. Run `npx tsc --noEmit --incremental false`, targeted ESLint on the blog files and `npm run build` for compilation checks.
-
-The production build passed. The admin blog route, journal listing and all three existing article URLs returned HTTP 200 in a local production-server smoke check. Browser interaction and database-backed publishing were not verified. Full-project lint has pre-existing errors in bundled Archify files and the home interactions component.
+`npx tsc --noEmit --incremental false` and `npm run build` passed after the CMS changes. Database-backed save/publish behavior requires applying the migration and an authorized Supabase staff session, so it was not exercised against the connected database.

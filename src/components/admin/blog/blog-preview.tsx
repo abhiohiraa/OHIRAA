@@ -9,6 +9,7 @@ import type { AdminProduct } from "@/lib/admin/services/products";
 import { headingAnchors, type BlogBlock, type BlogDocument, type Paragraph } from "@/lib/admin/blog/model";
 import styles from "@/app/blog/[slug]/blog-detail.module.css";
 import extra from "./blog-preview.module.css";
+import { sanitizeRichTextHtml } from "@/lib/sanitize-html";
 
 function RichParagraph({ p }: { p: Paragraph }) {
   const content = p.runs.map((run,i) => {
@@ -70,6 +71,7 @@ export function BlogPreview({ doc, products, device = "desktop", related = [], s
       <div className={`${styles.articleShell} ${extra.shell}`}>
         <aside className={styles.contentsRail}>{anchors.length > 0 && <BlogContents items={anchors.map(a => ({ id:a.id,label:a.label }))} />}</aside>
         <article className={styles.articleBody}>
+          {doc.contentHtml && <div dangerouslySetInnerHTML={{ __html:sanitizeRichTextHtml(doc.contentHtml) }} />}
           {doc.blocks.map(b => <Block key={b.id} block={b} anchor={anchors.find(a => a.blockId === b.id)?.id} products={products} />)}
           {doc.author === "OHIRAA" ? <BlogWriterCard /> : doc.author && <section className={styles.summaryBox}><h2>About the writer</h2><p>{doc.author}</p></section>}
           {related.length > 0 && <section><h2>Related articles</h2><div className={styles.relatedGrid}>{related.map(r =>

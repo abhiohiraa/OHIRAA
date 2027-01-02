@@ -15,20 +15,96 @@ const paymentOptions = [
 ];
 
 export default function CheckoutPage() {
-  const { items, totalCount } = useCart();
+  const { items, totalCount, syncValidatedItems } = useCart();
   const [payment, setPayment] = useState("card");
   const [reviewReady, setReviewReady] = useState(false);
   const [notice, setNotice] = useState("");
+  const [verifying, setVerifying] = useState(false);
   const subtotal = useMemo(() => items.reduce((sum, item) => sum + item.price * item.quantity, 0), [items]);
+  const hasUnavailable = items.some((item) => item.unavailable);
+
+  useEffect(() => {
+    const live = items.filter((i) => i.productSlug || i.variantId);
+    if (!live.length) return;
+    let cancelled = false;
+    fetch("/api/cart/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: live.map((i) => ({
+          id: i.id,
+          productSlug: i.productSlug,
+          variantId: i.variantId,
+          sku: i.sku,
+          quantity: i.quantity,
+        })),
+      }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.items)) {
+          syncValidatedItems(data.items);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.map((i) => `${i.id}:${i.quantity}`).join("|")]);
 
   useEffect(() => {
     if (reviewReady) document.getElementById("checkout-review")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [reviewReady]);
 
-  function handleReview(event: FormEvent<HTMLFormElement>) {
+  async function handleReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const live = items.filter((i) => i.productSlug || i.variantId);
+    if (live.length > 0) {
+      setVerifying(true);
+      try {
+        const res = await fetch("/api/cart/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: live.map((i) => ({
+              id: i.id,
+              productSlug: i.productSlug,
+              variantId: i.variantId,
+              sku: i.sku,
+              quantity: i.quantity,
+            })),
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.items)) {
+            syncValidatedItems(data.items);
+            const blocked = data.items.find((u: { available: boolean }) => !u.available);
+            if (blocked) {
+              setReviewReady(true);
+              setNotice("One or more items in your bag are out of stock or unavailable. Please return to your bag to update them before placing an order.");
+              return;
+            }
+          }
+        }
+      } finally {
+        setVerifying(false);
+      }
+    }
+    const form = new FormData(event.currentTarget);
+    const sessionKey = window.localStorage.getItem("ohiraa_checkout_session_v1");
+    if (sessionKey) {
+      const name = `${String(form.get("given-name") ?? "").trim()} ${String(form.get("family-name") ?? "").trim()}`.trim();
+      try {
+        await fetch("/api/checkout/session", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+          sessionKey, lifecycle:"checkout", items:items.filter(i => i.productSlug || i.variantId), name,
+          email:String(form.get("email") ?? ""), phone:String(form.get("phone") ?? ""), country:String(form.get("country") ?? ""), consent:form.get("updates") === "on",
+        }) });
+      } catch { /* Checkout review remains available when tracking is temporarily offline. */ }
+    }
     setReviewReady(true);
-    setNotice("Your details are ready to review. Payment and order placement are not connected yet, so nothing has been submitted.");
+    setNotice("Your details and live variant pricing are verified and ready to review. Payment and order placement are not connected yet, so nothing has been submitted.");
   }
 
   if (!items.length) {
@@ -98,7 +174,9 @@ export default function CheckoutPage() {
             </section>
 
             <div className={styles.submitArea}>
-              <button className={styles.primaryButton} type="submit">Review your details <span aria-hidden="true">→</span></button>
+              <button className={styles.primaryButton} type="submit" disabled={verifying || hasUnavailable}>
+                {verifying ? "Verifying stock…" : hasUnavailable ? "Update unavailable items" : <>Review your details <span aria-hidden="true">→</span></>}
+              </button>
               <p><span aria-hidden="true">◇</span> Your personal details are kept private and protected.</p>
             </div>
             {reviewReady && <section id="checkout-review" className={styles.reviewNotice} aria-live="polite"><span className={styles.reviewIcon} aria-hidden="true">✓</span><div><h2>Details ready to review</h2><p>{notice}</p></div></section>}

@@ -5,6 +5,9 @@ import { Footer, Header } from "@/components/chrome";
 import { BlogCard } from "@/components/blog-card";
 import { blogArticles } from "@/lib/blog-articles";
 import styles from "./blog.module.css";
+import { getPublishedBlogs } from "@/lib/admin/blog/public";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "The OHIRAA Blog | Stories of Craft and Purpose",
@@ -28,7 +31,8 @@ const lookbookHighlights = [
   },
 ] as const;
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const cmsPosts = await getPublishedBlogs();
   return (
     <>
       <Header />
@@ -81,6 +85,11 @@ export default function BlogPage() {
               ))}
             </div>
           </section>
+
+          {cmsPosts.length > 0 && <section className={styles.recentBand} aria-label="Latest OHIRAA journal posts">
+            <span className={styles.railLabel} aria-hidden="true">LATEST</span>
+            <div className={styles.recentGrid}>{cmsPosts.map(post => <BlogCard key={post.id} article={{ id:post.slug,title:post.title,deck:post.document.excerpt || "Discover the latest from OHIRAA.",image:post.document.featured?.src || post.document.hero?.src || "/assets/appointment/appointment-feature.png" }} headingLevel="h2" />)}</div>
+          </section>}
 
           <section className={styles.stories} aria-label="Blog articles">
             {blogArticles.map((article, index) => (

@@ -39,6 +39,7 @@ export type ProductVariantDraft = {
   continueSelling?: boolean;
   lowStockThreshold?: string;
   enabled?: boolean;
+  requiresShipping?: boolean;
   grossWeight?: string;
   netGoldWeight?: string;
   diamondWeight?: string;
@@ -79,6 +80,10 @@ export type AdminProduct = {
   continueSelling: boolean;
   lowStockThreshold: string;
   inventoryLocation: string;
+  requiresShipping: boolean;
+  shippingWeight: string;
+  shippingWeightUnit: "g" | "kg" | "oz" | "lb";
+  shippingDimensions: { length?: string; width?: string; height?: string };
   media: ProductMedia[];
   specifications: ProductSpecifications;
   variantOptions: ProductVariantOptions;
@@ -135,6 +140,10 @@ export function localProducts(): AdminProduct[] {
         continueSelling: false,
         lowStockThreshold: "5",
         inventoryLocation: "Primary Studio",
+        requiresShipping: true,
+        shippingWeight: "",
+        shippingWeightUnit: "g",
+        shippingDimensions: {},
         media: [{ path: `/assets/${product.image}`, alt: product.name, kind: "image" as const, isFeatured: true }],
         specifications: specs,
         variantOptions: product.variantOptions ?? {},
@@ -190,6 +199,10 @@ export function emptyProduct(): AdminProduct {
     continueSelling: false,
     lowStockThreshold: "5",
     inventoryLocation: "Primary Studio",
+    requiresShipping: true,
+    shippingWeight: "",
+    shippingWeightUnit: "g",
+    shippingDimensions: {},
     media: [],
     specifications: {},
     variantOptions: {},
@@ -267,6 +280,13 @@ export function validateProductForPublish(product: AdminProduct): string[] {
   }
   if (!product.shortDescription.trim() && !product.description.trim()) {
     errors.push("Add a short or full description before publishing.");
+  }
+  const activeVariants = product.variants.filter((v) => v.enabled !== false);
+  if (activeVariants.some((v) => v.trackInventory && !/^\d+$/.test((v.inventoryQuantity ?? "").trim()))) {
+    errors.push("Each tracked active variant needs a nonnegative whole inventory quantity.");
+  }
+  if (product.requiresShipping && product.shippingWeight.trim() && !/^\d+(?:\.\d{1,4})?$/.test(product.shippingWeight.trim())) {
+    errors.push("Shipping weight must be a nonnegative number.");
   }
   return [...new Set(errors)];
 }

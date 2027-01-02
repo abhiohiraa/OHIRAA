@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { allCollectionProducts } from "@/lib/collection-catalogs";
 import { blogArticles } from "@/lib/blog-articles";
 import { getAllPublishedCollectionSeo } from "@/lib/collection-seo/server";
+import { getPublishedBlogs } from "@/lib/admin/blog/public";
 import {
   getAllCanonicalCategoryPaths,
   getCanonicalUrl,
@@ -31,7 +32,7 @@ const staticRoutes: Array<{
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const publishedSeo = await getAllPublishedCollectionSeo();
+  const [publishedSeo, cmsPosts] = await Promise.all([getAllPublishedCollectionSeo(),getPublishedBlogs()]);
   const isIndexable = (path: string) => publishedSeo[path]?.robotsIndex !== false;
 
   const staticEntries: MetadataRoute.Sitemap = staticRoutes
@@ -63,6 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "monthly",
     priority: 0.6,
   }));
+  const cmsBlogEntries: MetadataRoute.Sitemap = cmsPosts.map(post => ({ url:getCanonicalUrl(`/blog/${post.slug}`),changeFrequency:"monthly",priority:0.6,lastModified:post.published_at ?? undefined }));
 
-  return [...staticEntries, ...categoryEntries, ...productEntries, ...blogEntries];
+  return [...staticEntries, ...categoryEntries, ...productEntries, ...blogEntries, ...cmsBlogEntries];
 }

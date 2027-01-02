@@ -234,6 +234,22 @@ function mapRowToAdminProduct(row: any, catSlugById: Map<string, string>, subSlu
     ? variants.filter((v) => v.enabled !== false).reduce((sum, v) => sum + Number(v.inventoryQuantity || 0), 0)
     : Number(row.inventory_quantity ?? 0);
 
+  const rawSpecs = (row.specifications ?? {}) as Record<string, unknown>;
+  const savedShipping = (rawSpecs._shipping ?? row.shipping_dimensions ?? {}) as {
+    requiresShipping?: boolean;
+    weight?: string;
+    weightUnit?: "g" | "kg" | "oz" | "lb";
+    length?: string;
+    width?: string;
+    height?: string;
+  };
+  const cleanSpecs = { ...rawSpecs };
+  delete cleanSpecs._shipping;
+
+  const weightUnitRaw = row.weight_unit ?? savedShipping.weightUnit ?? "g";
+  const shippingWeightUnit: "g" | "kg" | "oz" | "lb" =
+    weightUnitRaw === "kg" || weightUnitRaw === "oz" || weightUnitRaw === "lb" ? weightUnitRaw : "g";
+
   return {
     id: row.id,
     slug: row.slug,
@@ -264,8 +280,24 @@ function mapRowToAdminProduct(row: any, catSlugById: Map<string, string>, subSlu
     continueSelling: Boolean(row.continue_selling),
     lowStockThreshold: String(row.low_stock_threshold ?? 5),
     inventoryLocation: row.inventory_location ?? "Primary Studio",
+    requiresShipping:
+      typeof row.requires_shipping === "boolean"
+        ? row.requires_shipping
+        : typeof savedShipping.requiresShipping === "boolean"
+          ? savedShipping.requiresShipping
+          : true,
+    shippingWeight:
+      row.shipping_weight !== null && row.shipping_weight !== undefined
+        ? String(row.shipping_weight)
+        : (savedShipping.weight ?? ""),
+    shippingWeightUnit,
+    shippingDimensions: {
+      length: row.shipping_dimensions?.length ?? savedShipping.length ?? "",
+      width: row.shipping_dimensions?.width ?? savedShipping.width ?? "",
+      height: row.shipping_dimensions?.height ?? savedShipping.height ?? "",
+    },
     media,
-    specifications: (row.specifications ?? {}) as AdminProduct["specifications"],
+    specifications: cleanSpecs as AdminProduct["specifications"],
     variantOptions: (row.variant_options ?? {}) as AdminProduct["variantOptions"],
     variants,
     seoTitle: row.seo_title ?? "",
@@ -380,6 +412,7 @@ export function serializeProductPayload(product: AdminProduct) {
 
   const mergedVariantOptions = {
     ...product.variantOptions,
+    ...(product.variantOptions.axes?.length ? { axes: product.variantOptions.axes } : {}),
     ...(colorSet.size ? { metalColors: [...colorSet] } : {}),
     ...(puritySet.size ? { metalPurities: [...puritySet] } : {}),
     ...(claritySet.size ? { diamondClarities: [...claritySet] } : {}),
@@ -415,8 +448,22 @@ export function serializeProductPayload(product: AdminProduct) {
     low_stock_threshold: Number.parseInt(product.lowStockThreshold || "5", 10) || 5,
     inventory_location: product.inventoryLocation.trim() || "Primary Studio",
     has_diamonds: product.hasDiamonds,
-    specifications: product.specifications,
+    specifications: {
+      ...product.specifications,
+      _shipping: {
+        requiresShipping: product.requiresShipping,
+        weight: product.shippingWeight.trim(),
+        weightUnit: product.shippingWeightUnit || "g",
+        length: product.shippingDimensions?.length?.trim() || "",
+        width: product.shippingDimensions?.width?.trim() || "",
+        height: product.shippingDimensions?.height?.trim() || "",
+      },
+    },
     variant_options: mergedVariantOptions,
+    requires_shipping: product.requiresShipping,
+    shipping_weight: product.shippingWeight.trim() || null,
+    weight_unit: product.shippingWeightUnit || "g",
+    shipping_dimensions: product.shippingDimensions ?? {},
     status: product.status ?? "draft",
     online_store_published: product.onlineStorePublished,
     seo_title: product.seoTitle.trim(),
@@ -453,6 +500,8 @@ export function serializeProductPayload(product: AdminProduct) {
       making_charges_minor: v.makingCharges?.trim() ? moneyMinor(v.makingCharges)?.toString() ?? null : null,
       other_charges_minor: v.otherCharges?.trim() ? moneyMinor(v.otherCharges)?.toString() ?? null : null,
       image_url: v.imagePaths?.[0]?.trim() || null,
+      requires_shipping: v.requiresShipping ?? product.requiresShipping,
+      weight_unit: product.shippingWeightUnit || "g",
       enabled: v.enabled !== false,
     })),
   };

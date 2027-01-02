@@ -7,6 +7,7 @@ import { getSubcategoryLabel } from "@/lib/subcategory-routes";
 
 export type LiveStorefrontVariant = {
   id: string;
+  combinationKey: string;
   options: Record<string, string>;
   sku: string;
   price: number;
@@ -15,6 +16,9 @@ export type LiveStorefrontVariant = {
   inventoryQuantity: number;
   continueSelling: boolean;
   grossWeight?: number;
+  netMetalWeight?: number;
+  diamondWeight?: number;
+  diamondCount?: number;
   imageUrl?: string;
   enabled: boolean;
 };
@@ -46,6 +50,7 @@ export type LiveStorefrontProduct = {
   continueSelling: boolean;
   baseSku: string;
   specifications: ProductSpecifications;
+  variantOptions: ProductVariantOptions;
   media: LiveStorefrontMedia[];
   variants: LiveStorefrontVariant[];
   seoTitle?: string;
@@ -138,6 +143,7 @@ export async function getPublishedProductBySlug(
         .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
         .map((v: any) => ({
           id: v.id,
+          combinationKey: v.combination_key ?? "",
           options: (v.options ?? {}) as Record<string, string>,
           sku: v.sku ?? "",
           price: Number(v.price_minor ?? 0) / 100,
@@ -150,10 +156,19 @@ export async function getPublishedProductBySlug(
           continueSelling: Boolean(v.continue_selling),
           grossWeight:
             v.gross_weight !== null && v.gross_weight !== undefined ? Number(v.gross_weight) : undefined,
+          netMetalWeight:
+            v.net_metal_weight !== null && v.net_metal_weight !== undefined ? Number(v.net_metal_weight) : undefined,
+          diamondWeight:
+            v.diamond_weight !== null && v.diamond_weight !== undefined ? Number(v.diamond_weight) : undefined,
+          diamondCount:
+            v.diamond_count !== null && v.diamond_count !== undefined ? Number(v.diamond_count) : undefined,
           imageUrl: v.image_url ?? undefined,
           enabled: v.enabled !== false,
         }))
     : [];
+
+  const rawSpecs = { ...((data.specifications ?? {}) as Record<string, unknown>) };
+  delete rawSpecs._shipping;
 
   return {
     id: data.id,
@@ -175,7 +190,8 @@ export async function getPublishedProductBySlug(
     inventoryQuantity: Number(data.inventory_quantity ?? 0),
     continueSelling: Boolean(data.continue_selling),
     baseSku: data.base_sku ?? "",
-    specifications: (data.specifications ?? {}) as ProductSpecifications,
+    specifications: rawSpecs as ProductSpecifications,
+    variantOptions: (data.variant_options ?? {}) as ProductVariantOptions,
     media,
     variants,
     seoTitle: data.seo_title || undefined,

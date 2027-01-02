@@ -2,6 +2,8 @@ export const adminNavigation = [
   { label: "Overview", items: [{ label: "Dashboard", path: "/admin", icon: "dashboard" }] },
   { label: "Commerce", items: [
     { label: "Orders", path: "/admin/orders", icon: "orders" },
+    { label: "Abandoned Checkouts", path: "/admin/orders/abandoned-checkouts", icon: "orders" },
+    { label: "Abandoned Carts", path: "/admin/orders/abandoned-carts", icon: "orders" },
     { label: "Products", path: "/admin/products", icon: "products" },
     { label: "Inventory", path: "/admin/inventory", icon: "inventory" },
     { label: "Customers", path: "/admin/customers", icon: "customers" },

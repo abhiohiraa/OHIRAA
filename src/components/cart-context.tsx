@@ -9,12 +9,20 @@ import styles from "./cart-drawer.module.css";
 
 export type CartItem = {
   id: string;
+  productId?: string;
+  productSlug?: string;
+  variantId?: string;
+  sku?: string;
+  options?: Record<string, string>;
   name: string;
   price: number;
   image: string;
   variant?: string;
   filter?: string;
   quantity: number;
+  maxQuantity?: number;
+  unavailable?: boolean;
+  unavailableReason?: string;
 };
 
 type CartContextValue = {
@@ -26,10 +34,20 @@ type CartContextValue = {
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   updateQuantity: (id: string, delta: number) => void;
   removeItem: (id: string) => void;
+  syncValidatedItems: (updates: Array<{
+    id: string;
+    price?: number;
+    name?: string;
+    image?: string;
+    available: boolean;
+    maxQuantity?: number | null;
+    reason?: string;
+  }>) => void;
 };
 
 const STORAGE_KEY = "ohiraa_cart_v3";
 const LEGACY_STORAGE_KEY = "ohiraa_cart_v2";
+const SESSION_KEY = "ohiraa_checkout_session_v1";
 const CART_CHANGE_EVENT = "ohiraa-cart-change";
 const EMPTY_CART: CartItem[] = [];
 const PROMOS = [
@@ -100,6 +118,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const items = useSyncExternalStore(subscribeCart, getCartSnapshot, getServerCartSnapshot);
   const [isOpen, setIsOpen] = useState(false);
 
+  useEffect(() => {
+    const live = items.filter(item => item.productSlug || item.variantId);
+    let sessionKey = window.localStorage.getItem(SESSION_KEY);
+    if (!live.length && !sessionKey) return;
+    if (!sessionKey) { sessionKey = crypto.randomUUID(); window.localStorage.setItem(SESSION_KEY, sessionKey); }
+    void fetch("/api/checkout/session", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({sessionKey,lifecycle:"cart",items:live}) }).catch(() => {});
+  }, [items]);
+
   const value = useMemo<CartContextValue>(() => {
     const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
     return {
@@ -112,7 +138,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const current = getCartSnapshot();
         const existing = current.find((item) => item.id === incoming.id);
         const next = existing
-          ? current.map((item) => (item.id === incoming.id ? { ...item, quantity: item.quantity + quantity } : item))
+          ? current.map((item) =>
+              item.id === incoming.id
+                ? {
+                    ...item,
+                    price: incoming.price,
+                    image: incoming.image,
+                    quantity:
+                      incoming.maxQuantity !== undefined
+                        ? Math.min(incoming.maxQuantity, item.quantity + quantity)
+                        : item.quantity + quantity,
+                  }
+                : item,
+            )
           : [...current, { ...incoming, quantity }];
         writeCart(next);
         setIsOpen(true);
@@ -120,13 +158,57 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQuantity: (id, delta) => {
         const current = getCartSnapshot();
         const next = current
-          .map((item) => (item.id === id ? { ...item, quantity: item.quantity + delta } : item))
+          .map((item) => {
+            if (item.id !== id) return item;
+            const nextQty = item.quantity + delta;
+            if (delta > 0 && typeof item.maxQuantity === "number") {
+              return { ...item, quantity: Math.min(item.maxQuantity, nextQty) };
+            }
+            return { ...item, quantity: nextQty };
+          })
           .filter((item) => item.quantity > 0);
         writeCart(next);
       },
       removeItem: (id) => {
         const next = getCartSnapshot().filter((item) => item.id !== id);
         writeCart(next);
+      },
+      syncValidatedItems: (updates) => {
+        if (!updates.length) return;
+        const map = new Map(updates.map((u) => [u.id, u]));
+        const current = getCartSnapshot();
+        let changed = false;
+        const next = current.map((item) => {
+          const u = map.get(item.id);
+          if (!u) return item;
+          const nextPrice = typeof u.price === "number" ? u.price : item.price;
+          const nextMax = typeof u.maxQuantity === "number" ? u.maxQuantity : undefined;
+          const nextUnavailable = !u.available;
+          const nextReason = u.reason;
+          const nextName = u.name ?? item.name;
+          const nextImage = u.image ?? item.image;
+          if (
+            nextPrice !== item.price ||
+            nextMax !== item.maxQuantity ||
+            nextUnavailable !== item.unavailable ||
+            nextReason !== item.unavailableReason ||
+            nextName !== item.name ||
+            nextImage !== item.image
+          ) {
+            changed = true;
+            return {
+              ...item,
+              price: nextPrice,
+              name: nextName,
+              image: nextImage,
+              maxQuantity: nextMax,
+              unavailable: nextUnavailable,
+              unavailableReason: nextReason,
+            };
+          }
+          return item;
+        });
+        if (changed) writeCart(next);
       },
     };
   }, [items, isOpen]);
@@ -226,6 +308,11 @@ function CartDrawer() {
                   <div className={styles.itemInfo}>
                     <h3 className={styles.itemTitle}>{item.name}</h3>
                     {item.variant && <p className={styles.itemVariant}>{item.variant}</p>}
+                    {item.unavailable && (
+                      <p className={styles.itemVariant} style={{ color: "#8c1f35", fontWeight: 500 }}>
+                        {item.unavailableReason || "Unavailable"}
+                      </p>
+                    )}
                     <p className={styles.itemPrice}>{formatUsd(item.price)}</p>
                     <div className={styles.itemActions}>
                       <div className={styles.qtyBox} aria-label={`Quantity for ${item.name}`}>

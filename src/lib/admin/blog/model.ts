@@ -13,8 +13,9 @@ export type BlogBlock = {
 };
 export type BlogDocument = {
   id: string; title: string; slug: string; excerpt: string; hero: BlogImage; featured: BlogImage;
-  category: string; author: string; tags: string[]; seoTitle: string; metaDescription: string;
+  category: string; author: string; tags: string[]; seoTitle: string; metaDescription: string; contentHtml?: string; publicationStatus?: "draft" | "published" | "archived"; updatedAt?: string; publishedAt?: string | null;
   relatedIds: string[]; blocks: BlogBlock[];
+  shopLook?: { enabled:boolean; heading:string; description:string; productIds:string[]; columns:2 | 3 | 4; showPrice:boolean };
 };
 export const blockLabels: Record<BlockType,string> = {
   heading:"Heading", richText:"Rich text", image:"Image", gallery:"Image gallery", imageText:"Image with text",
@@ -31,8 +32,8 @@ export function newBlock(type: BlockType, id: string): BlogBlock {
 }
 export function emptyBlog(id: string): BlogDocument {
   const image = { src:"",alt:"",caption:"" };
-  return { id,title:"",slug:"",excerpt:"",hero:{ ...image },featured:{ ...image },category:"",author:"",tags:[],
-    seoTitle:"",metaDescription:"",relatedIds:[],blocks:[] };
+  return { id,title:"",slug:"",excerpt:"",hero:{ ...image },featured:{ ...image },category:"",author:"",tags:[],contentHtml:"",
+    seoTitle:"",metaDescription:"",relatedIds:[],blocks:[],shopLook:{ enabled:false,heading:"Shop the Look",description:"",productIds:[],columns:3,showPrice:true } };
 }
 export function headingAnchors(blocks: BlogBlock[]) {
   return blocks.filter(b => b.type === "heading" && b.toc && b.heading.trim()).map(b => ({
